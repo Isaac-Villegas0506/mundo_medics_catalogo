@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ReorderGroup, ReorderItem } from '@/components/admin/Reorder';
 import { supabase } from '@/utils/supabase/client';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -635,45 +634,54 @@ export default function ProductEditorPage() {
               </label>
             </div>
             
-            {/* Galería (Fase 33).
-                BUG CORREGIDO: cada tarjeta usaba `key={url}` y `value={url}`.
-                La URL como key es frágil: si dos fotos comparten la misma URL
-                (pasa al reemplazar una imagen por otra que ya estaba, o al
-                duplicar), React colapsa ambas tarjetas y la imagen «desaparece»
-                del contenedor al seleccionarla.
-                Ahora se usa la POSICIÓN como identidad, que es estable y única.
-                El reordenar actualiza el array, así que la posición se
-                recalcula con él. */}
-            <ReorderGroup
-              axis="x"
-              values={formData.gallery.map((url, i) => ({ url, i }))}
-              onReorder={(next) => handleChange('gallery', next.map((x) => x.url))}
-              className="flex flex-wrap gap-3 pb-2"
-            >
+            {/* Galería (Fase 33 + Fase 4: controles táctiles visibles sin depender de hover). */}
+            <ul className="flex flex-wrap gap-3 pb-2">
               {formData.gallery.map((url, i) => (
-                <ReorderItem
+                <li
                   key={`${i}-${url}`}
-                  value={{ url, i }}
-                  className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-black/5 bg-[#f4f2f0] sm:h-28 sm:w-28"
+                  className="flex w-28 shrink-0 flex-col overflow-hidden rounded-2xl border border-black/10 bg-[#f8f8f6] sm:w-32"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt={`Foto ${i + 1}`} className="size-full object-cover" />
+                  <div className="relative aspect-square w-full bg-[#f4f2f0]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt={`Foto ${i + 1}`} className="size-full object-cover" />
 
-                  {/* Acciones: borrar y marcar como principal */}
-                  <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 backdrop-blur-[2px] transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                    {i === 0 && (
+                      <div className="absolute left-1.5 top-1.5 rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-bold shadow-sm">
+                        Principal
+                      </div>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => handleChange('gallery', formData.gallery.filter((_, idx) => idx !== i))}
                       aria-label={`Eliminar foto ${i + 1}`}
-                      className="flex size-8 items-center justify-center rounded-full bg-[#c62828] text-white transition-colors hover:bg-[#a01f1f]"
+                      className="absolute right-1.5 top-1.5 flex size-8 items-center justify-center rounded-full bg-[#c62828] text-white shadow-sm transition-colors hover:bg-[#a01f1f] active:scale-90"
                     >
-                      <span className="material-symbols-outlined text-[16px]">close</span>
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
                     </button>
-                    {i > 0 && (
+                  </div>
+
+                  {/* Barra de orden y foto principal siempre accesible en táctil */}
+                  <div className="flex items-center justify-between border-t border-black/5 bg-white px-1 py-1">
+                    <button
+                      type="button"
+                      disabled={i === 0}
+                      onClick={() => {
+                        const next = [...formData.gallery];
+                        const [moved] = next.splice(i, 1);
+                        next.splice(i - 1, 0, moved);
+                        handleChange('gallery', next);
+                      }}
+                      aria-label={`Mover foto ${i + 1} a la izquierda`}
+                      className="flex size-8 items-center justify-center rounded-lg text-[#555] transition-colors hover:bg-[#f4f2f0] disabled:opacity-25"
+                    >
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_left</span>
+                    </button>
+
+                    {i > 0 ? (
                       <button
                         type="button"
                         onClick={() => {
-                          // Mover al principio = marcar como principal.
                           const next = [...formData.gallery];
                           const [moved] = next.splice(i, 1);
                           next.unshift(moved);
@@ -681,39 +689,53 @@ export default function ProductEditorPage() {
                         }}
                         aria-label={`Usar foto ${i + 1} como principal`}
                         title="Usar como principal"
-                        className="flex size-8 items-center justify-center rounded-full bg-white text-[#1a1a1a] transition-colors hover:bg-[#f0eeeb]"
+                        className="flex size-8 items-center justify-center rounded-lg text-[#8a5a00] transition-colors hover:bg-[#fff8e1]"
                       >
-                        <span className="material-symbols-outlined text-[16px]">star</span>
+                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">star</span>
                       </button>
+                    ) : (
+                      <span className="text-[10px] font-semibold text-[#6b6b6b]">#1</span>
                     )}
-                  </div>
 
-                  {i === 0 && (
-                    <div className="absolute left-1.5 top-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest shadow-sm">
-                      Principal
-                    </div>
-                  )}
-                </ReorderItem>
-              ))}
-
-              {uploadingFiles.map(file => (
-                <li key={file.id} className="w-28 h-28 flex-shrink-0 bg-[#f4f2f0] rounded-2xl overflow-hidden relative border border-black/5" style={{ listStyle: 'none' }}>
-                  <img src={file.url} alt={`Uploading ${file.file.name}`} className="w-full h-full object-cover opacity-50 blur-[2px]" />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-                    <div className="w-16 h-1.5 bg-black/20 rounded-full overflow-hidden">
-                      <div className="h-full bg-[#1a1a1a] transition-all duration-300" style={{ width: `${file.progress}%` }} />
-                    </div>
-                    <span className="text-[10px] font-bold text-[#1a1a1a] bg-white/80 px-2 py-0.5 rounded-md backdrop-blur-sm shadow-sm">{Math.round(file.progress)}%</span>
+                    <button
+                      type="button"
+                      disabled={i === formData.gallery.length - 1}
+                      onClick={() => {
+                        const next = [...formData.gallery];
+                        const [moved] = next.splice(i, 1);
+                        next.splice(i + 1, 0, moved);
+                        handleChange('gallery', next);
+                      }}
+                      aria-label={`Mover foto ${i + 1} a la derecha`}
+                      className="flex size-8 items-center justify-center rounded-lg text-[#555] transition-colors hover:bg-[#f4f2f0] disabled:opacity-25"
+                    >
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+                    </button>
                   </div>
                 </li>
               ))}
 
-              <label className="w-28 h-28 flex-shrink-0 bg-[#f8f8f6] border-2 border-dashed border-[#ece9e2] rounded-2xl flex flex-col items-center justify-center text-[#aaa] hover:bg-[#f4f2f0] hover:border-[#ccc] transition-all cursor-pointer" style={{ listStyle: 'none' }}>
-                <span className="material-symbols-outlined text-[24px] mb-1" style={{ fontVariationSettings: "'wght' 300" }}>add_photo_alternate</span>
-                <span className="text-[10px] font-medium">Añadir</span>
-                <input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} />
-              </label>
-            </ReorderGroup>
+              {uploadingFiles.map(file => (
+                <li key={file.id} className="relative h-28 w-28 flex-shrink-0 overflow-hidden rounded-2xl border border-black/5 bg-[#f4f2f0]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={file.url} alt={`Uploading ${file.file.name}`} className="h-full w-full object-cover opacity-50 blur-[2px]" />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
+                    <div className="h-1.5 w-16 overflow-hidden rounded-full bg-black/20">
+                      <div className="h-full bg-[#1a1a1a] transition-[width] duration-300" style={{ width: `${file.progress}%` }} />
+                    </div>
+                    <span className="rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-bold text-[#1a1a1a] shadow-sm">{Math.round(file.progress)}%</span>
+                  </div>
+                </li>
+              ))}
+
+              <li className="shrink-0">
+                <label className="flex h-28 w-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#ece9e2] bg-[#f8f8f6] text-[#888] transition-colors hover:border-[#ccc] hover:bg-[#f4f2f0]">
+                  <span className="material-symbols-outlined mb-1 text-[24px]" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">add_photo_alternate</span>
+                  <span className="text-[11px] font-medium">Añadir</span>
+                  <input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} />
+                </label>
+              </li>
+            </ul>
           </div>
 
           {/* Variants */}
@@ -782,9 +804,9 @@ export default function ProductEditorPage() {
                                 type="button"
                                 onClick={() => removeColorImage(v.hex)}
                                 aria-label={`Quitar la foto de ${v.name}`}
-                                className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-black text-white"
+                                className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-black text-white shadow-sm"
                               >
-                                <span className="material-symbols-outlined text-[10px]">close</span>
+                                <span className="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>
                               </button>
                             </div>
                           ) : (

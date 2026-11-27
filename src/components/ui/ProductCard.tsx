@@ -37,7 +37,7 @@ export default function ProductCard({
       onClick={() => onClick(product)}
     >
       {/* Image Card */}
-      <div className="relative mb-3 aspect-[3/4] w-full overflow-hidden rounded-[18px] border border-black/[0.07] bg-surface shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-shadow duration-300 group-hover:shadow-[0_8px_28px_rgba(0,0,0,0.11)] dark:border-white/[0.07] dark:bg-zinc-800 dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] dark:group-hover:shadow-[0_8px_28px_rgba(0,0,0,0.4)]">
+      <div className="relative mb-3 aspect-[3/4] w-full overflow-hidden rounded-[18px] border border-black/[0.07] bg-surface shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-shadow duration-300 [@media(hover:hover)]:group-hover:shadow-[0_8px_28px_rgba(0,0,0,0.11)] dark:border-white/[0.07] dark:bg-zinc-800 dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] [@media(hover:hover)]:dark:group-hover:shadow-[0_8px_28px_rgba(0,0,0,0.4)]">
         {product.image_url ? (
           <Image
             alt={product.name}
@@ -57,8 +57,8 @@ export default function ProductCard({
           </div>
         )}
 
-        {/* Hover overlay sutil */}
-        <div className="pointer-events-none absolute inset-0 bg-black/[0.04] opacity-0 transition-opacity duration-200 group-hover:opacity-100 dark:bg-white/[0.04]" />
+        {/* Hover overlay sutil (solo puntero con hover) */}
+        <div className="pointer-events-none absolute inset-0 bg-black/[0.04] opacity-0 transition-opacity duration-200 [@media(hover:hover)]:group-hover:opacity-100 dark:bg-white/[0.04]" />
 
         {/* Badges de disponibilidad y etiquetas */}
         <ProductBadges
@@ -68,13 +68,13 @@ export default function ProductCard({
           size="sm"
         />
 
-        {/* Favorite button */}
+        {/* Favorite button (44x44 mínimo táctil) */}
         <button
           type="button"
           onClick={(e) => onToggleFavorite(e, product.id)}
           aria-label={isFavorite ? 'Quitar de guardados' : 'Guardar producto'}
           aria-pressed={isFavorite}
-          className="absolute right-2.5 top-2.5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-surface/90 shadow-sm transition-transform duration-150 hover:bg-surface active:scale-90 dark:bg-zinc-800/90 dark:hover:bg-zinc-700"
+          className="absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 shadow-sm transition-transform duration-150 hover:bg-surface active:scale-90 dark:bg-zinc-800/90 dark:hover:bg-zinc-700"
         >
           <span
             className={`material-symbols-outlined text-[18px] transition-colors ${isFavorite ? 'text-heart' : 'text-ink-muted dark:text-zinc-400'}`}

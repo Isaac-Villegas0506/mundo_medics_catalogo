@@ -49,8 +49,7 @@ export default async function AdminLayout({
     );
   }
 
-  /* Fase 10: framer-motion eliminado también del panel.
-     El arrastre de listas lo hace ahora @/components/admin/Reorder
-     (Pointer Events nativos), así que no queda ninguna dependencia de motion. */
+  /* Fase 10 / Fase 4: el panel no depende de framer-motion; el reordenamiento
+     usa controles táctiles nativos (subir/bajar e izquierda/derecha). */
   return <AdminShell>{children}</AdminShell>;
 }

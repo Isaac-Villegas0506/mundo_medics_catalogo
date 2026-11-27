@@ -148,8 +148,26 @@
     padding-top: env(safe-area-inset-top);
   }
 
+  /* Controles flotantes en visores a pantalla completa: evita que el notch,
+     la barra de estado o esquinas curvas del móvil recorten la X y avisos. */
+  .pt-safe-overlay {
+    padding-top: max(24px, calc(env(safe-area-inset-top) + 16px));
+  }
+
   .pb-nav {
     padding-bottom: calc(64px + env(safe-area-inset-bottom) + 16px);
+  }
+
+  /* Espacio inferior dinámico cuando InquiryPanel tiene productos guardados,
+     para que la píldora flotante nunca tape "Ver más productos" ni tarjetas finales. */
+  :root[data-has-inquiry='true'] .pb-nav {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom) + 16px);
+  }
+
+  @media (min-width: 768px) {
+    :root[data-has-inquiry='true'] .pb-nav {
+      padding-bottom: 84px;
+    }
   }
 
   .pb-bottom-nav {

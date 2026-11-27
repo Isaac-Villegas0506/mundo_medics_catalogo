@@ -15,6 +15,7 @@ import { buildWhatsappUrl } from '@/utils/whatsapp';
 import { addToInquiry, getInquiryList, removeFromInquiry } from '@/utils/inquiryList';
 import { readFavorites, toggleFavoriteStorage, FAVORITES_EVENT } from '@/utils/favorites';
 import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
+import { useDragToClose } from '@/hooks/useDragToClose';
 
 // Fase 2: visor a pantalla completa cargado bajo demanda solo cuando el usuario hace zoom.
 const ImageLightbox = dynamic(() => import('@/components/ui/ImageLightbox'), {
@@ -41,7 +42,15 @@ export default function ProductModal({ isOpen, onClose, product, isLoadingDetail
 
   if (!shouldRender || !product) return null;
 
-  return <ModalContent onClose={onClose} product={product} closing={isLeaving} isLoadingDetail={isLoadingDetail} />;
+  return (
+    <ModalContent
+      key={product.id}
+      onClose={onClose}
+      product={product}
+      closing={isLeaving}
+      isLoadingDetail={isLoadingDetail}
+    />
+  );
 }
 
 function ModalContent({
@@ -140,84 +149,9 @@ function ModalContent({
     };
   }, []);
 
-  /* Fase 10/11/14: arrastre del panel desde el asa móvil, con Pointer Events.
-
-     Correcciones aplicadas:
-       - Fase 11: `dragY` se leía del closure en `onDragEnd`; ahora la distancia
-         vive en el ref, que siempre tiene el valor real.
-       - Fase 11: al soltar sin cerrar había un salto seco; `settling` activa la
-         transición para que vuelva deslizándose.
-       - Fase 14: la animación `.mm-in-sheet` usaba `both`, que retenía
-         `transform` indefinidamente y ANULABA este arrastre. Ahora usa
-         `backwards` (ver globals.css). Esa era la causa de que el gesto
-         "no hiciera nada".
-       - Fase 14: se escucha en `window` en vez de depender de
-         `setPointerCapture`, que podía fallar y dejar el gesto a medias. */
-  const [dragY, setDragY] = React.useState(0);
-  const [settling, setSettling] = React.useState(false);
-  const dragState = useRef<{ startY: number; startAt: number; lastDy: number } | null>(null);
-
-  const onDragStart = (e: React.PointerEvent) => {
-    // Sólo botón/dedo principal.
-    if (e.button !== 0) return;
-    dragState.current = { startY: e.clientY, startAt: Date.now(), lastDy: 0 };
-    setSettling(false);
-  };
-
-  /* El movimiento se escucha en window: así el gesto no se corta si el dedo
-     sale del asa o del propio panel. */
-  React.useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      if (!dragState.current) return;
-      const dy = Math.max(0, e.clientY - dragState.current.startY);
-      dragState.current.lastDy = dy;
-      setDragY(dy);
-    };
-
-    const onUp = () => {
-      const state = dragState.current;
-      if (!state) return;
-      dragState.current = null;
-
-      const elapsed = Math.max(Date.now() - state.startAt, 1);
-      const distance = state.lastDy;
-      const velocity = distance / elapsed; // px/ms
-
-      // Umbral más permisivo que antes (era 100 px): en pantallas pequeñas
-      // 80 px ya es un gesto claro.
-      if (distance > 80 || velocity > 0.35) {
-        /* Fase 15: se CONSERVA `dragY` (no se resetea). La animación de salida
-           arranca desde `var(--mm-drag-y)`, es decir desde donde está el panel.
-           Antes empezaba en 0 y el modal saltaba de vuelta arriba, mostrándose
-           entero otra vez durante un instante: ese era el parpadeo reportado. */
-        setSettling(false);
-        onClose();
-        return;
-      }
-
-      // No llegó al umbral: vuelve a su sitio deslizándose.
-      setSettling(true);
-      setDragY(0);
-    };
-
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-    };
-  }, [onClose]);
-
-  /* Seguridad: si el modal se reutiliza para otro producto, arrastre y scroll vuelven a cero. */
-  React.useEffect(() => {
-    setDragY(0);
-    setSettling(false);
-    setParallax({ scale: 1, opacity: 1, y: 0 });
-    scrollRef.current?.scrollTo({ top: 0 });
-  }, [product.id]);
+  /* Fase 10/11/14 + Fase 4: arrastre del panel mediante useDragToClose compartido.
+     Cuando product.id cambia, key={product.id} reinicia estado y scroll automáticamente. */
+  const { dragY, settling, onDragStart } = useDragToClose({ onClose });
 
   // Interactive states
   const [selectedSize, setSelectedSize] = React.useState<string | null>(product.sizes?.[0] || null);
@@ -646,7 +580,7 @@ function ModalContent({
                         key={s}
                         type="button"
                         onClick={() => setSelectedSize(s)}
-                        className={`mm-tap h-10 min-w-[44px] rounded-xl px-3 text-sm font-semibold transition-colors ${
+                        className={`mm-tap h-11 min-w-[44px] rounded-xl px-3 text-sm font-semibold transition-colors ${
                           s === selectedSize
                             ? 'bg-ink text-white dark:bg-white dark:text-zinc-900'
                             : 'bg-surface-control text-ink-secondary hover:bg-surface-hover dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
@@ -833,18 +767,23 @@ function ModalContent({
         onIndexChange={setCurrentImageIndex}
       />
 
-      {/* Size Guide Modal (Lightbox) — Fase 10: animación con CSS. */}
+      {/* Size Guide Modal (Lightbox) — Fase 10 / Fase 4: despeje safe-area superior. */}
       {isSizeGuideModalOpen && (
         <div
-          className="mm-in fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+          className="mm-in fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/90 px-4 pb-safe-add pt-safe-overlay backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Guía de tallas"
           onClick={() => setIsSizeGuideModalOpen(false)}
         >
-          <div className="relative flex flex-col items-end max-w-full max-h-[90vh]">
+          <div className="relative flex max-h-full max-w-full flex-col items-end">
             <button
-              className="mb-3 w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors active:scale-90"
+              type="button"
+              aria-label="Cerrar guía de tallas"
+              className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white transition-colors hover:bg-white/20 active:scale-90"
               onClick={() => setIsSizeGuideModalOpen(false)}
             >
-              <span className="material-symbols-outlined text-[24px]">close</span>
+              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -856,7 +795,7 @@ function ModalContent({
               height={737}
               loading="lazy"
               decoding="async"
-              className="mm-in-pop max-w-full max-h-[calc(90vh-52px)] object-contain rounded-2xl bg-white p-2"
+              className="mm-in-pop max-h-[calc(100dvh-140px)] max-w-full rounded-2xl bg-white object-contain p-2"
               onClick={(e) => e.stopPropagation()}
             />
           </div>

@@ -227,12 +227,13 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       <TopAppBar onSearch={setSearchQuery} />
 
       <main className="mx-auto max-w-[1200px] px-4 pt-5">
-        {/* Social & Location Badges */}
-        <section aria-label="Accesos rápidos y redes" className="no-scrollbar mb-5 flex justify-center gap-2.5 overflow-x-auto pb-1">
+        {/* Social & Location Badges — mx-auto w-max evita recorte izquierdo al desbordar en móviles estrechos */}
+        <section aria-label="Accesos rápidos y redes" className="no-scrollbar -mx-4 mb-5 overflow-x-auto px-4 pb-1">
+          <div className="mx-auto flex w-max gap-2.5">
           <button
             type="button"
             onClick={() => setIsLocationModalOpen(true)}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-accent/15 bg-accent-soft px-3.5 py-1.5 text-sm font-semibold text-accent shadow-sm transition-colors hover:bg-accent-hover dark:border-transparent dark:bg-[#1f4ed8]/20 dark:text-[#60a5fa] dark:hover:bg-[#1f4ed8]/30"
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-accent/15 bg-accent-soft px-3.5 py-1.5 text-sm font-semibold text-accent shadow-sm transition-colors hover:bg-accent-hover dark:border-transparent dark:bg-[#1f4ed8]/20 dark:text-[#60a5fa] dark:hover:bg-[#1f4ed8]/30"
           >
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
             Dirección
@@ -273,6 +274,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
               Facebook
             </a>
           )}
+          </div>
         </section>
 
         {/* Category Chips */}

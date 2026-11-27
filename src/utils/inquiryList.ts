@@ -21,19 +21,26 @@ export interface InquiryItem {
   image_url?: string | null;
 }
 
-/** Lee la lista tolerando datos corruptos o ausentes. */
-export function getInquiryList(): InquiryItem[] {
-  if (typeof window === 'undefined') return [];
+/** Parsea un JSON serializado de lista de consulta tolerando entradas corruptas. */
+export function parseInquiryRaw(raw: string | null): InquiryItem[] {
+  if (!raw) return [];
   try {
-    const raw = localStorage.getItem(INQUIRY_KEY);
-    if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    // Se descartan entradas sin id o sin nombre: no se pueden consultar.
     return parsed.filter(
       (x): x is InquiryItem =>
         x && typeof x.id === 'string' && typeof x.name === 'string'
     );
+  } catch {
+    return [];
+  }
+}
+
+/** Lee la lista tolerando datos corruptos o ausentes. */
+export function getInquiryList(): InquiryItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    return parseInquiryRaw(localStorage.getItem(INQUIRY_KEY));
   } catch {
     return [];
   }

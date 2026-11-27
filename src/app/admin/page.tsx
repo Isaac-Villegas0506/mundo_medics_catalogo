@@ -276,8 +276,8 @@ export default function AdminPage() {
               <div className="flex h-[150px] md:h-[180px] items-end gap-1 md:gap-1.5">
                 {chart.map((c, i) => (
                   <div key={i} className="group flex flex-1 flex-col items-center justify-end h-full">
-                    <span className="mb-1 text-[9px] font-semibold text-[#6b6b6b] opacity-0 transition-opacity group-hover:opacity-100">
-                      {c.visits}
+                    <span className="mb-1 text-[9px] font-semibold text-[#6b6b6b] transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
+                      {c.visits > 0 ? c.visits : ''}
                     </span>
                     <div
                       className="w-full rounded-t-md bg-[#1a1a1a] transition-colors group-hover:bg-[#4a4a4a]"

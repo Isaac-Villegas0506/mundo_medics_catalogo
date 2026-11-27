@@ -23,12 +23,23 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
   const pathname = usePathname();
   const whatsappNumber = useWhatsappNumber();
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const sidebar = useDelayedUnmount(isSidebarOpen, 240);
 
   useEffect(() => {
-    setIsSidebarOpen(false);
-  }, [pathname]);
+    if (!isSidebarOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsSidebarOpen(false);
+    };
+    const onPopState = () => setIsSidebarOpen(false);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [isSidebarOpen]);
 
   useEffect(() => {
     if (isSidebarOpen) {
@@ -76,7 +87,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
               type="button"
               onClick={() => setIsSidebarOpen(true)}
               aria-label="Abrir menú de navegación"
-              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-black/[0.05] active:scale-95 md:flex dark:text-zinc-100 dark:hover:bg-white/[0.08]"
+              className="hidden h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-black/[0.05] active:scale-95 md:flex dark:text-zinc-100 dark:hover:bg-white/[0.08]"
             >
               <span className="material-symbols-outlined text-[24px]" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">
                 menu
@@ -86,9 +97,9 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
             <Link
               href="/"
               aria-label="Ir al inicio de Mundo Medics"
-              className="flex cursor-pointer items-center justify-start transition-transform active:scale-95 md:hidden"
+              className="flex h-11 w-11 cursor-pointer items-center justify-start transition-transform active:scale-95 md:hidden"
             >
-              <Image src="/logomundomedics.png" alt="Mundo Medics Logo" width={44} height={44} sizes="44px" className="h-11 w-auto object-contain" />
+              <Image src="/logomundomedics.png" alt="Mundo Medics Logo" width={44} height={44} sizes="44px" className="h-10 w-auto object-contain" />
             </Link>
           </div>
 
@@ -104,7 +115,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
                 type="button"
                 aria-label={isSearchVisible ? 'Cerrar buscador' : 'Buscar productos'}
                 aria-expanded={isSearchVisible}
-                className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors active:scale-95 ${
+                className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors active:scale-95 ${
                   isSearchVisible ? 'bg-black/[0.07] dark:bg-white/[0.07]' : 'hover:bg-black/[0.05] dark:hover:bg-white/[0.05]'
                 }`}
                 onClick={() => {
@@ -112,6 +123,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
                     handleSearchClose();
                   } else {
                     setIsSearchVisible(true);
+                    requestAnimationFrame(() => searchInputRef.current?.focus());
                   }
                 }}
               >
@@ -138,7 +150,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
                     search
                   </span>
                   <input
-                    autoFocus={isSearchVisible}
+                    ref={searchInputRef}
                     value={searchValue}
                     onChange={handleSearchChange}
                     aria-label="Buscar productos"
@@ -155,8 +167,9 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
                         if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
                         setSearchValue('');
                         onSearch?.('');
+                        searchInputRef.current?.focus();
                       }}
-                      className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-surface-hover dark:bg-zinc-600 dark:hover:bg-zinc-500"
+                      className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-surface-hover dark:bg-zinc-600 dark:hover:bg-zinc-500"
                     >
                       <span className="material-symbols-outlined text-[14px] text-ink-secondary dark:text-zinc-200" aria-hidden="true">
                         close
@@ -181,6 +194,8 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
       {/* Sidebar Drawer */}
       {sidebar.shouldRender && (
         <aside
+          role="dialog"
+          aria-modal="true"
           aria-label="Menú lateral"
           className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-canvas shadow-2xl sm:w-[320px] dark:bg-zinc-900 ${sidebar.isLeaving ? 'mm-out-left' : 'mm-in-left'}`}
         >
@@ -203,6 +218,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
                 <Link
                   key={link.href}
                   href={link.href}
+                  onClick={() => setIsSidebarOpen(false)}
                   className={`flex items-center gap-4 rounded-2xl px-4 py-3.5 transition-colors ${
                     isActive
                       ? 'bg-ink text-white shadow-sm dark:bg-white dark:text-zinc-900'

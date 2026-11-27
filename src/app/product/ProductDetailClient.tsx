@@ -197,13 +197,13 @@ export default function ProductDetailClient({
   return (
     <div className="relative flex min-h-[100dvh] flex-col bg-surface md:flex-row">
 
-      {/* Mobile Header */}
-      <header className="absolute top-0 z-40 flex w-full items-center justify-between bg-gradient-to-b from-black/20 to-transparent p-4 md:hidden">
+      {/* Mobile Header con despeje de notch / barra de estado */}
+      <header className="pointer-events-none absolute top-0 z-40 flex w-full items-center justify-between bg-gradient-to-b from-black/25 to-transparent px-4 pb-4 pt-safe-overlay md:hidden">
         <button
           type="button"
           onClick={goBack}
           aria-label="Volver al catálogo"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface/85 text-ink shadow-sm transition-transform active:scale-95"
+          className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 text-ink shadow-sm transition-transform active:scale-95"
         >
           <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">arrow_back</span>
         </button>
@@ -212,7 +212,7 @@ export default function ProductDetailClient({
           onClick={toggleFavorite}
           aria-label={isFavorite ? 'Quitar de guardados' : 'Guardar producto'}
           aria-pressed={isFavorite}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface/85 text-ink shadow-sm transition-transform active:scale-95"
+          className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 text-ink shadow-sm transition-transform active:scale-95"
         >
           <span
             className={`material-symbols-outlined text-[20px] ${isFavorite ? 'text-heart' : ''}`}
@@ -257,7 +257,7 @@ export default function ProductDetailClient({
               fetchPriority="high"
               loading="eager"
             />
-            <span className="absolute right-4 top-20 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-surface/85 text-ink shadow-sm md:right-6 md:top-6">
+            <span className="absolute bottom-4 left-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-surface/85 text-ink shadow-sm md:bottom-auto md:left-auto md:right-6 md:top-6">
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">zoom_in</span>
             </span>
           </button>
@@ -267,13 +267,13 @@ export default function ProductDetailClient({
           </span>
         )}
 
-        {/* Badges on the image */}
+        {/* Badges on the image — despejados bajo el header móvil */}
         <ProductBadges
           tags={product.tags}
           status={product.status}
           isFeatured={product.is_featured}
           size="md"
-          className="left-2.5 top-16 md:top-20"
+          className="left-3 top-[max(78px,calc(env(safe-area-inset-top)+70px))] md:left-6 md:top-20"
         />
 
         {/* Carousel arrows */}
@@ -455,8 +455,8 @@ export default function ProductDetailClient({
         </div>
 
         {/* CTA footer */}
-        <footer className="fixed bottom-0 left-0 z-20 w-full max-w-[480px] border-t border-black/5 bg-surface/95 px-4 pt-4 pb-safe-add backdrop-blur-xl md:relative md:mx-0 md:mt-auto md:w-auto md:border-none md:bg-transparent md:p-0 md:pt-2 md:backdrop-blur-none">
-          <div className="flex items-center gap-2">
+        <footer className="fixed bottom-0 left-0 z-20 w-full border-t border-black/5 bg-surface/95 px-4 pt-4 pb-safe-add backdrop-blur-xl md:relative md:mx-0 md:mt-auto md:w-auto md:border-none md:bg-transparent md:p-0 md:pt-2 md:backdrop-blur-none">
+          <div className="mx-auto flex max-w-[480px] items-center gap-2 md:mx-0 md:max-w-none">
             {whatsappUrl ? (
               <a
                 href={whatsappUrl}
@@ -499,18 +499,23 @@ export default function ProductDetailClient({
         </footer>
       </div>
 
-      {/* Size Guide Modal (Lightbox) — Fase 10: animación con CSS. */}
+      {/* Size Guide Modal (Lightbox) — Fase 10 / Fase 4: despeje safe-area superior. */}
       {isSizeGuideModalOpen && (
         <div
-          className="mm-in fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+          className="mm-in fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/90 px-4 pb-safe-add pt-safe-overlay backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Guía de tallas"
           onClick={() => setIsSizeGuideModalOpen(false)}
         >
-          <div className="relative flex flex-col items-end max-w-full max-h-[90vh]">
+          <div className="relative flex max-h-full max-w-full flex-col items-end">
             <button
-              className="mb-3 w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors active:scale-90"
+              type="button"
+              aria-label="Cerrar guía de tallas"
+              className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white transition-colors hover:bg-white/20 active:scale-90"
               onClick={() => setIsSizeGuideModalOpen(false)}
             >
-              <span className="material-symbols-outlined text-[24px]">close</span>
+              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -522,7 +527,7 @@ export default function ProductDetailClient({
               height={737}
               loading="lazy"
               decoding="async"
-              className="mm-in-pop max-w-full max-h-[calc(90vh-52px)] object-contain rounded-2xl bg-white p-2"
+              className="mm-in-pop max-h-[calc(100dvh-140px)] max-w-full rounded-2xl bg-white object-contain p-2"
               onClick={(e) => e.stopPropagation()}
             />
           </div>

@@ -62,23 +62,23 @@ export default function CategoryCard({ category, index }: CategoryCardProps) {
           preload={index < 2}
           fetchPriority={index === 0 ? 'high' : 'auto'}
           loading={index < 4 ? 'eager' : 'lazy'}
-          className="bg-surface object-cover transition-transform duration-700 group-hover:scale-105"
+          className="bg-surface object-cover transition-transform duration-700 [@media(hover:hover)]:group-hover:scale-105"
         />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center bg-surface-skeleton transition-transform duration-700 group-hover:scale-105">
+        <div className="absolute inset-0 flex items-center justify-center bg-surface-skeleton transition-transform duration-700 [@media(hover:hover)]:group-hover:scale-105">
           <ClothingIcon name={category.name} className="h-[50px] w-[50px] text-ink-subtle" />
         </div>
       )}
 
       {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 transition-opacity group-hover:opacity-90" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 transition-opacity [@media(hover:hover)]:group-hover:opacity-90" />
 
       {/* Category Name */}
       <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-start p-5 text-left">
         <span className="text-[18px] font-semibold tracking-tight text-white drop-shadow-sm [overflow-wrap:break-word]">
           {category.name}
         </span>
-        <span className="mt-1 flex items-center gap-1 text-[11px] font-medium text-white/85 opacity-0 translate-y-2 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+        <span className="mt-1 flex items-center gap-1 text-[11px] font-medium text-white/90 transition-[opacity,transform] duration-300 [@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100">
           Explorar <span className="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
         </span>
       </div>

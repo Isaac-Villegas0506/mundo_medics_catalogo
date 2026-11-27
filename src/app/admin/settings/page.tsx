@@ -143,8 +143,8 @@ export default function AdminSettingsPage() {
   return (
     <main className="flex-1 p-4 md:p-8 w-full max-w-4xl mx-auto flex flex-col gap-6 pb-[100px] md:pb-8">
       
-      {/* Header Sticky */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-5 bg-white/50 backdrop-blur-md p-4 md:px-6 md:py-4 rounded-3xl sticky top-[80px] z-30 shadow-sm border border-black/5">
+      {/* Header — estático en móvil para no robar altura útil; sticky en escritorio bajo la barra */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/95 p-4 md:px-6 md:py-4 rounded-3xl md:sticky md:top-[72px] z-30 shadow-sm border border-black/5">
         <div>
           <h2 className="text-[20px] font-semibold tracking-tight text-[#1a1a1a]">
             Ajustes Generales
