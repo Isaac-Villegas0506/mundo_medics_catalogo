@@ -60,22 +60,40 @@ export async function GET(request: Request) {
             }}
           />
         ) : (
-          /* Fallback: just brand text */
+          /* Fallback tipográfico limpio sin emoji */
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: '16px',
+              gap: '20px',
             }}
           >
-            <div style={{ fontSize: '80px', display: 'flex' }}>🩺</div>
+            <div
+              style={{
+                width: '88px',
+                height: '88px',
+                borderRadius: '24px',
+                backgroundColor: '#1a1a1a',
+                color: '#ffffff',
+                fontSize: '34px',
+                fontWeight: '700',
+                letterSpacing: '-0.03em',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              MM
+            </div>
             <div
               style={{
                 color: '#1a1a1a',
                 fontSize: '48px',
                 fontWeight: '700',
                 letterSpacing: '-0.02em',
+                textAlign: 'center',
+                maxWidth: '960px',
               }}
             >
               {name}

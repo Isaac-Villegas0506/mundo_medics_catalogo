@@ -10,6 +10,7 @@ import BottomNav from '@/components/navigation/BottomNav';
 import ProductCard from '@/components/ui/ProductCard';
 import { CARD_FIELDS, PAGE_SIZE } from '@/utils/catalogConstants';
 import { sanitizeSearchTerm } from '@/utils/searchTerm';
+import { readFavorites, toggleFavoriteStorage, FAVORITES_EVENT } from '@/utils/favorites';
 import InquiryPanel from '@/components/ui/InquiryPanel';
 
 /**
@@ -97,27 +98,15 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
 
   // Los favoritos viven en localStorage, así que solo existen en el cliente.
   useEffect(() => {
-    const loadFavs = () => {
-      try {
-        setFavorites(JSON.parse(localStorage.getItem('favorites') || '[]'));
-      } catch (e) { }
-    };
+    const loadFavs = () => setFavorites(readFavorites());
     loadFavs();
-    window.addEventListener('favoritesUpdated', loadFavs);
-    return () => window.removeEventListener('favoritesUpdated', loadFavs);
+    window.addEventListener(FAVORITES_EVENT, loadFavs);
+    return () => window.removeEventListener(FAVORITES_EVENT, loadFavs);
   }, []);
 
   const toggleFavorite = (e: React.MouseEvent, productId: string) => {
     e.stopPropagation();
-    let newFavs = [];
-    if (favorites.includes(productId)) {
-      newFavs = favorites.filter(id => id !== productId);
-    } else {
-      newFavs = [...favorites, productId];
-    }
-    setFavorites(newFavs);
-    localStorage.setItem('favorites', JSON.stringify(newFavs));
-    window.dispatchEvent(new Event('favoritesUpdated'));
+    setFavorites(toggleFavoriteStorage(productId));
   };
 
   // Refresca los ajustes públicos si el panel los cambia.
@@ -234,66 +223,86 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   };
 
   return (
-    <div className="bg-[#f8f8f6] dark:bg-zinc-950 text-[#1a1a1a] dark:text-zinc-100 pb-nav min-h-screen font-sans antialiased">
+    <div className="min-h-screen bg-canvas font-sans text-ink antialiased pb-nav dark:bg-zinc-950 dark:text-zinc-100">
       <TopAppBar onSearch={setSearchQuery} />
 
-      <main className="pt-5 px-4 max-w-[1200px] mx-auto">
+      <main className="mx-auto max-w-[1200px] px-4 pt-5">
         {/* Social & Location Badges */}
-        <section className="mb-5 flex justify-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+        <section aria-label="Accesos rápidos y redes" className="no-scrollbar mb-5 flex justify-center gap-2.5 overflow-x-auto pb-1">
           <button
+            type="button"
             onClick={() => setIsLocationModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#e8f1ff] dark:bg-[#1f4ed8]/20 border border-[#1f4ed8]/10 dark:border-transparent rounded-full shadow-sm text-sm font-semibold text-[#1f4ed8] dark:text-[#60a5fa] hover:bg-[#dbeafe] dark:hover:bg-[#1f4ed8]/30 transition-colors shrink-0"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-accent/15 bg-accent-soft px-3.5 py-1.5 text-sm font-semibold text-accent shadow-sm transition-colors hover:bg-accent-hover dark:border-transparent dark:bg-[#1f4ed8]/20 dark:text-[#60a5fa] dark:hover:bg-[#1f4ed8]/30"
           >
-            <span className="material-symbols-outlined text-[16px]">location_on</span>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
             Dirección
           </button>
 
           {settings.show_instagram !== 'false' && (
-            <a href={settings.instagram_url || 'https://instagram.com'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white dark:bg-zinc-800 border border-black/10 dark:border-white/10 rounded-full shadow-sm text-sm font-medium text-[#e1306c] dark:text-[#f472b6] hover:bg-[#f8f8f6] dark:hover:bg-zinc-700 transition-colors shrink-0">
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" /></svg>
+            <a
+              href={settings.instagram_url || 'https://instagram.com'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-black/10 bg-surface px-3.5 py-1.5 text-sm font-medium text-brand-instagram shadow-sm transition-colors hover:bg-canvas dark:border-white/10 dark:bg-zinc-800 dark:text-[#f472b6] dark:hover:bg-zinc-700"
+            >
+              <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" /></svg>
               Instagram
             </a>
           )}
 
           {settings.show_tiktok !== 'false' && (
-            <a href={settings.tiktok_url || 'https://tiktok.com'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white dark:bg-zinc-800 border border-black/10 dark:border-white/10 rounded-full shadow-sm text-sm font-medium text-black dark:text-zinc-100 hover:bg-[#f8f8f6] dark:hover:bg-zinc-700 transition-colors shrink-0">
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" /></svg>
+            <a
+              href={settings.tiktok_url || 'https://tiktok.com'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-black/10 bg-surface px-3.5 py-1.5 text-sm font-medium text-ink shadow-sm transition-colors hover:bg-canvas dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+            >
+              <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" /></svg>
               TikTok
             </a>
           )}
 
           {settings.show_facebook !== 'false' && (
-            <a href={settings.facebook_url || 'https://facebook.com'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white dark:bg-zinc-800 border border-black/10 dark:border-white/10 rounded-full shadow-sm text-sm font-medium text-[#1877f2] dark:text-[#60a5fa] hover:bg-[#f8f8f6] dark:hover:bg-zinc-700 transition-colors shrink-0">
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z" /></svg>
+            <a
+              href={settings.facebook_url || 'https://facebook.com'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-black/10 bg-surface px-3.5 py-1.5 text-sm font-medium text-brand-facebook shadow-sm transition-colors hover:bg-canvas dark:border-white/10 dark:bg-zinc-800 dark:text-[#60a5fa] dark:hover:bg-zinc-700"
+            >
+              <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z" /></svg>
               Facebook
             </a>
           )}
         </section>
 
         {/* Category Chips */}
-        <section className="mb-6 -mx-4 px-4 overflow-x-auto no-scrollbar">
-          <div className="flex gap-2 w-max pb-1">
+        <section aria-label="Filtrar por categoría" className="no-scrollbar -mx-4 mb-6 overflow-x-auto px-4">
+          <div className="flex w-max gap-2 pb-1">
             <button
+              type="button"
               onClick={() => changeCategory('Todos')}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors duration-200 whitespace-nowrap
-                ${activeCategory === 'Todos'
-                  ? 'bg-[#1a1a1a] dark:bg-white text-white dark:text-zinc-900'
-                  : 'bg-white dark:bg-zinc-800 border border-black/[0.10] dark:border-white/10 text-[#444] dark:text-zinc-300 hover:bg-[#f0f0ee] dark:hover:bg-zinc-700'
-                }`}
+              aria-pressed={activeCategory === 'Todos'}
+              className={`mm-tap whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200 ${
+                activeCategory === 'Todos'
+                  ? 'bg-ink text-white dark:bg-white dark:text-zinc-900'
+                  : 'border border-black/[0.10] bg-surface text-ink-secondary hover:bg-line-subtle dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
+              }`}
             >
               Todos
             </button>
-            {categories.map(cat => {
+            {categories.map((cat) => {
               const active = cat.name === activeCategory;
               return (
                 <button
                   key={cat.id}
+                  type="button"
                   onClick={() => changeCategory(cat.name)}
-                  className={`mm-tap px-4 py-1.5 rounded-full text-sm font-medium transition-colors duration-200 whitespace-nowrap
-                    ${active
-                      ? 'bg-[#1a1a1a] dark:bg-white text-white dark:text-zinc-900'
-                      : 'bg-white dark:bg-zinc-800 border border-black/[0.10] dark:border-white/10 text-[#444] dark:text-zinc-300 hover:bg-[#f0f0ee] dark:hover:bg-zinc-700'
-                    }`}
+                  aria-pressed={active}
+                  className={`mm-tap whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200 ${
+                    active
+                      ? 'bg-ink text-white dark:bg-white dark:text-zinc-900'
+                      : 'border border-black/[0.10] bg-surface text-ink-secondary hover:bg-line-subtle dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
+                  }`}
                 >
                   {cat.name}
                 </button>
@@ -304,51 +313,49 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
 
         {/* Search result label */}
         {searchQuery.trim().length > 0 && !isLoading && (
-          <p className="text-sm text-[#777] mb-4">
+          <p className="mb-4 text-sm text-ink-muted">
             {totalCount === 0
               ? `Sin resultados para "${searchQuery}"`
               : `${totalCount} resultado${totalCount !== 1 ? 's' : ''} para "${searchQuery}"`}
           </p>
         )}
 
-        {/* Product Grid
-            Fase 10: sin framer-motion. Cada estado entra con `.mm-in` (fade de
-            0.28 s, igual que antes). No hay animación de salida entre estados
-            porque el contenido se sustituye en el mismo instante: el resultado
-            visual es el mismo y se evita el coste de retener nodos. */}
+        {/* Product Grid */}
         <section className="relative">
           {isLoading ? (
-            <div className="mm-in grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+            <div className="mm-in grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
               {Array.from({ length: 6 }).map((_, i) => (
-                <article key={`sk-${i}`} className="flex flex-col">
-                  <div className="w-full aspect-[3/4] bg-[#e8e8e4] dark:bg-zinc-800 rounded-[18px] mb-3 skeleton-shimmer" />
-                  <div className="h-4 w-3/4 bg-[#e8e8e4] dark:bg-zinc-800 rounded-md skeleton-shimmer mb-2" />
-                  <div className="h-3 w-1/2 bg-[#e8e8e4] dark:bg-zinc-800 rounded-md skeleton-shimmer mb-3" />
-                  <div className="h-7 w-20 bg-[#e8e8e4] dark:bg-zinc-800 rounded-lg skeleton-shimmer" />
+                <article key={`sk-${i}`} className="flex min-w-0 flex-col">
+                  <div className="skeleton-shimmer mb-3 aspect-[3/4] w-full rounded-[18px] bg-surface-skeleton dark:bg-zinc-800" />
+                  <div className="skeleton-shimmer mb-2 h-4 w-3/4 rounded-md bg-surface-skeleton dark:bg-zinc-800" />
+                  <div className="skeleton-shimmer mb-3 h-3 w-1/2 rounded-md bg-surface-skeleton dark:bg-zinc-800" />
+                  <div className="skeleton-shimmer h-7 w-20 rounded-lg bg-surface-skeleton dark:bg-zinc-800" />
                 </article>
               ))}
             </div>
           ) : loadError ? (
-            <div className="mm-in col-span-full text-center py-20 text-[#6b6b6b] dark:text-zinc-400 w-full">
-              <span className="material-symbols-outlined text-[40px] mb-3 block text-[#ddd] dark:text-zinc-700">wifi_off</span>
-              <p className="text-sm mb-4">No pudimos cargar los productos.</p>
+            <div className="mm-in col-span-full w-full py-20 text-center text-ink-muted dark:text-zinc-400">
+              <span className="material-symbols-outlined mb-3 block text-[40px] text-line-strong dark:text-zinc-700" aria-hidden="true">
+                wifi_off
+              </span>
+              <p className="mb-4 text-sm">No pudimos cargar los productos.</p>
               <button
-                onClick={() => setReloadKey(k => k + 1)}
-                className="px-5 py-2.5 bg-[#1a1a1a] dark:bg-white text-white dark:text-zinc-900 rounded-xl text-sm font-semibold"
+                type="button"
+                onClick={() => setReloadKey((k) => k + 1)}
+                className="rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white dark:bg-white dark:text-zinc-900"
               >
                 Reintentar
               </button>
             </div>
           ) : products.length === 0 ? (
-            <div className="mm-in col-span-full text-center py-20 text-[#6b6b6b] dark:text-zinc-400 w-full">
-              <span className="material-symbols-outlined text-[40px] mb-3 block text-[#ddd] dark:text-zinc-700">search_off</span>
+            <div className="mm-in col-span-full w-full py-20 text-center text-ink-muted dark:text-zinc-400">
+              <span className="material-symbols-outlined mb-3 block text-[40px] text-line-strong dark:text-zinc-700" aria-hidden="true">
+                search_off
+              </span>
               <p className="text-sm">No se encontraron productos.</p>
             </div>
           ) : (
-            /* Fase 6 (LCP): sin animación de entrada. La grilla arrancaba
-               invisible y el navegador no registraba el LCP hasta terminar el
-               fundido. Aquí se mantiene visible desde el primer frame. */
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
               {products.map((product, i) => (
                 <ProductCard
                   key={product.id}
@@ -364,11 +371,12 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
 
           {/* Cargar más */}
           {hasMore && !isLoading && (
-            <div className="flex justify-center mt-8 pb-2">
+            <div className="mt-8 flex justify-center pb-2">
               <button
+                type="button"
                 onClick={loadMore}
                 disabled={isLoadingMore}
-                className="px-6 py-3 bg-[#1a1a1a] dark:bg-white text-white dark:text-zinc-900 rounded-2xl text-sm font-semibold disabled:opacity-60 hover:bg-[#333] dark:hover:bg-zinc-200 transition-colors active:scale-[0.98]"
+                className="rounded-2xl bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink-secondary active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
               >
                 {isLoadingMore ? 'Cargando…' : 'Ver más productos'}
               </button>

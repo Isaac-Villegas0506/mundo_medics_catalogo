@@ -24,16 +24,16 @@ export default async function CategoriesPage() {
   const settings = settingsRes.status === 'fulfilled' ? settingsRes.value : {};
 
   return (
-    <div className="bg-[#f8f8f6] text-[#1a1a1a] pb-nav min-h-screen font-sans antialiased">
+    <div className="min-h-screen bg-canvas font-sans text-ink antialiased pb-nav">
       <SettingsHydrator settings={settings} />
       <TopAppBar />
 
-      <main className="pt-6 px-5 max-w-[1200px] mx-auto pb-8">
-        <h1 className="text-[26px] font-semibold tracking-tight mb-6 text-[#1a1a1a]">Colecciones</h1>
+      <main className="mx-auto max-w-[1200px] px-5 pb-8 pt-6">
+        <h1 className="mb-6 text-[26px] font-semibold tracking-tight text-ink">Colecciones</h1>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
           {categories.length === 0 ? (
-            <div className="col-span-2 md:col-span-3 lg:col-span-4 text-center py-20 text-[#888]">
+            <div className="col-span-2 py-20 text-center text-ink-muted md:col-span-3 lg:col-span-4">
               No hay categorías disponibles.
             </div>
           ) : (

@@ -3,51 +3,68 @@
 import React from 'react';
 
 /**
- * Mapa de estilos para cada etiqueta / badge.
- * Se mantienen colores suaves y consistentes con el diseño general de la web.
+ * Mapa de estilos tokenizados para etiquetas y disponibilidad.
+ * Usa los tokens de globals.css con contraste AA verificable.
  */
 export const TAG_STYLES: Record<string, { bg: string; text: string; border: string }> = {
   Nuevo: {
-    bg: 'bg-[#e8f1ff]',
-    text: 'text-[#1f4ed8]',
-    border: 'border-[#1f4ed8]/15',
+    bg: 'bg-accent-soft',
+    text: 'text-accent',
+    border: 'border-accent/15',
   },
   Oferta: {
-    bg: 'bg-[#ffe8ea]',
-    text: 'text-[#c62828]',
-    border: 'border-[#c62828]/15',
+    bg: 'bg-danger-soft',
+    text: 'text-danger',
+    border: 'border-danger-line',
   },
   Destacado: {
-    bg: 'bg-[#fff5d9]',
-    text: 'text-[#a0650a]',
-    border: 'border-[#a0650a]/15',
+    bg: 'bg-warning-soft',
+    text: 'text-warning',
+    border: 'border-warning-line',
   },
   Tendencia: {
-    bg: 'bg-[#f1e8ff]',
-    text: 'text-[#6b3fa0]',
-    border: 'border-[#6b3fa0]/15',
+    bg: 'bg-trend-soft',
+    text: 'text-trend',
+    border: 'border-trend/15',
   },
   Varón: {
-    bg: 'bg-[#e0f2fe]',
-    text: 'text-[#0284c7]',
-    border: 'border-[#0284c7]/15',
+    bg: 'bg-sky-soft',
+    text: 'text-sky',
+    border: 'border-sky/15',
   },
   Mujer: {
-    bg: 'bg-[#fce7f3]',
-    text: 'text-[#db2777]',
-    border: 'border-[#db2777]/15',
+    bg: 'bg-rose-soft',
+    text: 'text-rose',
+    border: 'border-rose/15',
   },
   Unisex: {
-    bg: 'bg-[#f3f4f6]',
-    text: 'text-[#4b5563]',
-    border: 'border-[#4b5563]/15',
+    bg: 'bg-surface-muted',
+    text: 'text-ink-secondary',
+    border: 'border-line',
+  },
+};
+
+export const STATUS_STYLES: Record<string, { bg: string; text: string; border: string; label: string; hint: string }> = {
+  Agotado: {
+    bg: 'bg-danger-soft',
+    text: 'text-danger',
+    border: 'border-danger-line',
+    label: 'Agotado',
+    hint: 'Temporalmente sin stock. Puedes consultar reposición o reserva por WhatsApp.',
+  },
+  Próximamente: {
+    bg: 'bg-warning-soft',
+    text: 'text-warning',
+    border: 'border-warning-line',
+    label: 'Próximamente',
+    hint: 'Ingreso próximo al catálogo. Escríbenos por WhatsApp para separarlo o consultar fecha.',
   },
 };
 
 const DEFAULT_STYLE = {
-  bg: 'bg-[#f4f2f0]',
-  text: 'text-[#555]',
-  border: 'border-black/5',
+  bg: 'bg-surface-muted',
+  text: 'text-ink-secondary',
+  border: 'border-line',
 };
 
 export function getTagStyle(tag: string) {
@@ -56,6 +73,7 @@ export function getTagStyle(tag: string) {
 
 interface ProductBadgesProps {
   tags?: string[];
+  status?: string | null;
   isFeatured?: boolean;
   size?: 'sm' | 'md';
   max?: number;
@@ -64,45 +82,52 @@ interface ProductBadgesProps {
 }
 
 /**
- * Conjunto de badges que se muestran sobre la imagen del producto.
- *
- * Fase 6 (10.5): se quitó `backdrop-blur-md`. Con hasta 3 badges por tarjeta y
- * 16 tarjetas por página son ~48 desenfoques simultáneos, y el desenfoque de
- * fondo es de los efectos más caros en móvil. El fondo ya es semitransparente,
- * así que el aspecto apenas cambia.
+ * Conjunto de badges sobre la imagen del producto:
+ * - Si el producto está Agotado o Próximamente, ese estado encabeza los badges.
+ * - Tipografía limpia en sentence case sin uppercase comprimido ni backdrop-blur costoso.
  */
-export default function ProductBadges({ tags, isFeatured, size = 'sm', max = 3, className = 'top-2.5 left-2.5' }: ProductBadgesProps) {
-  const visibleTags: string[] = [];
-
-  /* Fase 18: «Destacado» ya NO se muestra en el catálogo público.
-     El dueño lo pidió: la etiqueta de destacado es información interna del panel
-     y no debía verse como badge sobre la foto. La prop `isFeatured` se conserva
-     para no romper las llamadas existentes, pero no añade nada. */
+export default function ProductBadges({
+  tags,
+  status,
+  isFeatured,
+  size = 'sm',
+  max = 3,
+  className = 'top-2.5 left-2.5',
+}: ProductBadgesProps) {
   void isFeatured;
 
+  const statusMeta = status ? STATUS_STYLES[status] : undefined;
+  const visibleTags: string[] = [];
+
   if (tags && tags.length > 0) {
+    const remainingSlots = Math.max(max - (statusMeta ? 1 : 0), 0);
     for (const t of tags) {
-      // Si por datos antiguos existe el tag "Destacado", tampoco se pinta.
       if (t === 'Destacado') continue;
+      if (visibleTags.length >= remainingSlots) break;
       visibleTags.push(t);
-      if (visibleTags.length >= max) break;
     }
   }
 
-  if (visibleTags.length === 0) return null;
+  if (!statusMeta && visibleTags.length === 0) return null;
 
-  const sizeClasses = size === 'sm'
-    ? 'text-[9px] px-2 py-0.5'
-    : 'text-[10px] px-2.5 py-1';
+  const sizeClasses =
+    size === 'sm' ? 'text-[11px] leading-tight px-2.5 py-0.5' : 'text-xs leading-tight px-2.5 py-1';
 
   return (
-    <div className={`absolute ${className} flex flex-col gap-1 items-start z-10 pointer-events-none`}>
+    <div className={`pointer-events-none absolute z-10 flex flex-col items-start gap-1 ${className}`}>
+      {statusMeta && (
+        <span
+          className={`${statusMeta.bg} ${statusMeta.text} ${statusMeta.border} border ${sizeClasses} rounded-md font-semibold shadow-sm`}
+        >
+          {statusMeta.label}
+        </span>
+      )}
       {visibleTags.map((tag, idx) => {
         const style = getTagStyle(tag);
         return (
           <span
             key={`${tag}-${idx}`}
-            className={`${style.bg} ${style.text} ${style.border} border ${sizeClasses} rounded-md font-bold tracking-widest uppercase shadow-sm`}
+            className={`${style.bg} ${style.text} ${style.border} border ${sizeClasses} rounded-md font-semibold shadow-sm`}
           >
             {tag}
           </span>
@@ -113,11 +138,29 @@ export default function ProductBadges({ tags, isFeatured, size = 'sm', max = 3, 
 }
 
 /**
- * Tarjeta de personalización que se muestra cuando el producto tiene opciones
- * de personalización (por ejemplo "Bordado personalizado").
- * Diseño coherente con el resto de la web: fondo blanco, borde sutil e ícono
- * en un contenedor oscuro tipo los botones principales.
+ * Aviso contextual de disponibilidad para modal rápido y ficha de producto.
+ * Mantiene visible el estado sin bloquear la consulta por WhatsApp.
  */
+export function AvailabilityNotice({ status }: { status?: string | null }) {
+  const meta = status ? STATUS_STYLES[status] : undefined;
+  if (!meta) return null;
+
+  return (
+    <div
+      role="status"
+      className={`mb-5 flex items-start gap-2.5 rounded-2xl border px-3.5 py-3 text-xs leading-relaxed ${meta.bg} ${meta.border} ${meta.text}`}
+    >
+      <span className="material-symbols-outlined mt-0.5 text-[17px] shrink-0" aria-hidden="true">
+        info
+      </span>
+      <div className="min-w-0">
+        <span className="font-semibold">{meta.label}:</span>{' '}
+        <span>{meta.hint}</span>
+      </div>
+    </div>
+  );
+}
+
 interface CustomizationLabelProps {
   options?: string[];
   variant?: 'modal' | 'full';
@@ -131,8 +174,8 @@ export function CustomizationLabel({ options, variant = 'full' }: CustomizationL
 
   if (variant === 'modal') {
     return (
-      <div className="inline-flex items-center gap-2 py-2 px-3.5 bg-[#f8f6f2] rounded-xl border border-[#ece9e2]">
-        <h4 className="text-[13px] md:text-sm font-medium text-[#1a1a1a] leading-tight">
+      <div className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface-subtle px-3.5 py-2">
+        <h4 className="text-[13px] md:text-sm font-medium text-ink leading-tight">
           Bordado personalizado disponible
         </h4>
       </div>
@@ -140,11 +183,11 @@ export function CustomizationLabel({ options, variant = 'full' }: CustomizationL
   }
 
   return (
-    <div className="rounded-2xl border border-[#ece9e2] bg-[#f8f6f2] p-4 md:p-5">
-      <h4 className="text-sm md:text-[15px] font-semibold text-[#1a1a1a] mb-1 leading-tight">
+    <div className="rounded-2xl border border-line bg-surface-subtle p-4 md:p-5">
+      <h4 className="text-sm md:text-[15px] font-semibold text-ink mb-1 leading-tight">
         Bordado personalizado disponible
       </h4>
-      <p className="text-xs md:text-[13px] text-[#555] leading-relaxed font-normal">
+      <p className="text-xs md:text-[13px] text-ink-secondary leading-relaxed font-normal">
         Personalizado con logos de universidades, clínicas, hospitales y empresas
       </p>
     </div>

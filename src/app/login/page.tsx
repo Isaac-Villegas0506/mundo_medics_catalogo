@@ -77,55 +77,55 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8f8f6] font-sans antialiased text-[#1a1a1a] flex flex-col items-center justify-center p-6 relative overflow-hidden">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-canvas p-6 font-sans text-ink antialiased">
       <div
-        className="w-full max-w-[400px] bg-white rounded-[28px] p-8 md:p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-black/5 relative z-10"
+        className="relative z-10 w-full max-w-[400px] rounded-[28px] border border-black/5 bg-surface p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] md:p-10"
       >
         {/* Brand Header Inside Card */}
-        <div className="flex flex-col items-center w-full mb-6">
-          <div className="w-12 h-12 bg-[#1a1a1a] rounded-2xl flex items-center justify-center shadow-md mb-3 transform rotate-3">
-            <span className="material-symbols-outlined text-white text-[24px]" style={{ fontVariationSettings: "'wght' 300" }}>
+        <div className="mb-6 flex w-full flex-col items-center">
+          <div className="mb-3 flex h-12 w-12 rotate-3 items-center justify-center rounded-2xl bg-ink shadow-md">
+            <span className="material-symbols-outlined text-[24px] text-white" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">
               medical_services
             </span>
           </div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-[#1a1a1a]">Mundo Medics</h1>
+          <h1 className="text-[22px] font-semibold tracking-tight text-ink">Mundo Medics</h1>
         </div>
 
         <div className="mb-8 text-center">
-          <h2 className="text-[22px] md:text-[24px] font-semibold tracking-tight text-[#1a1a1a] mb-1">
+          <h2 className="mb-1 text-[22px] font-semibold tracking-tight text-ink md:text-[24px]">
             {mode === 'login' ? 'Bienvenido de nuevo' : 'Recuperar contraseña'}
           </h2>
-          <p className="text-sm font-normal text-[#888]">
+          <p className="text-sm font-normal text-ink-muted">
             {mode === 'login'
               ? 'Ingresa a tu portal profesional.'
               : 'Te enviaremos un enlace para restablecerla.'}
           </p>
         </div>
 
-        {/* Error visible y accesible (antes era un alert()) */}
+        {/* Error visible y accesible */}
         {error && (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2 rounded-2xl border border-[#f0c0c0] bg-[#fdf3f3] px-4 py-3 text-sm text-[#a33]"
+            className="mb-5 flex items-start gap-2 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
           >
-            <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
+            <span className="material-symbols-outlined shrink-0 text-[18px]" aria-hidden="true">error</span>
             <span>{error}</span>
           </div>
         )}
 
         {resetSent ? (
           <div className="text-center">
-            <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-[#eef7ee] flex items-center justify-center">
-              <span className="material-symbols-outlined text-[#2e7d32] text-[24px]">mark_email_read</span>
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-success-soft">
+              <span className="material-symbols-outlined text-[24px] text-success" aria-hidden="true">mark_email_read</span>
             </div>
-            <p className="text-sm text-[#555] mb-6">
+            <p className="mb-6 text-sm text-ink-secondary">
               Si <strong className="font-semibold">{email}</strong> corresponde a una cuenta,
               recibirás un correo con el enlace para restablecer tu contraseña.
             </p>
             <button
               type="button"
               onClick={() => switchMode('login')}
-              className="w-full py-4 rounded-2xl text-sm font-semibold bg-[#1a1a1a] text-white hover:bg-[#333] transition-colors"
+              className="w-full rounded-2xl bg-ink py-4 text-sm font-semibold text-white transition-colors hover:bg-ink-secondary"
             >
               Volver a iniciar sesión
             </button>
@@ -135,15 +135,16 @@ export default function LoginPage() {
             {/* Email */}
             <div>
               <label
-                className="block text-xs font-semibold uppercase tracking-widest text-[#aaa] mb-2"
+                className="mb-2 block text-xs font-semibold text-ink-secondary"
                 htmlFor="email"
               >
                 Correo electrónico
               </label>
               <div className="relative flex items-center">
                 <span
-                  className="material-symbols-outlined absolute left-4 text-[#aaa] text-[20px] pointer-events-none"
+                  className="material-symbols-outlined pointer-events-none absolute left-4 text-[20px] text-ink-subtle"
                   style={{ fontVariationSettings: "'wght' 300" }}
+                  aria-hidden="true"
                 >
                   mail
                 </span>
@@ -153,7 +154,7 @@ export default function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-[44px] pr-4 py-3.5 bg-white border border-[#e0e0e0] rounded-2xl text-sm text-[#1a1a1a] placeholder:text-[#ccc] outline-none focus:border-[#1a1a1a] focus:ring-1 focus:ring-[#1a1a1a] transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)]"
+                  className="w-full rounded-2xl border border-line-strong bg-surface py-3.5 pl-[44px] pr-4 text-sm text-ink shadow-[0_2px_10px_rgba(0,0,0,0.02)] outline-none transition-colors placeholder:text-ink-subtle focus:border-ink focus:ring-1 focus:ring-ink"
                   placeholder="tu@correo.com"
                   required
                 />
@@ -163,9 +164,9 @@ export default function LoginPage() {
             {/* Password (solo en modo login) */}
             {mode === 'login' && (
               <div>
-                <div className="flex justify-between items-center mb-2">
+                <div className="mb-2 flex items-center justify-between">
                   <label
-                    className="block text-xs font-semibold uppercase tracking-widest text-[#aaa]"
+                    className="block text-xs font-semibold text-ink-secondary"
                     htmlFor="password"
                   >
                     Contraseña
@@ -173,15 +174,16 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => switchMode('reset')}
-                    className="text-xs font-medium text-[#888] hover:text-[#1a1a1a] underline underline-offset-2 transition-colors"
+                    className="text-xs font-medium text-ink-muted underline underline-offset-2 transition-colors hover:text-ink"
                   >
                     ¿Olvidaste tu contraseña?
                   </button>
                 </div>
                 <div className="relative flex items-center">
                   <span
-                    className="material-symbols-outlined absolute left-4 text-[#aaa] text-[20px] pointer-events-none"
+                    className="material-symbols-outlined pointer-events-none absolute left-4 text-[20px] text-ink-subtle"
                     style={{ fontVariationSettings: "'wght' 300" }}
+                    aria-hidden="true"
                   >
                     lock
                   </span>
@@ -191,7 +193,7 @@ export default function LoginPage() {
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-[44px] pr-4 py-3.5 bg-white border border-[#e0e0e0] rounded-2xl text-sm text-[#1a1a1a] placeholder:text-[#ccc] outline-none focus:border-[#1a1a1a] focus:ring-1 focus:ring-[#1a1a1a] transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)]"
+                    className="w-full rounded-2xl border border-line-strong bg-surface py-3.5 pl-[44px] pr-4 text-sm text-ink shadow-[0_2px_10px_rgba(0,0,0,0.02)] outline-none transition-colors placeholder:text-ink-subtle focus:border-ink focus:ring-1 focus:ring-ink"
                     placeholder="••••••••"
                     required
                   />
@@ -199,26 +201,23 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Fase 7 (1.7): se retiró la casilla "Mantener sesión iniciada".
-                Con `@supabase/ssr` la sesión vive en cookies gestionadas por la
-                librería y no se puede prometer una duración distinta sin romper
-                la autenticación. El plan indica retirarla antes que mostrar una
-                opción que no cumple lo que anuncia. */}
-            <p className="text-xs text-[#aaa] leading-relaxed pt-1">
+            <p className="pt-1 text-xs leading-relaxed text-ink-muted">
               Tu sesión se mantiene mientras no cierres sesión.
             </p>
 
             {/* Submit */}
             <button
               disabled={loading}
-              className={`w-full flex items-center justify-center gap-2 mt-2 py-4 rounded-2xl text-sm font-semibold transition-colors shadow-[0_4px_20px_rgba(0,0,0,0.08)] ${loading ? 'bg-[#555] text-white/70 cursor-wait' : 'bg-[#1a1a1a] text-white hover:bg-[#333]'}`}
+              className={`mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-sm font-semibold shadow-[0_4px_20px_rgba(0,0,0,0.08)] transition-colors ${
+                loading ? 'cursor-wait bg-ink-secondary text-white/80' : 'bg-ink text-white hover:bg-ink-secondary'
+              }`}
               type="submit"
             >
               {loading
                 ? mode === 'login' ? 'Iniciando sesión…' : 'Enviando…'
                 : mode === 'login' ? 'Iniciar sesión' : 'Enviar enlace'}
               {!loading && (
-                <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>
+                <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">
                   {mode === 'login' ? 'login' : 'send'}
                 </span>
               )}
@@ -228,7 +227,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => switchMode('login')}
-                className="w-full text-center text-sm text-[#888] hover:text-[#1a1a1a] transition-colors"
+                className="w-full text-center text-sm text-ink-muted transition-colors hover:text-ink"
               >
                 Volver a iniciar sesión
               </button>

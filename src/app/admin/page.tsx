@@ -456,7 +456,10 @@ function ProgressRow({ label, value, total, color }: { label: string; value: num
         </span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f0eeeb]">
-        <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${pct}%`, background: color }} />
+        <div
+          className="h-full w-full origin-left rounded-full transition-transform duration-500"
+          style={{ transform: `scaleX(${pct / 100})`, background: color }}
+        />
       </div>
     </div>
   );

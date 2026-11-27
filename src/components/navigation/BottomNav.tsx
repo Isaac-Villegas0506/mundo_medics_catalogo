@@ -10,7 +10,6 @@ export default function BottomNav() {
   const pathname = usePathname();
   const whatsappNumber = useWhatsappNumber();
 
-  // Fase 7 (1.8): número normalizado; '' si no es válido.
   const whatsappUrl = buildWhatsappUrl(
     whatsappNumber,
     'Hola, tengo una consulta desde la tienda.'
@@ -20,50 +19,47 @@ export default function BottomNav() {
     { icon: 'home', label: 'Inicio', path: '/' },
     { icon: 'grid_view', label: 'Categorías', path: '/categories' },
     { icon: 'favorite', label: 'Guardados', path: '/favorites' },
-    { icon: 'chat_bubble', label: 'Consultas', path: whatsappUrl, badge: false, isExternal: true },
+    { icon: 'chat_bubble', label: 'Consultas', path: whatsappUrl, isExternal: true },
   ];
 
   return (
-    <nav className="fixed bottom-0 w-full z-40 pb-safe bg-white/95 border-t border-black/5 md:hidden">
-      <div className="flex justify-around items-center h-16 px-2">
-        {tabs.map(item => {
-          // Si el item es /, solo es activo si pathname es exactamente /
-          const active = item.path === '/' ? pathname === '/' : pathname.startsWith(item.path);
+    <nav aria-label="Navegación móvil" className="fixed bottom-0 z-40 w-full border-t border-black/5 bg-surface/95 pb-safe md:hidden">
+      <div className="flex h-16 items-center justify-around px-2">
+        {tabs.map((item) => {
+          const active = item.path === '/' ? pathname === '/' : Boolean(item.path) && pathname.startsWith(item.path);
+          const sharedClass = `relative flex h-full w-16 flex-col items-center justify-center transition-colors ${
+            active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+          }`;
 
-          /* Fase 7 (1.3): se usa `Link` de Next en lugar de `router.push` para
-             que la navegación sea interna (sin recargar el documento) y para que
-             el enlace funcione también con clic central / "abrir en pestaña". */
-          const sharedClass = `relative flex flex-col items-center justify-center w-16 h-full transition-colors ${active ? 'text-[#1a1a1a]' : 'text-[#bbb]'}`;
           const inner = (
             <>
               {active && (
-                <div className="mm-in absolute -top-[1px] w-5 h-[2px] bg-[#1a1a1a] rounded-b-full" />
+                <div className="mm-in absolute -top-[1px] h-[2px] w-5 rounded-b-full bg-ink" />
               )}
               <span
                 className="material-symbols-outlined text-[23px]"
                 style={{ fontVariationSettings: active ? "'FILL' 1, 'wght' 300" : "'wght' 300" }}
+                aria-hidden="true"
               >
                 {item.icon}
               </span>
-              <span className="text-[10px] mt-0.5 font-medium">{item.label}</span>
+              <span className="mt-0.5 text-[11px] font-medium leading-tight">{item.label}</span>
             </>
           );
 
-          // WhatsApp: enlace externo real (abre en otra pestaña).
           if (item.isExternal) {
             if (!item.path) {
-              // Sin número configurado: se muestra deshabilitado, no un enlace roto.
               return (
                 <span
                   key={item.label}
                   aria-disabled="true"
                   title="WhatsApp no configurado"
-                  className="relative flex flex-col items-center justify-center w-16 h-full text-[#ddd] cursor-not-allowed"
+                  className="relative flex h-full w-16 cursor-not-allowed flex-col items-center justify-center text-ink-subtle"
                 >
-                  <span className="material-symbols-outlined text-[23px]" style={{ fontVariationSettings: "'wght' 300" }}>
+                  <span className="material-symbols-outlined text-[23px]" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">
                     {item.icon}
                   </span>
-                  <span className="text-[10px] mt-0.5 font-medium">{item.label}</span>
+                  <span className="mt-0.5 text-[11px] font-medium leading-tight">{item.label}</span>
                 </span>
               );
             }

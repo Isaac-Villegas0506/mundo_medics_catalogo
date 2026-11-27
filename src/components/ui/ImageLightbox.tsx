@@ -317,7 +317,7 @@ export default function ImageLightbox({
                     key={i}
                     onClick={() => onIndexChange(i)}
                     aria-label={`Imagen ${i + 1}`}
-                    className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/40'}`}
+                    className={`h-1.5 rounded-full transition-[width,background-color] ${i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/40'}`}
                   />
                 ))}
               </div>
