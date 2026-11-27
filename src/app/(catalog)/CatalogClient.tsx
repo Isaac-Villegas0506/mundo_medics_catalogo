@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import type { Product } from '@/types/product';
@@ -10,7 +10,13 @@ import BottomNav from '@/components/navigation/BottomNav';
 import ProductCard from '@/components/ui/ProductCard';
 import { CARD_FIELDS, PAGE_SIZE } from '@/utils/catalogConstants';
 import { sanitizeSearchTerm } from '@/utils/searchTerm';
-import { readFavorites, toggleFavoriteStorage, FAVORITES_EVENT } from '@/utils/favorites';
+import {
+  getFavoritesServerSnapshot,
+  getFavoritesSnapshot,
+  parseFavoritesList,
+  subscribeFavorites,
+  toggleFavoriteStorage,
+} from '@/utils/favorites';
 import InquiryPanel from '@/components/ui/InquiryPanel';
 
 /**
@@ -69,7 +75,12 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
      en los bloques que aún no tienen datos, en vez de "Sin descripción" y luego
      cambiar de golpe. */
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const rawFavorites = useSyncExternalStore(
+    subscribeFavorites,
+    getFavoritesSnapshot,
+    getFavoritesServerSnapshot
+  );
+  const favorites = useMemo(() => parseFavoritesList(rawFavorites), [rawFavorites]);
   // Fase 2: precargar settingsCache en el navegador usando lo recibido del SSR
   // antes de que monten los efectos de TopAppBar / BottomNav / InquiryPanel.
   const [settings, setSettings] = useState<Record<string, string>>(() => {
@@ -96,17 +107,9 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     router.replace(qs ? `/?${qs}` : '/', { scroll: false });
   };
 
-  // Los favoritos viven en localStorage, así que solo existen en el cliente.
-  useEffect(() => {
-    const loadFavs = () => setFavorites(readFavorites());
-    loadFavs();
-    window.addEventListener(FAVORITES_EVENT, loadFavs);
-    return () => window.removeEventListener(FAVORITES_EVENT, loadFavs);
-  }, []);
-
   const toggleFavorite = (e: React.MouseEvent, productId: string) => {
     e.stopPropagation();
-    setFavorites(toggleFavoriteStorage(productId));
+    toggleFavoriteStorage(productId);
   };
 
   // Refresca los ajustes públicos si el panel los cambia.

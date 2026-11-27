@@ -27,3 +27,11 @@ export interface Product {
   is_set?: boolean;
   included_products?: string[];
 }
+
+/** Resumen mínimo de un producto incluido dentro de un set. */
+export interface IncludedProductSummary {
+  id: string;
+  name: string;
+  color_name: string | null;
+  image_url: string | null;
+}

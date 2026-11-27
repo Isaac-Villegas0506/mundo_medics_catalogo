@@ -9,19 +9,21 @@ import { invalidateSettingsCache } from '@/utils/settingsCache';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
 
+const INITIAL_SETTINGS = {
+  whatsapp_number: '',
+  instagram_url: '',
+  tiktok_url: '',
+  facebook_url: '',
+  show_instagram: 'true',
+  show_tiktok: 'true',
+  show_facebook: 'true',
+  map_iframe_url: '',
+  map_photo_url: '',
+  map_directions_url: '',
+};
+
 export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState({
-    whatsapp_number: '',
-    instagram_url: '',
-    tiktok_url: '',
-    facebook_url: '',
-    show_instagram: 'true',
-    show_tiktok: 'true',
-    show_facebook: 'true',
-    map_iframe_url: '',
-    map_photo_url: '',
-    map_directions_url: '',
-  });
+  const [settings, setSettings] = useState(INITIAL_SETTINGS);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -33,32 +35,28 @@ export default function AdminSettingsPage() {
     body: string;
   } | null>(null);
 
-  const fetchSettings = async (showSpinner = true) => {
-    /* Fase 11: `isLoading` arranca en true, así que el primer render no necesita
-       volver a activarlo (evita setState síncrono dentro del efecto). */
-    if (showSpinner) setIsLoading(true);
-    try {
-      const { data, error } = await supabase.from('settings').select('*');
-      if (!error && data) {
-        const loadedSettings = { ...settings };
-        data.forEach(item => {
-          if (item.key in loadedSettings) {
-            loadedSettings[item.key as keyof typeof settings] = item.value;
-          }
-        });
-        setSettings(loadedSettings);
-      }
-    } catch {
-      console.log('Settings table might not exist yet.');
-    }
-    setIsLoading(false);
-  };
-
-  /* Fase 11: efecto después de la función que usa (evita el error de acceso
-     antes de la declaración). */
   useEffect(() => {
-    fetchSettings(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase.from('settings').select('*');
+        if (!cancelled && !error && data) {
+          const loadedSettings = { ...INITIAL_SETTINGS };
+          data.forEach((item) => {
+            if (item.key in loadedSettings) {
+              loadedSettings[item.key as keyof typeof INITIAL_SETTINGS] = item.value;
+            }
+          });
+          setSettings(loadedSettings);
+        }
+      } catch {
+        console.log('Settings table might not exist yet.');
+      }
+      if (!cancelled) setIsLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleChange = (key: string, value: string) => {
@@ -102,7 +100,7 @@ export default function AdminSettingsPage() {
 
       /* Fase 17: modal de éxito en vez de un texto que desaparecía solo. */
       setDialog({ variant: 'success', title: 'Configuración guardada', body: 'Los cambios ya están visibles en la tienda pública.' });
-    } catch (e) {
+    } catch {
       setDialog({
         variant: 'error',
         title: 'No se pudo guardar',

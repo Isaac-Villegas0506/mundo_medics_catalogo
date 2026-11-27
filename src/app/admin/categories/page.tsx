@@ -1,13 +1,28 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { supabase } from '@/utils/supabase/client';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
 
+interface AdminCategory {
+  id: string;
+  name: string;
+  icon?: string | null;
+  featured_product_id?: string | null;
+  order_index?: number;
+}
+
+interface AdminCategoryProduct {
+  id: string;
+  name: string;
+  image_url: string | null;
+}
+
 export default function AdminCategoriesPage() {
-  const [categories, setCategories] = useState<any[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<AdminCategory[]>([]);
+  const [products, setProducts] = useState<AdminCategoryProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   /* Fase 33: el orden se guarda con un boton explicito. */
@@ -25,33 +40,28 @@ export default function AdminCategoriesPage() {
 
   // Fase 7: confirmación propia en lugar de `confirm()` del navegador.
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [categoryToDelete, setCategoryToDelete] = useState<any | null>(null);
+  const [categoryToDelete, setCategoryToDelete] = useState<Pick<AdminCategory, 'id' | 'name'> | null>(null);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [productSearch, setProductSearch] = useState('');
 
   const [formData, setFormData] = useState({ name: '', featured_product_id: '' });
 
-  const fetchProducts = async () => {
-    const { data } = await supabase.from('products').select('id, name, image_url');
-    if (data) setProducts(data);
-  };
-
-  const fetchCategories = async () => {
-    setLoading(true);
-    const { data } = await supabase.from('categories').select('*').order('order_index', { ascending: true });
-    if (data) setCategories(data);
-    setLoading(false);
-  };
-
-  /* Fase 11: el efecto va DESPUÉS de las funciones que usa. Antes se declaraba
-     arriba y las llamaba antes de su definición, lo que el linter marcaba como
-     "Cannot access variable before it is declared". */
   useEffect(() => {
-    fetchCategories();
-    fetchProducts();
-    // Se ejecuta una sola vez al montar; las funciones son estables en este uso.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    (async () => {
+      const [catRes, prodRes] = await Promise.all([
+        supabase.from('categories').select('*').order('order_index', { ascending: true }),
+        supabase.from('products').select('id, name, image_url'),
+      ]);
+      if (cancelled) return;
+      if (catRes.data) setCategories(catRes.data as AdminCategory[]);
+      if (prodRes.data) setProducts(prodRes.data as AdminCategoryProduct[]);
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   /* Fase 33 — guardar el orden de las categorías.
@@ -67,7 +77,7 @@ export default function AdminCategoriesPage() {
      Esto también resuelve el «no puedo organizar correctamente»: antes cada
      movimiento del arrastre disparaba una escritura y, si fallaba una, el
      orden quedaba a medias. */
-  const handleReorder = (newOrder: any[]) => {
+  const handleReorder = (newOrder: AdminCategory[]) => {
     if (searchTerm.trim()) return; // No reordenar mientras se busca.
     setCategories(newOrder);
     setOrderDirty(true);
@@ -130,9 +140,10 @@ export default function AdminCategoriesPage() {
     setFormError(null);
     setSaving(true);
 
-    const payload: any = { name: formData.name.trim() };
-    if (formData.featured_product_id) payload.featured_product_id = formData.featured_product_id;
-    else payload.featured_product_id = null; // Clear if empty
+    const payload: { name: string; featured_product_id: string | null; order_index?: number } = {
+      name: formData.name.trim(),
+      featured_product_id: formData.featured_product_id || null,
+    };
 
     if (editingId) {
       // Fase 1: usar RPC atómica que actualiza categories + cascada en products
@@ -185,7 +196,7 @@ export default function AdminCategoriesPage() {
     setSaving(false);
   };
 
-  const startEdit = (cat: any) => {
+  const startEdit = (cat: AdminCategory) => {
     setEditingId(cat.id);
     setFormData({ name: cat.name, featured_product_id: cat.featured_product_id || '' });
   };
@@ -199,7 +210,7 @@ export default function AdminCategoriesPage() {
   const deleteCategory = async (id: string) => {
     // Fase 7: se usa el modal de confirmación propio en lugar de `confirm()`.
     const target = categories.find((c) => c.id === id);
-    setCategoryToDelete(target ?? { id });
+    setCategoryToDelete(target ?? { id, name: 'esta categoría' });
     setDeleteModalOpen(true);
   };
 
@@ -280,9 +291,9 @@ export default function AdminCategoriesPage() {
               <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">Producto Portada</label>
               
               <div className="flex gap-3 items-center mb-2 w-full">
-                <div className="w-12 h-16 rounded-xl bg-[#e8e8e4] border border-black/5 flex items-center justify-center overflow-hidden flex-shrink-0">
+                <div className="relative flex h-16 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-[#e8e8e4]">
                   {selectedProduct?.image_url ? (
-                    <img src={selectedProduct.image_url} alt="Vista previa" className="w-full h-full object-cover" />
+                    <Image src={selectedProduct.image_url} alt="Vista previa" fill sizes="48px" className="object-cover" />
                   ) : (
                     <span className="material-symbols-outlined text-[20px] text-[#aaa]">image</span>
                   )}

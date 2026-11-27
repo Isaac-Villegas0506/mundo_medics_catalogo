@@ -28,7 +28,7 @@ export async function GET(request: Request) {
         const rawUrl = (data.image_url || '').trim().replace(/}$/, '');
         if (rawUrl) imageUrl = rawUrl;
       }
-    } catch (e) {
+    } catch {
       // fallback
     }
   }

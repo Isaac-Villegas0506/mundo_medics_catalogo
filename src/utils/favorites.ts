@@ -7,6 +7,33 @@
 export const FAVORITES_KEY = 'favorites';
 export const FAVORITES_EVENT = 'favoritesUpdated';
 
+/** Suscripción compatible con `useSyncExternalStore` para favoritos entre vistas y pestañas. */
+export function subscribeFavorites(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === FAVORITES_KEY || e.key === null) onStoreChange();
+  };
+  window.addEventListener(FAVORITES_EVENT, onStoreChange);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(FAVORITES_EVENT, onStoreChange);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function getFavoritesSnapshot(): string {
+  if (typeof window === 'undefined') return '[]';
+  try {
+    return localStorage.getItem(FAVORITES_KEY) || '[]';
+  } catch {
+    return '[]';
+  }
+}
+
+export function getFavoritesServerSnapshot(): string {
+  return '[]';
+}
+
 /** Parsea una cadena JSON cruda de favoritos descartando entradas no válidas. */
 export function parseFavoritesList(raw: string | null): string[] {
   if (!raw) return [];

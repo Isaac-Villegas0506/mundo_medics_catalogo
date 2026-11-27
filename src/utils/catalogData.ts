@@ -3,7 +3,8 @@ import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { createPublicClient } from '@/utils/supabase/publicServer';
 import { CARD_FIELDS, PAGE_SIZE } from '@/utils/catalogConstants';
-import type { Product } from '@/types/product';
+import type { IncludedProductSummary, Product } from '@/types/product';
+export type { IncludedProductSummary };
 
 /**
  * Fase 2 — Capa de datos de solo lectura cacheada para páginas públicas.
@@ -163,13 +164,6 @@ export const getCachedProductById = cache(async (id: string): Promise<Product | 
     return null;
   }
 });
-
-export interface IncludedProductSummary {
-  id: string;
-  name: string;
-  color_name: string;
-  image_url: string | null;
-}
 
 const fetchIncludedProductsCached = unstable_cache(
   async (idsKey: string): Promise<IncludedProductSummary[]> => {

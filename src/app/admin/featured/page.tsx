@@ -7,6 +7,15 @@ import AdminDialog from '@/components/admin/AdminDialog';
 
 const MAX_FEATURED = 10;
 
+interface FeaturedProduct {
+  id: string;
+  name: string;
+  category: string | null;
+  image_url: string | null;
+  is_featured: boolean | null;
+  order_index: number | null;
+}
+
 /**
  * Fase 18 — Selección múltiple en Destacados.
  *
@@ -19,8 +28,8 @@ const MAX_FEATURED = 10;
  * todo de una vez. La cuenta de seleccionados y el límite se ven en todo momento.
  */
 export default function AdminFeaturedPage() {
-  const [products, setProducts] = useState<any[]>([]);
-  const [featuredProducts, setFeaturedProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<FeaturedProduct[]>([]);
+  const [featuredProducts, setFeaturedProducts] = useState<FeaturedProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
@@ -32,27 +41,31 @@ export default function AdminFeaturedPage() {
     body: string;
   } | null>(null);
 
-  const fetchData = async () => {
-    setLoading(true);
+  const loadFeaturedData = async () => {
     const { data } = await supabase
       .from('products')
       .select('id, name, category, image_url, is_featured, order_index')
       .order('created_at', { ascending: false });
 
-    if (data) {
-      setProducts(data);
-      const featured = data
-        .filter((p) => p.is_featured)
-        .sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
-      setFeaturedProducts(featured);
-    }
-    setLoading(false);
+    const rows = (data || []) as FeaturedProduct[];
+    const featured = rows
+      .filter((p) => p.is_featured)
+      .sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
+    return { rows, featured };
   };
 
-  /* Fase 11: el efecto va después de `fetchData`. */
   useEffect(() => {
-    fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    (async () => {
+      const { rows, featured } = await loadFeaturedData();
+      if (cancelled) return;
+      setProducts(rows);
+      setFeaturedProducts(featured);
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const featuredIds = useMemo(
@@ -64,7 +77,7 @@ export default function AdminFeaturedPage() {
    * Marca/desmarca un producto destacado. Una sola acción: si ya está, se
    * quita; si no, se añade. Respeta el límite máximo.
    */
-  const toggleProduct = (product: any) => {
+  const toggleProduct = (product: FeaturedProduct) => {
     if (!product) return;
 
     if (featuredIds.has(product.id)) {
@@ -141,7 +154,9 @@ export default function AdminFeaturedPage() {
     }
 
     await revalidateCatalog();
-    await fetchData();
+    const refreshed = await loadFeaturedData();
+    setProducts(refreshed.rows);
+    setFeaturedProducts(refreshed.featured);
 
     setSaving(false);
     setDialog({

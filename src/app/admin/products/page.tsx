@@ -55,14 +55,16 @@ export default function AdminProductsPage() {
     body: string;
   } | null>(null);
 
-  const fetchProducts = async (showSpinner = true) => {
-    if (showSpinner) setLoading(true);
-
-    const { data, error } = await supabase
+  const queryProducts = async () => {
+    return supabase
       .from('products')
       .select('id, name, internal_code, category, status, image_url, tags, sizes, color_name')
       .order('created_at', { ascending: false });
+  };
 
+  const fetchProducts = async () => {
+    setLoading(true);
+    const { data, error } = await queryProducts();
     if (error) {
       console.error('Error cargando productos:', error);
       setLoadError(true);
@@ -74,8 +76,22 @@ export default function AdminProductsPage() {
   };
 
   useEffect(() => {
-    fetchProducts(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await queryProducts();
+      if (cancelled) return;
+      if (error) {
+        console.error('Error cargando productos:', error);
+        setLoadError(true);
+      } else if (data) {
+        setProducts(data as ProductRow[]);
+        setLoadError(false);
+      }
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   /* Filtro aplicado: búsqueda por nombre/código/categoría + estado. */

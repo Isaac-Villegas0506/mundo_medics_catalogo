@@ -124,11 +124,6 @@ export function SkeletonAdminList({ count = 6 }: { count?: number }) {
   );
 }
 
-/** Tarjeta genérica del panel (para el inicio del dashboard). */
-export function SkeletonAdminCard({ className = '' }: { className?: string }) {
-  return <Skeleton className={`rounded-3xl ${className}`} />;
-}
-
 /* ── Piezas del detalle de producto ───────────────────────────────────────── */
 
 /** Detalle: imagen grande a la izquierda y ficha a la derecha. */
