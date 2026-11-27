@@ -148,7 +148,7 @@ CREATE VIEW public.page_views_daily
   WITH (security_invoker = true)
 AS
   SELECT
-    date_trunc('day', created_at AT TIME ZONE 'America/Lima')::date AS day,
+    date_trunc('day', viewed_at AT TIME ZONE 'America/Lima')::date AS day,
     count(*) AS total_views
   FROM public.page_views
   GROUP BY 1
