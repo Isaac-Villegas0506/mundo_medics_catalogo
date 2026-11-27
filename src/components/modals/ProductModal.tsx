@@ -12,10 +12,19 @@ import dynamic from 'next/dynamic';
 import { getSelectedColor, normalizeColorVariants } from '@/utils/productColor';
 import { useSwipeGallery } from '@/hooks/useSwipeGallery';
 import { buildWhatsappUrl } from '@/utils/whatsapp';
-import { addToInquiry, getInquiryList, removeFromInquiry } from '@/utils/inquiryList';
+import {
+  addToInquiry,
+  removeFromInquiry,
+  parseInquiryRaw,
+  subscribeInquiry,
+  getInquirySnapshot,
+  getInquiryServerSnapshot,
+} from '@/utils/inquiryList';
 import { readFavorites, toggleFavoriteStorage, FAVORITES_EVENT } from '@/utils/favorites';
 import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 import { useDragToClose } from '@/hooks/useDragToClose';
+import { useModalDialog } from '@/hooks/useModalDialog';
+import SizeGuideModal from '@/components/modals/SizeGuideModal';
 
 // Fase 2: visor a pantalla completa cargado bajo demanda solo cuando el usuario hace zoom.
 const ImageLightbox = dynamic(() => import('@/components/ui/ImageLightbox'), {
@@ -36,9 +45,7 @@ interface ProductModalProps {
 }
 
 export default function ProductModal({ isOpen, onClose, product, isLoadingDetail = false }: ProductModalProps) {
-  /* Fase 10: `<AnimatePresence>` reemplazado por `useDelayedUnmount`.
-     `closing` indica que debe reproducirse la animación de salida. */
-  const { shouldRender, isLeaving } = useDelayedUnmount(!!isOpen && !!product, 280);
+  const { shouldRender, isLeaving } = useDelayedUnmount(!!isOpen && !!product, 230);
 
   if (!shouldRender || !product) return null;
 
@@ -67,7 +74,7 @@ function ModalContent({
 }) {
   const router = useRouter();
   const whatsappNumber = useWhatsappNumber();
-  const [includedProductsData, setIncludedProductsData] = React.useState<any[]>([]);
+  const [includedProductsData, setIncludedProductsData] = React.useState<{ id: string; name: string; color_name?: string; image_url?: string }[]>([]);
   const [relatedProductsData, setRelatedProductsData] = React.useState<Product[]>([]);
 
   useEffect(() => {
@@ -107,13 +114,12 @@ function ModalContent({
     fetchRelated();
   }, [product]);
 
-  // Prevent background scrolling when modal is open
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, []);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const { dialogProps } = useModalDialog({
+    isMounted: true,
+    onClose,
+    initialFocusRef: sheetRef,
+  });
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -198,19 +204,22 @@ function ModalContent({
     return [selectedColorImage, ...rest];
   }, [selectedColorImage, allImages]);
 
-  /* Al cambiar de color, si ese color tiene foto propia, el carrusel salta a
-     ella (posición 0). Si no tiene, se mantiene la imagen actual. */
-  React.useEffect(() => {
-    if (selectedColorImage) setCurrentImageIndex(0);
-  }, [selectedColorImage, selectedColorIndex]);
-
+  /* Clamping seguro si la galería cambia de longitud; al tocar un color con foto
+     propia el botón reinicia currentImageIndex a 0 sin bloquear el avance manual. */
+  const effectiveImageIndex = currentImageIndex < galleryWithColor.length ? currentImageIndex : 0;
   /* Fase 7 (1.4): deslizar el dedo para cambiar de imagen (sin librerías). */
   const goNextImage = React.useCallback(
-    () => setCurrentImageIndex((prev) => (prev === galleryWithColor.length - 1 ? 0 : prev + 1)),
+    () =>
+      setCurrentImageIndex((prev) =>
+        galleryWithColor.length <= 1 ? 0 : prev >= galleryWithColor.length - 1 ? 0 : prev + 1
+      ),
     [galleryWithColor.length]
   );
   const goPrevImage = React.useCallback(
-    () => setCurrentImageIndex((prev) => (prev === 0 ? galleryWithColor.length - 1 : prev - 1)),
+    () =>
+      setCurrentImageIndex((prev) =>
+        galleryWithColor.length <= 1 ? 0 : prev <= 0 ? galleryWithColor.length - 1 : prev - 1
+      ),
     [galleryWithColor.length]
   );
   const swipeHandlers = useSwipeGallery(goNextImage, goPrevImage, galleryWithColor.length > 1);
@@ -256,21 +265,27 @@ function ModalContent({
   };
 
   /* Fase 22 — añadir a la lista de consulta (varios productos en un mensaje).
-     Se guarda junto al color y la talla elegidos para no tener que preguntar. */
-  const [inInquiry, setInInquiry] = React.useState(false);
+     Sincronizado reactivamente con InquiryPanel vía useSyncExternalStore. */
+  const rawInquiry = React.useSyncExternalStore(
+    subscribeInquiry,
+    getInquirySnapshot,
+    getInquiryServerSnapshot
+  );
+  const inInquiry = React.useMemo(
+    () => parseInquiryRaw(rawInquiry).some((x) => x.id === product.id),
+    [rawInquiry, product.id]
+  );
 
   /* Fase 24: burbuja que explica qué hace el icono de la lista. Se muestra la
-     primera vez (y si el cliente la descarta, no vuelve a aparecer). */
-  const [showHint, setShowHint] = React.useState(false);
-
-  React.useEffect(() => {
+     primera vez (y si el cliente la descarta, no vuelve a aparecer).
+     Inicialización lazy desde localStorage para evitar un efecto síncrono. */
+  const [showHint, setShowHint] = React.useState(() => {
     try {
-      const dismissed = localStorage.getItem('inquiryHintDismissed');
-      if (!dismissed) setShowHint(true);
+      return !localStorage.getItem('inquiryHintDismissed');
     } catch {
-      setShowHint(true);
+      return true;
     }
-  }, []);
+  });
 
   const dismissHint = () => {
     setShowHint(false);
@@ -281,10 +296,6 @@ function ModalContent({
     }
   };
 
-  React.useEffect(() => {
-    setInInquiry(getInquiryList().some((x) => x.id === product.id));
-  }, [product.id]);
-
   const addToInquiryList = () => {
     /* Fase 26 — BUG: el botón sólo añadía. Aunque mostraba el check verde
        («Ya está en tu lista»), al pulsarlo no quitaba nada: volvía a añadir el
@@ -292,7 +303,6 @@ function ModalContent({
        Ahora funciona como interruptor: si ya está, lo quita. */
     if (inInquiry) {
       removeFromInquiry(product.id);
-      setInInquiry(false);
       return;
     }
 
@@ -304,44 +314,33 @@ function ModalContent({
       size: selectedSize || undefined,
       image_url: product.image_url,
     });
-    setInInquiry(true);
     // La burbuja deja de molestar en cuanto el cliente ya sabe para qué sirve.
     dismissHint();
   };
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className={`fixed inset-0 z-[60] bg-black/40 backdrop-blur-[2px] ${closing ? 'mm-out' : 'mm-in'}`}
-        onClick={onClose}
-      />
-
-      {/* Modal Container
-          Fase 10: la entrada/salida la hace CSS (mm-in-sheet / mm-out-sheet,
-          antes el spring de framer-motion). El arrastre del asa se gestiona con
-          Pointer Events y se refleja en `translateY(dragY)` con transición CSS.
-
-          Fase 27: el panel vuelve a ALTURA FIJA en móvil (`h-[92dvh]`).
-          Con `max-h` el modal cambiaba de tamaño según el producto: uno con
-          pocos datos salía pequeño y otro con muchos llenaba la pantalla.
-          El cliente pidió tamaño estable y que se deslice para ver el resto.
-
-          Fase 30 — CAUSA DE LA FRANJA "EN COLOR DEL FONDO".
-          El modal tenía `bg-[#eeecea]` (el gris claro). Como el panel de
-          contenido es blanco y el modal es más alto que el contenido, cualquier
-          píxel sobrante se pintaba de ese gris: se veía como una franja en
-          "color de fondo" que nunca terminaba de rellenarse.
-          El gris era REDUNDANTE: la zona de la imagen ya pinta su propio
-          `bg-[#eeecea]` internamente. Ahora el panel del modal es BLANCO, así
-          que el sobrante pasa desapercibido y no hay franja visible. */}
-      <div
-        className={`mm-draggable fixed bottom-0 left-0 right-0 z-[70] flex h-[92dvh] max-h-[100dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-[0_-6px_40px_rgba(0,0,0,0.08)] md:bottom-auto md:left-1/2 md:top-1/2 md:h-[82dvh] md:max-h-[calc(100dvh-96px)] md:w-[840px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[28px] md:shadow-[0_20px_60px_rgba(0,0,0,0.12)] dark:bg-zinc-900 dark:shadow-[0_-6px_40px_rgba(0,0,0,0.4)] md:dark:shadow-[0_20px_60px_rgba(0,0,0,0.5)] ${closing ? 'mm-out-sheet' : 'mm-in-sheet'}`}
-        style={{
-          ['--mm-drag-y' as string]: `${dragY}px`,
-          transition: settling ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
-        }}
+      <dialog
+        {...dialogProps}
+        aria-labelledby="product-modal-title"
+        className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
       >
+        <div className="relative h-full w-full">
+          {/* Backdrop consistente */}
+          <div
+            className={`fixed inset-0 bg-black/45 backdrop-blur-[2px] ${closing ? 'mm-out' : 'mm-in'}`}
+            onClick={onClose}
+          />
+
+          <div
+            ref={sheetRef}
+            tabIndex={-1}
+            className={`mm-draggable fixed bottom-0 left-0 right-0 flex h-[92dvh] max-h-[100dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-[0_-6px_40px_rgba(0,0,0,0.08)] outline-none md:bottom-auto md:left-1/2 md:top-1/2 md:h-[82dvh] md:max-h-[calc(100dvh-96px)] md:w-[840px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[28px] md:shadow-[0_20px_60px_rgba(0,0,0,0.12)] dark:bg-zinc-900 dark:shadow-[0_-6px_40px_rgba(0,0,0,0.4)] md:dark:shadow-[0_20px_60px_rgba(0,0,0,0.5)] ${closing ? 'mm-out-sheet' : 'mm-in-sheet'}`}
+            style={{
+              ['--mm-drag-y' as string]: `${dragY}px`,
+              transition: settling ? 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
+            }}
+          >
         {/* Zona de arrastre (sólo móvil) — FUERA del scroll para que no tape la imagen.
             Ocupa h-9 en el flujo normal del modal, empujando el contenido hacia abajo. */}
         <div
@@ -390,9 +389,9 @@ function ModalContent({
                     aria-label="Ver imagen ampliada"
                   >
                     <Image
-                      alt={`${product.name} - Imagen ${currentImageIndex + 1}`}
+                      alt={`${product.name} - Imagen ${effectiveImageIndex + 1}`}
                       className="img-reveal pointer-events-none object-contain transition-opacity duration-300"
-                      src={galleryWithColor[currentImageIndex]}
+                      src={galleryWithColor[effectiveImageIndex]}
                       fill
                       preload
                       fetchPriority="high"
@@ -429,7 +428,7 @@ function ModalContent({
                         {galleryWithColor.map((_, idx) => (
                           <div
                             key={idx}
-                            className={`h-1.5 w-1.5 rounded-full transition-colors ${idx === currentImageIndex ? 'bg-ink' : 'bg-white/60'}`}
+                            className={`h-1.5 w-1.5 rounded-full transition-colors ${idx === effectiveImageIndex ? 'bg-ink' : 'bg-white/60'}`}
                           />
                         ))}
                       </div>
@@ -487,7 +486,7 @@ function ModalContent({
             className="no-scrollbar mm-fade-in-delayed relative z-10 flex min-h-0 w-full shrink-0 flex-col rounded-t-[24px] bg-surface px-5 pt-5 pb-0 md:w-[55%] md:flex-1 md:shrink md:overflow-y-auto md:rounded-none md:px-6 md:pt-8 dark:bg-zinc-900"
           >
             <div className="min-w-0">
-              <h2 className="mb-2 text-[22px] font-semibold leading-snug tracking-tight text-ink [overflow-wrap:break-word] md:mb-3 md:pr-10 md:text-3xl dark:text-zinc-100">
+              <h2 id="product-modal-title" className="mb-2 text-[22px] font-semibold leading-snug tracking-tight text-ink [overflow-wrap:break-word] md:mb-3 md:pr-10 md:text-3xl dark:text-zinc-100">
                 {product.name}
               </h2>
               {isLoadingDetail && !product.description ? (
@@ -530,7 +529,10 @@ function ModalContent({
                         <button
                           key={`${v.hex}-${i}`}
                           type="button"
-                          onClick={() => setSelectedColorIndex(i)}
+                          onClick={() => {
+                            setSelectedColorIndex(i);
+                            if (hasOwnImage) setCurrentImageIndex(0);
+                          }}
                           aria-label={
                             hasOwnImage
                               ? `${v.name} (con foto propia)`
@@ -755,52 +757,25 @@ function ModalContent({
             )}
           </div>
         </div>
-      </div>
+          </div>
+        </div>
+      </dialog>
 
-      {/* Visor a pantalla completa con zoom (Fase 8) */}
+      {/* Visor a pantalla completa con zoom (Fase 8 / Fase 5 en Top Layer independiente) */}
       <ImageLightbox
         isOpen={isLightboxOpen}
         images={galleryWithColor}
-        index={currentImageIndex}
+        index={effectiveImageIndex}
         alt={product.name}
         onClose={() => setIsLightboxOpen(false)}
         onIndexChange={setCurrentImageIndex}
       />
 
-      {/* Size Guide Modal (Lightbox) — Fase 10 / Fase 4: despeje safe-area superior. */}
-      {isSizeGuideModalOpen && (
-        <div
-          className="mm-in fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/90 px-4 pb-safe-add pt-safe-overlay backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Guía de tallas"
-          onClick={() => setIsSizeGuideModalOpen(false)}
-        >
-          <div className="relative flex max-h-full max-w-full flex-col items-end">
-            <button
-              type="button"
-              aria-label="Cerrar guía de tallas"
-              className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white transition-colors hover:bg-white/20 active:scale-90"
-              onClick={() => setIsSizeGuideModalOpen(false)}
-            >
-              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
-            </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/medidas1.webp"
-              srcSet="/medidas1.webp 1200w, /medidas1@2x.webp 1800w"
-              sizes="(max-width: 768px) 100vw, 720px"
-              alt="Guía de tallas completa de Mundo Medics"
-              width={1200}
-              height={737}
-              loading="lazy"
-              decoding="async"
-              className="mm-in-pop max-h-[calc(100dvh-140px)] max-w-full rounded-2xl bg-white object-contain p-2"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </div>
-        </div>
-      )}
+      {/* Guía de tallas unificada (Fase 5) */}
+      <SizeGuideModal
+        isOpen={isSizeGuideModalOpen}
+        onClose={() => setIsSizeGuideModalOpen(false)}
+      />
     </>
   );
 }

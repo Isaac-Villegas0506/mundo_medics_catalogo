@@ -1,7 +1,10 @@
-import React from 'react';
+'use client';
+
+import React, { useRef } from 'react';
 import Image from 'next/image';
 import { sanitizeMapEmbedUrl } from '@/utils/mapUrl';
 import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
+import { useModalDialog } from '@/hooks/useModalDialog';
 
 interface LocationModalProps {
   isOpen: boolean;
@@ -9,24 +12,51 @@ interface LocationModalProps {
   settings: Record<string, string>;
 }
 
+/**
+ * Modal de ubicación de tienda sobre `<dialog>` nativo (Fase 5).
+ */
 export default function LocationModal({ isOpen, onClose, settings }: LocationModalProps) {
-  const iframeUrl = sanitizeMapEmbedUrl(settings.map_iframe_url || '');
-  const { shouldRender, isLeaving } = useDelayedUnmount(isOpen, 240);
+  const { shouldRender, isLeaving } = useDelayedUnmount(isOpen, 230);
 
   if (!shouldRender) return null;
+  return <LocationDialogContent closing={isLeaving} onClose={onClose} settings={settings} />;
+}
+
+function LocationDialogContent({
+  closing,
+  onClose,
+  settings,
+}: {
+  closing: boolean;
+  onClose: () => void;
+  settings: Record<string, string>;
+}) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const iframeUrl = sanitizeMapEmbedUrl(settings.map_iframe_url || '');
+
+  const { dialogProps } = useModalDialog({
+    isMounted: true,
+    onClose,
+    initialFocusRef: closeBtnRef,
+  });
 
   return (
-    <>
+    <dialog
+      {...dialogProps}
+      aria-labelledby="location-modal-title"
+      className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
+    >
       <div
         onClick={onClose}
-        className={`fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm ${isLeaving ? 'mm-out' : 'mm-in'}`}
-      />
-      <div className="pointer-events-none fixed inset-0 z-[101] flex items-center justify-center p-4">
+        className={`flex h-full w-full items-center justify-center bg-black/45 p-4 backdrop-blur-sm ${
+          closing ? 'mm-out' : 'mm-in'
+        }`}
+      >
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="location-modal-title"
-          className={`pointer-events-auto flex max-h-[90dvh] w-[90vw] max-w-[420px] flex-col overflow-hidden rounded-[24px] bg-surface shadow-xl ${isLeaving ? 'mm-out-pop' : 'mm-in-pop'}`}
+          onClick={(e) => e.stopPropagation()}
+          className={`flex max-h-[90dvh] w-[90vw] max-w-[420px] flex-col overflow-hidden rounded-[24px] bg-surface shadow-xl ${
+            closing ? 'mm-out-pop' : 'mm-in-pop'
+          }`}
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-black/5 p-4">
@@ -34,10 +64,11 @@ export default function LocationModal({ isOpen, onClose, settings }: LocationMod
               Visítanos en Tienda
             </h3>
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={onClose}
               aria-label="Cerrar ubicación"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-ink-secondary transition-colors hover:bg-surface-hover"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-ink-secondary transition-colors hover:bg-surface-hover active:scale-90"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
             </button>
@@ -89,13 +120,13 @@ export default function LocationModal({ isOpen, onClose, settings }: LocationMod
               href={settings.map_directions_url || "https://maps.app.goo.gl/ay9nCUgq9SYtcxGA7"}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-ink py-3.5 font-semibold text-white shadow-md transition-colors hover:bg-ink-secondary"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink py-3.5 font-semibold text-white shadow-md transition-colors hover:bg-ink-secondary active:scale-[0.98]"
             >
               Ver ruta en Google Maps
             </a>
           </div>
         </div>
       </div>
-    </>
+    </dialog>
   );
 }

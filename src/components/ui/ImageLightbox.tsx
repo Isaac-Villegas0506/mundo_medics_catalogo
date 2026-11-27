@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useModalDialog } from '@/hooks/useModalDialog';
 
 interface ImageLightboxProps {
   isOpen: boolean;
@@ -43,6 +44,7 @@ function ImageLightboxContent({
   const [isPanning, setIsPanning] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const lastPinchDist = useRef(0);
   const panStart = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
@@ -52,6 +54,12 @@ function ImageLightboxContent({
   const hasMany = images.length > 1;
   const isZoomed = scale > 1.01;
   const safeIndex = index >= 0 && index < images.length ? index : 0;
+
+  const { dialogProps } = useModalDialog({
+    isMounted: true,
+    onClose,
+    initialFocusRef: closeBtnRef,
+  });
 
   const changeSlide = useCallback(
     (nextIndex: number) => {
@@ -63,25 +71,15 @@ function ImageLightboxContent({
     [onIndexChange]
   );
 
-  /* Bloquea el scroll del documento mientras el visor está abierto. */
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, []);
-
-  /* Escape cierra; flechas cambian de imagen. */
+  /* Flechas cambian de imagen; Escape lo gestiona el <dialog> nativo sin cerrar el modal padre. */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight' && hasMany) changeSlide((safeIndex + 1) % images.length);
       if (e.key === 'ArrowLeft' && hasMany) changeSlide((safeIndex - 1 + images.length) % images.length);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [hasMany, safeIndex, images.length, onClose, changeSlide]);
+  }, [hasMany, safeIndex, images.length, changeSlide]);
 
   /** Limita el desplazamiento para que la imagen no salga de la pantalla. */
   const clampOffset = useCallback(
@@ -239,111 +237,115 @@ function ImageLightboxContent({
   }, [scale, zoomAtPoint]);
 
   return (
-    <div
-      className="mm-in fixed inset-0 z-[200] flex items-center justify-center bg-black/95"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      {...dialogProps}
       aria-label={`Vista ampliada de ${alt}`}
-      onClick={onClose}
+      className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
     >
-      {/* Controles superiores con despeje garantizado respecto a notch / barra de estado */}
       <div
-        className="pointer-events-none absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-b from-black/80 via-black/40 to-transparent px-4 pb-6 pt-safe-overlay"
-        onClick={(e) => e.stopPropagation()}
+        className="mm-in relative flex h-full w-full items-center justify-center bg-black/95"
+        onClick={onClose}
       >
-        <span className="pointer-events-auto rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 text-xs font-medium text-white shadow-sm">
-          {isZoomed ? `${scale.toFixed(1)}×` : 'Doble toque o pellizca para acercar'}
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar vista ampliada"
-          className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white shadow-sm transition-colors hover:bg-white/25 active:scale-90"
-        >
-          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
-        </button>
-      </div>
-
-      {/* Lienzo con la imagen */}
-      <div
-        ref={containerRef}
-        className="relative h-full w-full touch-none select-none overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        style={{ cursor: isZoomed ? 'grab' : 'zoom-in' }}
-      >
+        {/* Controles superiores con despeje garantizado respecto a notch / barra de estado */}
         <div
-          className="absolute inset-0 flex items-center justify-center"
-          style={{
-            transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
-            transition: isPanning ? 'none' : 'transform 0.18s ease-out',
-            willChange: 'transform',
-          }}
+          className="pointer-events-none absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-b from-black/80 via-black/40 to-transparent px-4 pb-6 pt-safe-overlay"
+          onClick={(e) => e.stopPropagation()}
         >
-          <Image
-            src={images[safeIndex]}
-            alt={alt}
-            fill
-            sizes="100vw"
-            className="pointer-events-none object-contain"
-            draggable={false}
-            preload
-            fetchPriority="high"
-          />
+          <span className="pointer-events-auto rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 text-xs font-medium text-white shadow-sm">
+            {isZoomed ? `${scale.toFixed(1)}×` : 'Doble toque o pellizca para acercar'}
+          </span>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar vista ampliada"
+            className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white shadow-sm transition-colors hover:bg-white/25 focus-visible:outline-white active:scale-90"
+          >
+            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
         </div>
-      </div>
 
-      {/* Navegación entre imágenes (sólo sin zoom y si hay varias) */}
-      {hasMany && !isZoomed && (
-        <>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              changeSlide((safeIndex - 1 + images.length) % images.length);
-            }}
-            aria-label="Imagen anterior"
-            className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white transition-colors hover:bg-white/25 active:scale-90"
-          >
-            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_left</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              changeSlide((safeIndex + 1) % images.length);
-            }}
-            aria-label="Imagen siguiente"
-            className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white transition-colors hover:bg-white/25 active:scale-90"
-          >
-            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_right</span>
-          </button>
-
+        {/* Lienzo con la imagen */}
+        <div
+          ref={containerRef}
+          className="relative h-full w-full touch-none select-none overflow-hidden"
+          onClick={(e) => e.stopPropagation()}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          style={{ cursor: isZoomed ? 'grab' : 'zoom-in' }}
+        >
           <div
-            className="absolute bottom-6 left-0 right-0 z-20 flex justify-center gap-2 pb-safe"
-            onClick={(e) => e.stopPropagation()}
+            className="absolute inset-0 flex items-center justify-center"
+            style={{
+              transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
+              transition: isPanning ? 'none' : 'transform 0.18s ease-out',
+              willChange: 'transform',
+            }}
           >
-            {images.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => changeSlide(i)}
-                aria-label={`Imagen ${i + 1}`}
-                className="flex h-6 items-center px-0.5"
-              >
-                <span
-                  className={`block h-1.5 rounded-full transition-colors ${
-                    i === safeIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/40'
-                  }`}
-                />
-              </button>
-            ))}
+            <Image
+              src={images[safeIndex]}
+              alt={alt}
+              fill
+              sizes="100vw"
+              className="pointer-events-none object-contain"
+              draggable={false}
+              preload
+              fetchPriority="high"
+            />
           </div>
-        </>
-      )}
-    </div>
+        </div>
+
+        {/* Navegación entre imágenes (sólo sin zoom y si hay varias) */}
+        {hasMany && !isZoomed && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                changeSlide((safeIndex - 1 + images.length) % images.length);
+              }}
+              aria-label="Imagen anterior"
+              className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white transition-colors hover:bg-white/25 focus-visible:outline-white active:scale-90"
+            >
+              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_left</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                changeSlide((safeIndex + 1) % images.length);
+              }}
+              aria-label="Imagen siguiente"
+              className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white transition-colors hover:bg-white/25 focus-visible:outline-white active:scale-90"
+            >
+              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <div
+              className="absolute bottom-6 left-0 right-0 z-20 flex justify-center gap-2 pb-safe"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {images.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => changeSlide(i)}
+                  aria-label={`Imagen ${i + 1}`}
+                  className="flex h-6 items-center px-0.5 focus-visible:outline-white"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-colors ${
+                      i === safeIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/40'
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </dialog>
   );
 }

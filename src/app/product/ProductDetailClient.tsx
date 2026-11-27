@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
@@ -12,10 +12,18 @@ import { useBackToCatalog } from '@/hooks/useBackToCatalog';
 import { normalizeColorVariants, getVariantAt } from '@/utils/productColor';
 import { useSwipeGallery } from '@/hooks/useSwipeGallery';
 import { buildWhatsappUrl } from '@/utils/whatsapp';
-import { addToInquiry, getInquiryList, removeFromInquiry } from '@/utils/inquiryList';
+import {
+  addToInquiry,
+  removeFromInquiry,
+  parseInquiryRaw,
+  subscribeInquiry,
+  getInquirySnapshot,
+  getInquiryServerSnapshot,
+} from '@/utils/inquiryList';
 import { readFavorites, toggleFavoriteStorage, FAVORITES_EVENT } from '@/utils/favorites';
 import { seedSettingsCache, type StoreSettings } from '@/utils/settingsCache';
 import { callPublicRpc } from '@/utils/supabase/publicRest';
+import SizeGuideModal from '@/components/modals/SizeGuideModal';
 
 // Fase 2: visor con zoom cargado bajo demanda (no pesa en la carga inicial de /product).
 const ImageLightbox = dynamic(() => import('@/components/ui/ImageLightbox'), {
@@ -44,7 +52,6 @@ export default function ProductDetailClient({
 
   const [isFavorite, setIsFavorite] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [isSizeGuideModalOpen, setIsSizeGuideModalOpen] = useState(false);
   /* Fase 8: visor a pantalla completa con zoom. */
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -62,12 +69,16 @@ export default function ProductDetailClient({
     initialIncludedProducts || []
   );
 
-  /* Fase 31 — «Añadir a mi lista de consulta» también en la página de detalles. */
-  const [inInquiry, setInInquiry] = useState(false);
-
-  useEffect(() => {
-    setInInquiry(getInquiryList().some((x) => x.id === product.id));
-  }, [product.id]);
+  /* Fase 31 — «Añadir a mi lista de consulta» sincronizado con InquiryPanel vía useSyncExternalStore. */
+  const rawInquiry = useSyncExternalStore(
+    subscribeInquiry,
+    getInquirySnapshot,
+    getInquiryServerSnapshot
+  );
+  const inInquiry = useMemo(
+    () => parseInquiryRaw(rawInquiry).some((x) => x.id === product.id),
+    [rawInquiry, product.id]
+  );
 
   /* Fase 33 / Fase 2: registrar vista de producto via REST keepalive tras idle
      sin importar `@supabase/supabase-js` (~261 KB) en el bundle de /product. */
@@ -96,7 +107,6 @@ export default function ProductDetailClient({
   const toggleInquiry = () => {
     if (inInquiry) {
       removeFromInquiry(product.id);
-      setInInquiry(false);
       return;
     }
     addToInquiry({
@@ -106,7 +116,6 @@ export default function ProductDetailClient({
       size: selectedSize || undefined,
       image_url: product.image_url,
     });
-    setInInquiry(true);
   };
 
   // Fallback cliente si el producto es un set y no llegó precargado desde SSR.
@@ -499,42 +508,13 @@ export default function ProductDetailClient({
         </footer>
       </div>
 
-      {/* Size Guide Modal (Lightbox) — Fase 10 / Fase 4: despeje safe-area superior. */}
-      {isSizeGuideModalOpen && (
-        <div
-          className="mm-in fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/90 px-4 pb-safe-add pt-safe-overlay backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Guía de tallas"
-          onClick={() => setIsSizeGuideModalOpen(false)}
-        >
-          <div className="relative flex max-h-full max-w-full flex-col items-end">
-            <button
-              type="button"
-              aria-label="Cerrar guía de tallas"
-              className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white transition-colors hover:bg-white/20 active:scale-90"
-              onClick={() => setIsSizeGuideModalOpen(false)}
-            >
-              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
-            </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/medidas1.webp"
-              srcSet="/medidas1.webp 1200w, /medidas1@2x.webp 1800w"
-              sizes="(max-width: 768px) 100vw, 720px"
-              alt="Guía de tallas completa de Mundo Medics"
-              width={1200}
-              height={737}
-              loading="lazy"
-              decoding="async"
-              className="mm-in-pop max-h-[calc(100dvh-140px)] max-w-full rounded-2xl bg-white object-contain p-2"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </div>
-        </div>
-      )}
+      {/* Guía de tallas unificada (Fase 5) */}
+      <SizeGuideModal
+        isOpen={isSizeGuideModalOpen}
+        onClose={() => setIsSizeGuideModalOpen(false)}
+      />
 
-      {/* Visor a pantalla completa con zoom (Fase 8) */}
+      {/* Visor a pantalla completa con zoom (Fase 8 / Fase 5) */}
       <ImageLightbox
         isOpen={isLightboxOpen}
         images={allImages}

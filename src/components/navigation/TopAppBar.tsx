@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
+import { useModalDialog } from '@/hooks/useModalDialog';
 import { useWhatsappNumber } from '@/hooks/useWhatsappNumber';
 import { buildWhatsappUrl } from '@/utils/whatsapp';
 
@@ -12,9 +13,15 @@ interface TopAppBarProps {
   onSearch?: (query: string) => void;
 }
 
+const NAV_LINKS = [
+  { name: 'Inicio', href: '/', icon: 'home' },
+  { name: 'Categorías', href: '/categories', icon: 'category' },
+  { name: 'Favoritos', href: '/favorites', icon: 'favorite' },
+];
+
 /**
- * Barra superior unificada (Fase 10 / Fase 3).
- * Usa animaciones CSS puras y tokens de diseño contrastados sin `transition-all`.
+ * Barra superior unificada (Fase 10 / Fase 3 / Fase 5).
+ * Usa animaciones CSS con tiempos Hallmark y cajón lateral sobre `<dialog>` nativo.
  */
 export default function TopAppBar({ onSearch }: TopAppBarProps) {
   const [isSearchVisible, setIsSearchVisible] = useState(false);
@@ -25,31 +32,13 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const sidebar = useDelayedUnmount(isSidebarOpen, 240);
+  const sidebar = useDelayedUnmount(isSidebarOpen, 230);
 
   useEffect(() => {
     if (!isSidebarOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsSidebarOpen(false);
-    };
     const onPopState = () => setIsSidebarOpen(false);
-    window.addEventListener('keydown', onKey);
     window.addEventListener('popstate', onPopState);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('popstate', onPopState);
-    };
-  }, [isSidebarOpen]);
-
-  useEffect(() => {
-    if (isSidebarOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
+    return () => window.removeEventListener('popstate', onPopState);
   }, [isSidebarOpen]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,12 +54,6 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
     setSearchValue('');
     onSearch?.('');
   };
-
-  const navLinks = [
-    { name: 'Inicio', href: '/', icon: 'home' },
-    { name: 'Categorías', href: '/categories', icon: 'category' },
-    { name: 'Favoritos', href: '/favorites', icon: 'favorite' },
-  ];
 
   const whatsappUrl = buildWhatsappUrl(
     whatsappNumber,
@@ -183,27 +166,60 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
         )}
       </header>
 
-      {/* Sidebar Overlay */}
       {sidebar.shouldRender && (
-        <div
-          className={`fixed inset-0 z-50 bg-black/40 backdrop-blur-sm ${sidebar.isLeaving ? 'mm-out' : 'mm-in'}`}
-          onClick={() => setIsSidebarOpen(false)}
+        <SidebarDrawer
+          closing={sidebar.isLeaving}
+          pathname={pathname}
+          whatsappUrl={whatsappUrl}
+          onClose={() => setIsSidebarOpen(false)}
         />
       )}
+    </>
+  );
+}
 
-      {/* Sidebar Drawer */}
-      {sidebar.shouldRender && (
+function SidebarDrawer({
+  closing,
+  pathname,
+  whatsappUrl,
+  onClose,
+}: {
+  closing: boolean;
+  pathname: string;
+  whatsappUrl: string;
+  onClose: () => void;
+}) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const { dialogProps } = useModalDialog({
+    isMounted: true,
+    onClose,
+    initialFocusRef: closeBtnRef,
+  });
+
+  return (
+    <dialog
+      {...dialogProps}
+      aria-label="Menú lateral"
+      className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
+    >
+      <div
+        className={`relative h-full w-full bg-black/45 backdrop-blur-sm ${
+          closing ? 'mm-out' : 'mm-in'
+        }`}
+        onClick={onClose}
+      >
         <aside
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menú lateral"
-          className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-canvas shadow-2xl sm:w-[320px] dark:bg-zinc-900 ${sidebar.isLeaving ? 'mm-out-left' : 'mm-in-left'}`}
+          onClick={(e) => e.stopPropagation()}
+          className={`flex h-full w-[280px] flex-col bg-canvas shadow-2xl sm:w-[320px] dark:bg-zinc-900 ${
+            closing ? 'mm-out-left' : 'mm-in-left'
+          }`}
         >
           <div className="flex h-14 shrink-0 items-center justify-between border-b border-black/[0.06] bg-surface px-6 dark:border-zinc-800 dark:bg-zinc-950">
             <span className="text-[17px] font-semibold tracking-tight text-ink dark:text-zinc-100">Menú</span>
             <button
+              ref={closeBtnRef}
               type="button"
-              onClick={() => setIsSidebarOpen(false)}
+              onClick={onClose}
               aria-label="Cerrar menú"
               className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-control text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
             >
@@ -212,13 +228,13 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
           </div>
 
           <nav className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-5">
-            {navLinks.map((link) => {
+            {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  onClick={() => setIsSidebarOpen(false)}
+                  onClick={onClose}
                   className={`flex items-center gap-4 rounded-2xl px-4 py-3.5 transition-colors ${
                     isActive
                       ? 'bg-ink text-white shadow-sm dark:bg-white dark:text-zinc-900'
@@ -277,7 +293,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
             </div>
           </div>
         </aside>
-      )}
-    </>
+      </div>
+    </dialog>
   );
 }

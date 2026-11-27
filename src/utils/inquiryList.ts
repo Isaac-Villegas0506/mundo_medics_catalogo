@@ -12,6 +12,33 @@
 export const INQUIRY_KEY = 'inquiry_list';
 export const INQUIRY_EVENT = 'inquiryUpdated';
 
+/** Suscripción compatible con `useSyncExternalStore` para sincronizar lista entre componentes y pestañas. */
+export function subscribeInquiry(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === INQUIRY_KEY || e.key === null) onStoreChange();
+  };
+  window.addEventListener(INQUIRY_EVENT, onStoreChange);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(INQUIRY_EVENT, onStoreChange);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function getInquirySnapshot(): string {
+  if (typeof window === 'undefined') return '[]';
+  try {
+    return localStorage.getItem(INQUIRY_KEY) || '[]';
+  } catch {
+    return '[]';
+  }
+}
+
+export function getInquiryServerSnapshot(): string {
+  return '[]';
+}
+
 /** Un producto dentro de la lista de consulta. */
 export interface InquiryItem {
   id: string;

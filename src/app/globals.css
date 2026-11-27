@@ -70,6 +70,12 @@
   --spacing-gutter: 16px;
   --spacing-unit: 4px;
   --spacing-container-margin: 20px;
+
+  /* Tiempos y curvas Hallmark (120 ms / 220 ms / 420 ms) */
+  --duration-fast: 120ms;
+  --duration-normal: 220ms;
+  --duration-slow: 420ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -209,7 +215,7 @@
 
   /* Smooth image reveal */
   .img-reveal {
-    animation: imgFadeIn 0.4s ease-out forwards;
+    animation: imgFadeIn var(--duration-slow) var(--ease-standard) forwards;
   }
 }
 
@@ -225,7 +231,7 @@
 @keyframes imgFadeIn {
   from {
     opacity: 0;
-    transform: scale(1.03);
+    transform: scale(1.02);
   }
   to {
     opacity: 1;
@@ -373,31 +379,31 @@
 
 @layer utilities {
   .mm-in {
-    animation: mm-fade-in 0.28s ease-out both;
+    animation: mm-fade-in var(--duration-normal) ease-out both;
   }
 
   .mm-in-up {
-    animation: mm-slide-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: mm-slide-up var(--duration-slow) var(--ease-standard) both;
   }
 
   .mm-in-sheet {
-    animation: mm-sheet-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: mm-sheet-up var(--duration-normal) var(--ease-standard) backwards;
   }
 
   .mm-in-pop {
-    animation: mm-pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: mm-pop-in var(--duration-normal) var(--ease-standard) both;
   }
 
   .mm-in-left {
-    animation: mm-slide-in-left 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: mm-slide-in-left var(--duration-normal) var(--ease-standard) both;
   }
 
   .mm-collapse {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
-    transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.28s ease-out;
+    transition: grid-template-rows var(--duration-normal) var(--ease-standard),
+      opacity var(--duration-normal) ease-out;
   }
 
   .mm-collapse > * {
@@ -411,7 +417,7 @@
   }
 
   .mm-rotate {
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform var(--duration-normal) var(--ease-standard);
     display: inline-block;
   }
 
@@ -420,7 +426,7 @@
   }
 
   .mm-fade-in-delayed {
-    animation: mm-slide-in-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    animation: mm-slide-in-right var(--duration-normal) var(--ease-standard) 90ms both;
   }
 
   .mm-draggable {
@@ -438,11 +444,11 @@
   }
 
   .mm-tap {
-    transition: transform 0.12s ease-out;
+    transition: transform var(--duration-fast) ease-out;
   }
 
   .mm-tap:active {
-    transform: scale(0.93);
+    transform: scale(0.95);
   }
 
   .mm-tap-soft:active {
@@ -453,28 +459,28 @@
 /* ── Salidas ────────────────────────────────────────────────────────────────── */
 
 .mm-out {
-  animation: mm-fade-out 0.2s ease-in both;
+  animation: mm-fade-out var(--duration-normal) ease-in both;
 }
 
 .mm-out-down {
-  animation: mm-slide-down 0.2s ease-in both;
+  animation: mm-slide-down var(--duration-normal) ease-in both;
 }
 
 .mm-out-sheet {
-  animation: mm-sheet-down 0.24s ease-in both;
+  animation: mm-sheet-down var(--duration-normal) ease-in both;
 }
 
 .mm-out-pop {
-  animation: mm-pop-out 0.18s ease-in both;
+  animation: mm-pop-out var(--duration-normal) ease-in both;
 }
 
 .mm-out-left {
-  animation: mm-slide-out-left 0.24s ease-in both;
+  animation: mm-slide-out-left var(--duration-normal) ease-in both;
 }
 
 .mm-grow {
   transform-origin: bottom;
-  animation: mm-grow-scale 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mm-grow-scale var(--duration-slow) var(--ease-standard) both;
 }
 
 /* -----------------------------------------------------------------------------
