@@ -8,6 +8,7 @@ import ProductGallery from '@/components/product/ProductGallery';
 import ProductOptions from '@/components/product/ProductOptions';
 import ProductIncludedSet from '@/components/product/ProductIncludedSet';
 import WhatsappIcon from '@/components/product/WhatsappIcon';
+import InquiryPanel from '@/components/ui/InquiryPanel';
 import SizeGuideModal from '@/components/modals/SizeGuideModal';
 import { useBackToCatalog } from '@/hooks/useBackToCatalog';
 import { useProductDetails } from '@/hooks/useProductDetails';
@@ -152,7 +153,7 @@ export default function ProductDetailClient({
       </ProductGallery>
 
       {/* Derecha: ficha */}
-      <div className="relative z-10 flex w-full flex-col bg-surface px-5 pt-5 pb-[calc(84px+env(safe-area-inset-bottom))] md:ml-[50%] md:w-1/2 md:px-12 md:pt-16 md:pb-32">
+      <div className="pb-detail-content relative z-10 flex w-full flex-col bg-surface px-5 pt-5 md:ml-[50%] md:w-1/2 md:px-12 md:pt-16">
         <div className="mm-in-up mx-auto w-full max-w-[480px] min-w-0 md:mx-0">
           <div className="flex items-start justify-between">
             <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-ink [overflow-wrap:break-word] md:text-3xl">
@@ -267,6 +268,8 @@ export default function ProductDetailClient({
         onClose={() => setIsLightboxOpen(false)}
         onIndexChange={setCurrentImageIndex}
       />
+
+      <InquiryPanel placement="above-cta" />
     </div>
   );
 }

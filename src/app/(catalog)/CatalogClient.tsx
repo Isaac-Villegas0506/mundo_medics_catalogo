@@ -1,14 +1,19 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
-import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import type { Product } from '@/types/product';
 import { getStoreSettings, seedSettingsCache } from '@/utils/settingsCache';
 import TopAppBar from '@/components/navigation/TopAppBar';
 import BottomNav from '@/components/navigation/BottomNav';
 import ProductCard from '@/components/ui/ProductCard';
-import { CARD_FIELDS, PAGE_SIZE } from '@/utils/catalogConstants';
+import {
+  buildCatalogHref,
+  CARD_FIELDS,
+  GENDER_FILTERS,
+  PAGE_SIZE,
+  type GenderFilter,
+} from '@/utils/catalogConstants';
 import { sanitizeSearchTerm } from '@/utils/searchTerm';
 import {
   getFavoritesServerSnapshot,
@@ -43,6 +48,7 @@ export interface CatalogInitialData {
   products: Product[];
   totalCount: number;
   activeCategory: string;
+  activeGender: GenderFilter;
   /** Fase 1: true si Supabase falló durante el SSR (mostrar botón Reintentar). */
   initialError?: boolean;
 }
@@ -53,12 +59,13 @@ export interface CatalogInitialData {
  * servidor, así que no hay pantalla vacía ni esqueleto en la primera visita.
  */
 export default function CatalogClient({ initial }: { initial: CatalogInitialData }) {
-  const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState(initial.activeCategory);
+  const [activeGender, setActiveGender] = useState<GenderFilter>(initial.activeGender || 'Todos');
   const [categories] = useState<{ id: string; name: string }[]>(initial.categories);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchResetKey, setSearchResetKey] = useState(0);
 
   const [products, setProducts] = useState<Product[]>(initial.products);
   const [totalCount, setTotalCount] = useState(initial.totalCount);
@@ -91,20 +98,29 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   });
 
   /**
-   * Fase 7 (11.2): el filtro de categoría queda reflejado en la URL para que se
-   * pueda compartir y para que el botón «atrás» del navegador funcione.
-   * `scroll: false` evita que la página salte arriba al cambiar de chip.
+   * Fase 7: mantiene categoría y género reflejados en la URL (`/?category=...&gender=...`)
+   * para compartir enlaces y restaurar filtros con el botón «atrás».
    */
+  const syncCatalogUrl = (nextCategory: string, nextGender: GenderFilter) => {
+    window.history.replaceState(null, '', buildCatalogHref(nextCategory, nextGender));
+  };
+
   const changeCategory = (name: string) => {
     setActiveCategory(name);
-    const params = new URLSearchParams(window.location.search);
-    if (name === 'Todos') {
-      params.delete('category');
-    } else {
-      params.set('category', name);
-    }
-    const qs = params.toString();
-    router.replace(qs ? `/?${qs}` : '/', { scroll: false });
+    syncCatalogUrl(name, activeGender);
+  };
+
+  const changeGender = (gender: GenderFilter) => {
+    setActiveGender(gender);
+    syncCatalogUrl(activeCategory, gender);
+  };
+
+  const resetFilters = () => {
+    setActiveCategory('Todos');
+    setActiveGender('Todos');
+    setSearchQuery('');
+    setSearchResetKey((k) => k + 1);
+    syncCatalogUrl('Todos', 'Todos');
   };
 
   const toggleFavorite = (e: React.MouseEvent, productId: string) => {
@@ -148,13 +164,16 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       if (activeCategory !== 'Todos') {
         query = query.eq('category', activeCategory);
       }
+      if (activeGender !== 'Todos') {
+        query = query.contains('tags', [activeGender]);
+      }
       const q = sanitizeSearchTerm(searchQuery);
       if (q) {
         query = query.or(`name.ilike.%${q}%,category.ilike.%${q}%`);
       }
       return query.range(from, from + PAGE_SIZE - 1);
     },
-    [activeCategory, searchQuery]
+    [activeCategory, activeGender, searchQuery]
   );
 
   // Primera página. Se salta la carga inicial: esos datos ya vienen del servidor.
@@ -225,9 +244,12 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     })();
   };
 
+  const hasActiveFilter =
+    activeCategory !== 'Todos' || activeGender !== 'Todos' || searchQuery.trim().length > 0;
+
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink antialiased pb-nav dark:bg-zinc-950 dark:text-zinc-100">
-      <TopAppBar onSearch={setSearchQuery} />
+      <TopAppBar key={searchResetKey} onSearch={setSearchQuery} />
 
       <main className="mx-auto max-w-[1200px] px-4 pt-5">
         {/* Social & Location Badges — mx-auto w-max evita recorte izquierdo al desbordar en móviles estrechos */}
@@ -281,7 +303,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         </section>
 
         {/* Category Chips */}
-        <section aria-label="Filtrar por categoría" className="no-scrollbar -mx-4 mb-6 overflow-x-auto px-4">
+        <section aria-label="Filtrar por categoría" className="no-scrollbar -mx-4 mb-3 overflow-x-auto px-4">
           <div className="flex w-max gap-2 pb-1">
             <button
               type="button"
@@ -310,6 +332,33 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
                   }`}
                 >
                   {cat.name}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Gender Filter Chips (Fase 7) */}
+        <section aria-label="Filtrar por género" className="no-scrollbar -mx-4 mb-5 overflow-x-auto px-4">
+          <div className="flex w-max items-center gap-2 pb-1">
+            <span className="mr-0.5 text-xs font-medium text-ink-muted dark:text-zinc-400">
+              Género:
+            </span>
+            {GENDER_FILTERS.map((gender) => {
+              const active = gender === activeGender;
+              return (
+                <button
+                  key={gender}
+                  type="button"
+                  onClick={() => changeGender(gender)}
+                  aria-pressed={active}
+                  className={`mm-tap min-h-9 whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-semibold transition-colors duration-200 ${
+                    active
+                      ? 'bg-ink-secondary text-white dark:bg-zinc-200 dark:text-zinc-900'
+                      : 'border border-black/[0.08] bg-surface-subtle text-ink-secondary hover:bg-line-subtle dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                  }`}
+                >
+                  {gender}
                 </button>
               );
             })}
@@ -358,6 +407,15 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
                 search_off
               </span>
               <p className="text-sm">No se encontraron productos.</p>
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-4 rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface-hover dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                >
+                  Limpiar filtros
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">

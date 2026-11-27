@@ -77,7 +77,12 @@ export default function BottomNav() {
           }
 
           return (
-            <Link key={item.label} href={item.path} className={sharedClass}>
+            <Link
+              key={item.label}
+              href={item.path}
+              aria-current={active ? 'page' : undefined}
+              className={sharedClass}
+            >
               {inner}
             </Link>
           );

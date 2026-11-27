@@ -1,39 +1,53 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import type { Product } from '@/types/product';
-import { supabase } from '@/utils/supabase/client';
 import TopAppBar from '@/components/navigation/TopAppBar';
 import BottomNav from '@/components/navigation/BottomNav';
 import ProductCard from '@/components/ui/ProductCard';
+import InquiryPanel from '@/components/ui/InquiryPanel';
 import { CARD_FIELDS } from '@/utils/catalogConstants';
-import { readFavorites, toggleFavoriteStorage, FAVORITES_EVENT, FAVORITES_KEY } from '@/utils/favorites';
+import { sanitizeSearchTerm } from '@/utils/searchTerm';
+import {
+  FAVORITES_EVENT,
+  FAVORITES_KEY,
+  getFavoritesServerSnapshot,
+  getFavoritesSnapshot,
+  parseFavoritesList,
+  readFavorites,
+  toggleFavoriteStorage,
+  subscribeFavorites,
+} from '@/utils/favorites';
 
-// Fase 2: modal rápido cargado bajo demanda cuando el usuario pulsa un guardado.
 const ProductModal = dynamic(() => import('@/components/modals/ProductModal'), {
   ssr: false,
 });
 
 export default function FavoritesPage() {
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const rawFavorites = useSyncExternalStore(
+    subscribeFavorites,
+    getFavoritesSnapshot,
+    getFavoritesServerSnapshot
+  );
+  const favorites = useMemo(() => parseFavoritesList(rawFavorites), [rawFavorites]);
+
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const activeModalRequestRef = useRef<string | null>(null);
 
-  const fetchFavoriteProducts = useCallback(async (favIds: string[]) => {
+  const loadFavoriteProducts = useCallback(async (favIds: string[]) => {
     if (favIds.length === 0) {
-      setProducts([]);
-      setLoadError(false);
-      setIsLoading(false);
-      return;
+      return { products: [] as Product[], error: false };
     }
 
-    setIsLoading(true);
-    setLoadError(false);
+    const { supabase } = await import('@/utils/supabase/client');
     const { data, error } = await supabase
       .from('products')
       .select(CARD_FIELDS)
@@ -43,42 +57,43 @@ export default function FavoritesPage() {
 
     if (error) {
       console.error('Error cargando favoritos:', error);
-      setLoadError(true);
-      setIsLoading(false);
-      return;
+      return { products: [] as Product[], error: true };
     }
 
     const found = (data || []) as Product[];
     const foundIds = new Set(found.map((p) => p.id));
     if (foundIds.size !== favIds.length) {
       const cleaned = favIds.filter((id) => foundIds.has(id));
-      setFavorites(cleaned);
       try {
         localStorage.setItem(FAVORITES_KEY, JSON.stringify(cleaned));
+        window.dispatchEvent(new Event(FAVORITES_EVENT));
       } catch {
         /* sin almacenamiento: se ignora */
       }
     }
 
-    setProducts(found);
-    setIsLoading(false);
+    return { products: found, error: false };
   }, []);
 
   useEffect(() => {
-    const loadFavs = () => {
+    let cancelled = false;
+    (async () => {
       const favs = readFavorites();
-      setFavorites(favs);
-      void fetchFavoriteProducts(favs);
-    };
-    loadFavs();
+      const res = await loadFavoriteProducts(favs);
+      if (cancelled) return;
+      setLoadError(res.error);
+      if (!res.error) setProducts(res.products);
+      setIsLoading(false);
+    })();
 
-    window.addEventListener(FAVORITES_EVENT, loadFavs);
-    return () => window.removeEventListener(FAVORITES_EVENT, loadFavs);
-  }, [fetchFavoriteProducts]);
+    return () => {
+      cancelled = true;
+    };
+  }, [loadFavoriteProducts, reloadKey]);
 
   const toggleFavorite = (e: React.MouseEvent, productId: string) => {
     e.stopPropagation();
-    setFavorites(toggleFavoriteStorage(productId));
+    toggleFavoriteStorage(productId);
   };
 
   const openProductModal = (product: Product) => {
@@ -86,22 +101,50 @@ export default function FavoritesPage() {
     activeModalRequestRef.current = requestId;
     setSelectedProduct(product);
     setIsModalOpen(true);
+    setIsLoadingDetail(true);
+
     (async () => {
-      const { data } = await supabase.from('products').select('*').eq('id', product.id).single();
-      if (data && activeModalRequestRef.current === requestId) {
-        setSelectedProduct(data as Product);
+      try {
+        const { supabase } = await import('@/utils/supabase/client');
+        const { data } = await supabase.from('products').select('*').eq('id', product.id).single();
+        if (data && activeModalRequestRef.current === requestId) {
+          setSelectedProduct(data as Product);
+        }
+      } catch {
+        /* Mantiene los campos de tarjeta si falla la carga extendida. */
+      } finally {
+        if (activeModalRequestRef.current === requestId) {
+          setIsLoadingDetail(false);
+        }
       }
     })();
   };
 
-  const displayProducts = products.filter((p) => favorites.includes(p.id));
+  const normalizedQuery = sanitizeSearchTerm(searchQuery).toLowerCase();
+  const displayProducts = useMemo(() => {
+    const saved = products.filter((p) => favorites.includes(p.id));
+    if (!normalizedQuery) return saved;
+    return saved.filter(
+      (p) =>
+        p.name.toLowerCase().includes(normalizedQuery) ||
+        p.category?.toLowerCase().includes(normalizedQuery) ||
+        p.color_name?.toLowerCase().includes(normalizedQuery)
+    );
+  }, [products, favorites, normalizedQuery]);
 
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink antialiased pb-nav">
-      <TopAppBar />
+      <TopAppBar onSearch={setSearchQuery} />
 
       <main className="mx-auto max-w-[1200px] px-5 pb-8 pt-6">
-        <h1 className="mb-6 text-[26px] font-semibold tracking-tight text-ink">Guardados</h1>
+        <div className="mb-6 flex items-baseline justify-between gap-3">
+          <h1 className="text-[26px] font-semibold tracking-tight text-ink">Guardados</h1>
+          {!isLoading && favorites.length > 0 && (
+            <span className="text-xs font-medium text-ink-muted">
+              {favorites.length} {favorites.length === 1 ? 'producto' : 'productos'}
+            </span>
+          )}
+        </div>
 
         <section className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
           {isLoading ? (
@@ -121,7 +164,10 @@ export default function FavoritesPage() {
               <p className="mb-4 text-sm">No pudimos cargar tus guardados.</p>
               <button
                 type="button"
-                onClick={() => fetchFavoriteProducts(favorites)}
+                onClick={() => {
+                  setIsLoading(true);
+                  setReloadKey((k) => k + 1);
+                }}
                 className="rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white"
               >
                 Reintentar
@@ -129,7 +175,9 @@ export default function FavoritesPage() {
             </div>
           ) : displayProducts.length === 0 ? (
             <div className="col-span-2 py-20 text-center text-ink-muted md:col-span-3 lg:col-span-4">
-              Aún no has guardado ningún producto.
+              {normalizedQuery
+                ? `No hay guardados que coincidan con "${searchQuery}".`
+                : 'Aún no has guardado ningún producto.'}
             </div>
           ) : (
             displayProducts.map((product, i) => (
@@ -147,11 +195,13 @@ export default function FavoritesPage() {
       </main>
 
       <BottomNav />
+      <InquiryPanel />
 
       <ProductModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         product={selectedProduct}
+        isLoadingDetail={isLoadingDetail}
       />
     </div>
   );

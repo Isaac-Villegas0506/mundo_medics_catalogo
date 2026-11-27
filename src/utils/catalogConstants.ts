@@ -23,3 +23,31 @@ export const HIDDEN_STATUS = 'Oculto' as const;
 export function isPubliclyVisible(status?: string | null): boolean {
   return !status || status !== HIDDEN_STATUS;
 }
+
+/** Opciones de filtro por género disponibles en la portada del catálogo. */
+export const GENDER_FILTERS = ['Todos', 'Varón', 'Mujer', 'Unisex'] as const;
+export type GenderFilter = (typeof GENDER_FILTERS)[number];
+
+/** Normaliza el parámetro ?gender= de la URL tolerando mayúsculas, alias y valores inválidos. */
+export function sanitizeGenderFilter(raw?: string | null): GenderFilter {
+  if (!raw || typeof raw !== 'string') return 'Todos';
+  const normalized = raw
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  if (normalized === 'varon' || normalized === 'hombre') return 'Varón';
+  if (normalized === 'mujer' || normalized === 'dama') return 'Mujer';
+  if (normalized === 'unisex') return 'Unisex';
+  return 'Todos';
+}
+
+/** Construye la ruta de catálogo combinando categoría y género activos sin parámetros vacíos. */
+export function buildCatalogHref(category: string, gender: GenderFilter): string {
+  const params = new URLSearchParams();
+  if (category && category !== 'Todos') params.set('category', category);
+  if (gender && gender !== 'Todos') params.set('gender', gender);
+  const qs = params.toString();
+  return qs ? `/?${qs}` : '/';
+}

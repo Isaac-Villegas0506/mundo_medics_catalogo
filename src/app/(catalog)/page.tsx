@@ -5,6 +5,7 @@ import {
   getCachedSettings,
   getCachedCatalogPageZero,
 } from '@/utils/catalogData';
+import { sanitizeGenderFilter } from '@/utils/catalogConstants';
 import type { Product } from '@/types/product';
 
 export const metadata: Metadata = {
@@ -18,16 +19,17 @@ export const metadata: Metadata = {
 // están respaldadas por unstable_cache con tag 'catalog' (revalidado al guardar).
 export const revalidate = 60;
 
-async function getInitialData(category?: string) {
+async function getInitialData(category?: string, gender?: string) {
   const safeCategory = typeof category === 'string' ? category.trim().slice(0, 80) : '';
   const targetCategory = safeCategory && safeCategory !== 'Todos' ? safeCategory : 'Todos';
+  const targetGender = sanitizeGenderFilter(gender);
 
   // Las tres consultas van en paralelo y cacheadas por 60 s (con tag 'catalog').
   // Si falla la consulta de productos, NO se cachea el error y se activa Retry UI.
   const [catRes, settingsRes, prodRes] = await Promise.allSettled([
     getCachedCategories(),
     getCachedSettings(),
-    getCachedCatalogPageZero(targetCategory),
+    getCachedCatalogPageZero(targetCategory, targetGender),
   ]);
 
   const categories = catRes.status === 'fulfilled' ? catRes.value : [];
@@ -41,16 +43,22 @@ async function getInitialData(category?: string) {
     products: (prodOk ? prodRes.value.products : []) as Product[],
     totalCount: prodOk ? prodRes.value.totalCount : 0,
     activeCategory: targetCategory,
+    activeGender: targetGender,
   };
 }
 
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; gender?: string }>;
 }) {
-  const { category } = await searchParams;
-  const initial = await getInitialData(category);
+  const { category, gender } = await searchParams;
+  const initial = await getInitialData(category, gender);
 
-  return <CatalogClient initial={initial} />;
+  return (
+    <CatalogClient
+      key={`${initial.activeCategory}:${initial.activeGender}`}
+      initial={initial}
+    />
+  );
 }

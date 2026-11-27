@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import TopAppBar from '@/components/navigation/TopAppBar';
 import BottomNav from '@/components/navigation/BottomNav';
 import CategoryCard from '@/components/ui/CategoryCard';
+import InquiryPanel from '@/components/ui/InquiryPanel';
 import { getCachedCategoriesWithImages, getCachedSettings } from '@/utils/catalogData';
 import SettingsHydrator from '@/components/SettingsHydrator';
 
@@ -45,6 +46,7 @@ export default async function CategoriesPage() {
       </main>
 
       <BottomNav />
+      <InquiryPanel />
     </div>
   );
 }

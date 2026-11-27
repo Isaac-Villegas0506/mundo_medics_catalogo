@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { createPublicClient } from '@/utils/supabase/publicServer';
-import { CARD_FIELDS, PAGE_SIZE } from '@/utils/catalogConstants';
+import { CARD_FIELDS, PAGE_SIZE, type GenderFilter } from '@/utils/catalogConstants';
 import type { IncludedProductSummary, Product } from '@/types/product';
 export type { IncludedProductSummary };
 
@@ -103,7 +103,8 @@ export const getCachedSettings = unstable_cache(
 
 export const getCachedCatalogPageZero = unstable_cache(
   async (
-    safeCategory: string
+    safeCategory: string,
+    safeGender: GenderFilter = 'Todos'
   ): Promise<{ products: Product[]; totalCount: number }> => {
     const supabase = createPublicClient();
 
@@ -117,6 +118,10 @@ export const getCachedCatalogPageZero = unstable_cache(
 
     if (safeCategory && safeCategory !== 'Todos') {
       productsQuery = productsQuery.eq('category', safeCategory);
+    }
+
+    if (safeGender && safeGender !== 'Todos') {
+      productsQuery = productsQuery.contains('tags', [safeGender]);
     }
 
     const { data, count, error } = await productsQuery.range(0, PAGE_SIZE - 1);

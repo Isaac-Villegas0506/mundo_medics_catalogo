@@ -17,11 +17,16 @@ import {
   getInquiryServerSnapshot,
 } from '@/utils/inquiryList';
 
+interface InquiryPanelProps {
+  /** Posición móvil de la píldora: sobre BottomNav (default) o sobre la barra CTA de /product. */
+  placement?: 'default' | 'above-cta';
+}
+
 /**
  * Lista de consulta flotante con espacio inferior dinámico, `<dialog>` nativo
- * y cierre real por arrastre (Fase 4 / Fase 5).
+ * y cierre real por arrastre (Fase 4 / Fase 5 / Fase 7).
  */
-export default function InquiryPanel() {
+export default function InquiryPanel({ placement = 'default' }: InquiryPanelProps = {}) {
   const whatsappNumber = useWhatsappNumber();
   const rawItems = useSyncExternalStore(subscribeInquiry, getInquirySnapshot, getInquiryServerSnapshot);
   const items = useMemo(() => parseInquiryRaw(rawItems), [rawItems]);
@@ -30,7 +35,7 @@ export default function InquiryPanel() {
   const closePanel = useCallback(() => setIsOpen(false), []);
   const sheet = useDelayedUnmount(isOpen && items.length > 0, 230);
 
-  // Espacio inferior dinámico para .pb-nav mientras la barra flotante sea visible.
+  // Espacio inferior dinámico para .pb-nav y .pb-detail-content mientras la barra flotante sea visible.
   useEffect(() => {
     const root = document.documentElement;
     if (items.length > 0) {
@@ -52,10 +57,17 @@ export default function InquiryPanel() {
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const bottomPositionClass =
+    placement === 'above-cta'
+      ? 'bottom-[calc(88px+env(safe-area-inset-bottom)+8px)] md:bottom-5'
+      : 'bottom-[calc(64px+env(safe-area-inset-bottom)+8px)] md:bottom-5';
+
   return (
     <>
-      {/* Píldora flotante sobre la barra de navegación móvil */}
-      <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom)+8px)] left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-[420px] -translate-x-1/2 md:bottom-5">
+      {/* Píldora flotante sobre la barra de navegación móvil o el pie CTA */}
+      <div
+        className={`fixed ${bottomPositionClass} left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-[420px] -translate-x-1/2`}
+      >
         <div className="mm-in flex items-center gap-2 rounded-full border border-white/10 bg-ink py-1.5 pl-1.5 pr-2 shadow-[0_6px_24px_rgba(0,0,0,0.28)]">
           <button
             type="button"

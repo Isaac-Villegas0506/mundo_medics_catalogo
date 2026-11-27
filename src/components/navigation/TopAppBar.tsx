@@ -16,7 +16,7 @@ interface TopAppBarProps {
 const NAV_LINKS = [
   { name: 'Inicio', href: '/', icon: 'home' },
   { name: 'Categorías', href: '/categories', icon: 'category' },
-  { name: 'Favoritos', href: '/favorites', icon: 'favorite' },
+  { name: 'Guardados', href: '/favorites', icon: 'favorite' },
 ];
 
 /**
@@ -235,6 +235,7 @@ function SidebarDrawer({
                   key={link.href}
                   href={link.href}
                   onClick={onClose}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center gap-4 rounded-2xl px-4 py-3.5 transition-colors ${
                     isActive
                       ? 'bg-ink text-white shadow-sm dark:bg-white dark:text-zinc-900'

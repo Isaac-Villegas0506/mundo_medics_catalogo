@@ -176,6 +176,22 @@
     }
   }
 
+  /* Despeje del contenido en /product cuando existe barra fija + InquiryPanel móvil */
+  .pb-detail-content {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  :root[data-has-inquiry='true'] .pb-detail-content {
+    padding-bottom: calc(152px + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 768px) {
+    .pb-detail-content,
+    :root[data-has-inquiry='true'] .pb-detail-content {
+      padding-bottom: 8rem;
+    }
+  }
+
   .pb-bottom-nav {
     padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
