@@ -100,6 +100,23 @@ Verificadas en `.env.example`, `.env.local` y referencias en código (`src/`):
 - `sloplint.mjs` (`--scope app`, 19 archivos): **375 `FAIL`, 9 `WARN`**.
 - `npm run build`: **exit 0** (compilado en 10.3 s, TypeScript 7.7 s, páginas estáticas 15.3 s; emite advertencia de `turbopack.root` por lockfile en carpeta superior del usuario).
 
+### Medición de ejecución en servidor de producción (`npm run start`)
+- **Rutas probadas en vivo (`http://127.0.0.1:3099`):**
+  - `GET /` → `200` (`8,602–8,810 ms` en frío / `7,087 ms` en segunda petición, `39,569 B` HTML; **14 scripts JS servidos en el HTML inicial = `959,487 B` sin comprimir**, incluyendo `/_next/static/chunks/1an-q4gw1a0wp.js` de `261,162 B` con el SDK de Supabase).
+  - `GET /categories` → `200` (`59 ms`, `21,751 B`).
+  - `GET /favorites` → `200` (`38 ms`, `24,842 B`).
+  - `GET /login` → `200` (`59 ms`, `16,651 B`).
+  - `GET /admin` (sin sesión) → `307` (`16 ms`).
+  - `GET /robots.txt` → `200` (`37 ms`, `201 B`).
+  - `GET /sitemap.xml` → `200` (`25 ms`, `451 B` — solo 2 URLs estáticas porque la consulta a Supabase falló durante el build).
+  - `GET /product` (sin `?id=`) → `404`.
+  - `GET /ruta-inexistente-prueba` → `404`.
+  - `POST /api/imagekit/auth` (sin sesión) → `401`.
+- **Hallazgo real al ejecutar (`0.6`):**
+  - La petición directa de Node a `NEXT_PUBLIC_SUPABASE_URL` (`/rest/v1/categories`) falló con **`ENOTFOUND`** en `104 ms` (proyecto pausado, dominio inexistente o DNS no resuelto desde este entorno).
+  - Como `src/app/(catalog)/page.tsx` **no comprueba `prodResult.error`**, ante un fallo de Supabase la portada oculta el error y renderiza `"No se encontraron productos."` (`initialLoadError` inexistente) en lugar de activar el estado de error con botón **Reintentar** (hallazgo incorporado a **Fase 1**).
+- **Nota sobre Lighthouse móvil/escritorio (`0.7`):** Chrome está instalado en el equipo (`C:\Program Files\Google\Chrome\Application\chrome.exe`), pero `lighthouse` no está instalado globalmente en npm y en modo headless de terminal devolvió DOM vacío bajo el sandbox actual; la medición completa de Core Web Vitals (LCP, INP, CLS, TBT) se ejecutará al habilitar navegador/Lighthouse en Fase 2.
+
 ### Medición de bundle y assets de partida (`.next/static/chunks` + `public/`)
 - **Chunks JS compartidos raíz (`build-manifest.json`):** 8 archivos, **569,551 bytes** (~556.2 KiB sin comprimir).
 - **JS total cargado inicialmente por ruta (raíz + chunks de ruta, sin comprimir):**
