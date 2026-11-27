@@ -10,6 +10,25 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- ---------------------------------------------------------------------------
+-- 0b. Garantizar que public.is_admin() exista (definida en 004_admin_roles.sql)
+--     Se recrea con CREATE OR REPLACE para que sea idempotente aunque ya exista.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.admin_users WHERE user_id = auth.uid()
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+
+-- ---------------------------------------------------------------------------
 -- 1. Agregar columna status a products (si no existe)
 -- ---------------------------------------------------------------------------
 DO $$
