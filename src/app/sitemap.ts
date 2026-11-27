@@ -32,6 +32,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const { data } = await supabase
       .from('products')
       .select('id, created_at')
+      // Fase 1: excluir productos ocultos del sitemap
+      .neq('status', 'Oculto')
       .order('created_at', { ascending: false })
       .limit(1000);
 

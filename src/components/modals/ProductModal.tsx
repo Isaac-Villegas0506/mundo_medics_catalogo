@@ -8,7 +8,7 @@ import ProductBadges, { CustomizationLabel } from '@/components/ui/ProductBadges
 import ProductCard from '@/components/ui/ProductCard';
 import { useWhatsappNumber } from '@/hooks/useWhatsappNumber';
 import { CARD_FIELDS } from '@/utils/catalogConstants';
-import { getSelectedColor } from '@/utils/productColor';
+import { getSelectedColor, normalizeColorVariants } from '@/utils/productColor';
 import { useSwipeGallery } from '@/hooks/useSwipeGallery';
 import { buildWhatsappUrl } from '@/utils/whatsapp';
 import { addToInquiry, getInquiryList, removeFromInquiry } from '@/utils/inquiryList';
@@ -232,24 +232,13 @@ function ModalContent({
     return images;
   }, [product.image_url, product.gallery]);
 
-  /* Fase 33: variantes de color con nombre propio.
-     Si el producto tiene `color_variants` (hex + nombre + foto), esa es la
-     fuente principal: así se muestra «Rojo vino» en lugar de «#7b1113».
-     Se cae a `color_hex_codes` para productos antiguos sin variantes. */
-  const variants = React.useMemo(() => {
-    const fromVariants = (product.color_variants || [])
-      .filter((v) => v && v.hex)
-      .map((v) => ({ hex: v.hex, name: v.name || v.hex, image: v.image || '' }));
-
-    if (fromVariants.length > 0) return fromVariants;
-
-    // Compatibilidad: producto sin color_variants.
-    return (product.color_hex_codes || []).map((hex) => ({
-      hex,
-      name: (product.color_images || {})[hex] ? hex : (product.color_name || hex),
-      image: (product.color_images || {})[hex] || '',
-    }));
-  }, [product.color_variants, product.color_hex_codes, product.color_images, product.color_name]);
+  /* Fase 33 / Fase 1: variantes de color con nombre propio.
+     Usa el helper centralizado normalizeColorVariants que limpia entradas
+     corrompidas (URLs en campo name) y soporta ambos esquemas. */
+  const variants = React.useMemo(
+    () => normalizeColorVariants(product),
+    [product]
+  );
 
   /* El índice seleccionado apunta a `variants`. */
   const safeColorIndex = Math.min(selectedColorIndex, Math.max(variants.length - 1, 0));
@@ -291,10 +280,11 @@ function ModalContent({
       if (selectedSize) {
         msg += `\n\u2022 Talla: ${selectedSize}`;
       }
-      /* Fase 7 (1.6): antes se enviaba siempre `product.color_name`, ignorando
-         el color que el cliente había seleccionado. Ahora va el seleccionado. */
-      if (selectedColor) {
-        msg += `\n\u2022 Color: ${selectedColor.label}`;
+      /* Fase 1: usar el nombre real de la variante seleccionada (nunca un hex
+         crudo ni una URL). selectedVariant.name ya viene limpio de normalizeColorVariants. */
+      const colorLabel = selectedVariant?.name || selectedColor?.label;
+      if (colorLabel) {
+        msg += `\n\u2022 Color: ${colorLabel}`;
       }
     }
     // Link to the product page with ?ref=wa so WhatsApp always scrapes fresh OG tags
@@ -374,7 +364,8 @@ function ModalContent({
     addToInquiry({
       id: product.id,
       name: product.name,
-      color_name: selectedColor?.label || product.color_name,
+      // Fase 1: usar nombre de variante real, nunca hex crudo
+      color_name: selectedVariant?.name || selectedColor?.label || product.color_name,
       size: selectedSize || undefined,
       image_url: product.image_url,
     });

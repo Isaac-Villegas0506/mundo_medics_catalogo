@@ -135,12 +135,26 @@ export default function AdminCategoriesPage() {
     else payload.featured_product_id = null; // Clear if empty
 
     if (editingId) {
-      const { error } = await supabase.from('categories').update(payload).eq('id', editingId);
+      // Fase 1: usar RPC atómica que actualiza categories + cascada en products
+      const newName = formData.name.trim();
+      const { error } = await supabase.rpc('rename_category', {
+        p_id: editingId,
+        p_new_name: newName,
+      });
       if (error) {
-        console.error('Error al actualizar categoría:', error);
-        setResultDialog({ variant: 'error', title: 'No se pudo actualizar', body: 'Revisa tu conexión e inténtalo de nuevo.' });
-        setSaving(false);
-        return;
+        // Si la RPC aún no está aplicada, caemos en el update directo como fallback
+        const { error: directError } = await supabase
+          .from('categories')
+          .update(payload)
+          .eq('id', editingId);
+        if (directError) {
+          console.error('Error al actualizar categoría:', directError);
+          setResultDialog({ variant: 'error', title: 'No se pudo actualizar', body: 'Revisa tu conexión e inténtalo de nuevo.' });
+          setSaving(false);
+          return;
+        }
+        // Advertir que faltó la cascada
+        console.warn('[categories] RPC rename_category no disponible; products.category no se actualizó en cascada');
       }
       setCategories(categories.map(c => c.id === editingId ? { ...c, ...payload } : c));
       setEditingId(null);

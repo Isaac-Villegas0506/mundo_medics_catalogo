@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { supabase } from '@/utils/supabase/client';
+import { getLimaToday, getLimaLastDays } from '@/utils/limaDate';
 import { ACTION_LABEL, ENTITY_LABEL } from '@/utils/activityLog';
 
 /**
@@ -105,8 +106,8 @@ export default function AdminPage() {
         visitsDaily = (dailyRes.data || []) as { day: string; visits: number }[];
         visitsTotal = visitsDaily.reduce((a, d) => a + (d.visits || 0), 0);
 
-        // "Hoy" comparando la fecha local.
-        const today = new Date().toISOString().slice(0, 10);
+        // Fase 1: «Hoy» usando la zona horaria America/Lima, no UTC
+        const today = getLimaToday();
         visitsToday = visitsDaily.find((d) => String(d.day).slice(0, 10) === today)?.visits || 0;
 
         topProducts = ((rankingRes.data || []) as Stats['topProducts']).filter((p) => (p.views || 0) > 0);
@@ -138,10 +139,10 @@ export default function AdminPage() {
     if (stats.visitsDaily.length === 0) return [];
     const byDay = new Map(stats.visitsDaily.map((d) => [String(d.day).slice(0, 10), d.visits]));
     const out: { label: string; visits: number }[] = [];
-    for (let i = 13; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
+    // Fase 1: usar zona horaria Lima para las claves de los últimos 14 días
+    const limaKeys = getLimaLastDays(14);
+    for (const key of limaKeys) {
+      const d = new Date(`${key}T12:00:00-05:00`);
       out.push({
         label: d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }),
         visits: byDay.get(key) || 0,

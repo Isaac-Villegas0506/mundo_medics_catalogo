@@ -1,14 +1,25 @@
 /**
  * Constantes compartidas del catálogo.
  *
- * Viven aquí (y no en `publicServer.ts`) para que un Client Component pueda
- * importarlas sin arrastrar el cliente de Supabase del servidor al bundle del
- * navegador.
+ * Fase 1: se agrega `status` y `color_variants` a CARD_FIELDS para que
+ * las tarjetas y el modal rápido reciban estos datos desde la primera carga.
  */
 
 /** Columnas que pinta una tarjeta de producto. */
 export const CARD_FIELDS =
-  'id, name, category, image_url, color_name, color_hex_codes, sizes, tags, is_featured, is_set';
+  'id, name, category, image_url, color_name, color_hex_codes, color_variants, sizes, tags, is_featured, is_set, status';
 
 /** Tamaño de página del catálogo. */
 export const PAGE_SIZE = 16;
+
+/**
+ * Estados que se ocultan del catálogo público.
+ * Nota: el filtrado principal se hace a nivel RLS en Supabase (migration 008).
+ * Este filtro actúa como defensa en profundidad en el cliente.
+ */
+export const HIDDEN_STATUS = 'Oculto' as const;
+
+/** Retorna true si un producto es visible para el público. */
+export function isPubliclyVisible(status?: string | null): boolean {
+  return !status || status !== HIDDEN_STATUS;
+}

@@ -70,27 +70,32 @@ export default function ProductEditorPage() {
 
   const fetchProduct = async () => {
     const { data, error } = await supabase.from('products').select('*').eq('id', params.id).single();
-    if (data) {
-      setFormData({
-        name: data.name || '',
-        internal_code: data.internal_code || '',
-        description: data.description || '',
-        category: data.category || '',
-        status: data.status || 'Disponible',
-        action_text: data.action_text || 'Consultar',
-        sizes: data.sizes || [],
-        color_name: data.color_name || '',
-        color_hex_codes: data.color_hex_codes || [],
-        color_images: (data.color_images as Record<string, string>) || {},
-        color_variants: (data.color_variants as { hex: string; name: string; image: string }[]) || [],
-        tags: data.tags || [],
-        gallery: data.gallery || (data.image_url ? [data.image_url] : []),
-        image_url: data.image_url || '',
-        customization_options: data.customization_options || [],
-        is_set: data.is_set || false,
-        included_products: data.included_products || [],
-      });
+    if (error || !data) {
+      // Fase 1: manejar fetchProduct error limpiamente en vez de form vacío
+      console.error('[admin/products] No se pudo cargar el producto:', error?.message);
+      setFormError('No se encontró el producto o no se pudo cargar. Verifica el ID.');
+      setLoading(false);
+      return;
     }
+    setFormData({
+      name: data.name || '',
+      internal_code: data.internal_code || '',
+      description: data.description || '',
+      category: data.category || '',
+      status: data.status || 'Disponible',
+      action_text: data.action_text || 'Consultar',
+      sizes: data.sizes || [],
+      color_name: data.color_name || '',
+      color_hex_codes: data.color_hex_codes || [],
+      color_images: (data.color_images as Record<string, string>) || {},
+      color_variants: (data.color_variants as { hex: string; name: string; image: string }[]) || [],
+      tags: data.tags || [],
+      gallery: data.gallery || (data.image_url ? [data.image_url] : []),
+      image_url: data.image_url || '',
+      customization_options: data.customization_options || [],
+      is_set: data.is_set || false,
+      included_products: data.included_products || [],
+    });
     setLoading(false);
   };
 
@@ -181,10 +186,11 @@ export default function ProductEditorPage() {
 
     try {
       const url = await uploadToImageKit(file);
-      handleChange(
-        'color_variants',
-        colorVariants.map((v) => (v.hex === hex ? { ...v, image: url } : v))
-      );
+      // Fase 1: usar setFormData funcional para evitar stale closure en color_variants
+      setFormData(prev => ({
+        ...prev,
+        color_variants: prev.color_variants.map((v) => (v.hex === hex ? { ...v, image: url } : v)),
+      }));
     } catch (err) {
       console.error('Error al subir la imagen del color:', err);
       setFormError(
@@ -198,10 +204,11 @@ export default function ProductEditorPage() {
   };
 
   const removeColorImage = (hex: string) => {
-    handleChange(
-      'color_variants',
-      colorVariants.map((v) => (v.hex === hex ? { ...v, image: '' } : v))
-    );
+    // Fase 1: usar setFormData funcional para evitar stale closure
+    setFormData(prev => ({
+      ...prev,
+      color_variants: prev.color_variants.map((v) => (v.hex === hex ? { ...v, image: '' } : v)),
+    }));
   };
 
   const toggleTag = (tag: string) => {
@@ -274,7 +281,8 @@ export default function ProductEditorPage() {
 
     setSaving(false);
     if (uploadedUrls.length > 0) {
-      handleChange('gallery', [...formData.gallery, ...uploadedUrls]);
+      // Fase 1: usar setFormData funcional para evitar stale closure en gallery
+      setFormData(prev => ({ ...prev, gallery: [...prev.gallery, ...uploadedUrls] }));
     }
     
     // Clear input so same file can be selected again
@@ -294,26 +302,24 @@ export default function ProductEditorPage() {
       return;
     }
 
-    /* Fase 33: si hay variantes, `color_name` puede derivarse de ellas.
-       Se sigue exigiendo un nombre de color para cumplir el NOT NULL de la
-       base, pero se toma de la primera variante si el campo está vacío. */
-    const nombreColor = formData.color_name?.trim() || colorVariants[0]?.name || '';
+    /* Fase 33 / Fase 1: si hay variantes, `color_name` se deriva de ellas
+       (lista de nombres legibles: «Rojo vino, Negro, Blanco»).
+       Si el campo manual tiene valor y no hay variantes, se usa ese valor.
+       Nunca se usa un hex crudo como color_name. */
+    const variantesLimpias = colorVariants
+      .filter((v) => v.hex && v.name.trim())
+      .map((v) => ({ hex: v.hex, name: v.name.trim(), image: v.image || '' }));
+
+    const nombreColor =
+      variantesLimpias.length > 0
+        ? variantesLimpias.map((v) => v.name).join(', ')
+        : (formData.color_name?.trim() || '');
+
     if (!nombreColor) {
       setFormError('Indica el color (o añade al menos una variante de color).');
       setSaving(false);
       return;
     }
-
-    /* Fase 33: se sincronizan las tres representaciones del color para no
-       romper nada que aún lea las columnas antiguas:
-         - color_variants: fuente completa (hex + nombre + foto)
-         - color_hex_codes: array de hex (lo usa la tarjeta y el modal)
-         - color_images: mapa hex -> url (lo usa el modal para cambiar la foto)
-       Además `color_name` pasa a ser la lista de nombres legible
-       («Rojo vino, Negro, Blanco»). */
-    const variantesLimpias = colorVariants
-      .filter((v) => v.hex && v.name.trim())
-      .map((v) => ({ hex: v.hex, name: v.name.trim(), image: v.image || '' }));
 
     const hexCodes = variantesLimpias.length > 0
       ? variantesLimpias.map((v) => v.hex)

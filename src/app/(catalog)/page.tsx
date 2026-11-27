@@ -28,7 +28,9 @@ async function getInitialData(category?: string) {
        anterior (lo más reciente primero). */
     .order('is_featured', { ascending: false })
     .order('order_index', { ascending: true })
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    // Fase 1: defensa en profundidad — RLS ya filtra, pero lo explicitamos aquí
+    .neq('status', 'Oculto');
 
   /* Fase 7 (11.2): el valor viene de `?category=`, que cualquiera puede
      manipular. `.eq()` escapa el valor, pero se acota la longitud y se recortan
@@ -54,6 +56,8 @@ async function getInitialData(category?: string) {
   return {
     categories: (catResult.data || []) as { id: string; name: string }[],
     settings,
+    // Fase 1: si Supabase falla, initialError se pasa al cliente para mostrar Retry
+    initialError: !!prodResult.error,
     products: (prodResult.data || []) as unknown as Product[],
     totalCount: prodResult.count ?? 0,
     activeCategory: safeCategory && safeCategory !== 'Todos' ? safeCategory : 'Todos',

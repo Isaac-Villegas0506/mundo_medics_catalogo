@@ -10,7 +10,8 @@
     "lint": "eslint",
     "icons": "node scripts/sync-icons.mjs",
     "icons:check": "node scripts/check-icons.mjs",
-    "icons:fix": "node scripts/check-icons.mjs --fix"
+    "icons:fix": "node scripts/check-icons.mjs --fix",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

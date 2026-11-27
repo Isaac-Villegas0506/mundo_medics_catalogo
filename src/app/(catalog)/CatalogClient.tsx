@@ -36,6 +36,8 @@ export interface CatalogInitialData {
   products: Product[];
   totalCount: number;
   activeCategory: string;
+  /** Fase 1: true si Supabase falló durante el SSR (mostrar botón Reintentar). */
+  initialError?: boolean;
 }
 
 /**
@@ -55,8 +57,11 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   const [totalCount, setTotalCount] = useState(initial.totalCount);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [loadError, setLoadError] = useState(false);
+  // Fase 1: initialError propaga el fallo SSR al cliente para mostrar Reintentar
+  const [loadError, setLoadError] = useState(!!initial.initialError);
   const [reloadKey, setReloadKey] = useState(0);
+  // Fase 1: ref para evitar race condition en openProductModal
+  const activeModalRequestRef = React.useRef<string | null>(null);
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   /* Fase 13: mientras se carga la ficha completa, el modal muestra esqueletos
@@ -137,7 +142,9 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
            o buscar el orden cambiaba respecto a la carga inicial. */
         .order('is_featured', { ascending: false })
         .order('order_index', { ascending: true })
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        // Fase 1: defensa en profundidad — RLS ya filtra, pero lo explicitamos aquí
+        .neq('status', 'Oculto');
 
       if (activeCategory !== 'Todos') {
         query = query.eq('category', activeCategory);
@@ -193,6 +200,10 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   };
 
   const openProductModal = (product: Product) => {
+    // Fase 1: guardamos el id pedido para cancelar fetches anteriores (race condition)
+    const requestId = product.id;
+    activeModalRequestRef.current = requestId;
+
     setSelectedProduct(product);
     setIsModalOpen(true);
     setIsLoadingDetail(true);
@@ -201,11 +212,16 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       try {
         const { supabase } = await import('@/utils/supabase/client');
         const { data } = await supabase.from('products').select('*').eq('id', product.id).single();
-        if (data) setSelectedProduct(data as Product);
+        // Solo aplicamos si este sigue siendo el modal activo
+        if (data && activeModalRequestRef.current === requestId) {
+          setSelectedProduct(data as Product);
+        }
       } catch {
         /* Si falla, el modal se queda con los datos básicos de la tarjeta. */
       } finally {
-        setIsLoadingDetail(false);
+        if (activeModalRequestRef.current === requestId) {
+          setIsLoadingDetail(false);
+        }
       }
     })();
   };

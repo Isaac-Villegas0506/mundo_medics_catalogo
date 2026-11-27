@@ -57,10 +57,12 @@ export default function FavoritesPage() {
     setIsLoading(true);
     setLoadError(false);
     // Solo los campos que muestra la tarjeta (Fase 4, 8.2).
+    // Fase 1: excluir productos ocultos (defensa en profundidad; RLS también filtra).
     const { data, error } = await supabase
       .from('products')
       .select(CARD_FIELDS)
       .in('id', favIds)
+      .neq('status', 'Oculto')
       .order('created_at', { ascending: false });
 
     if (error) {

@@ -88,32 +88,45 @@ export default function AdminFeaturedPage() {
   const handleSave = async () => {
     setSaving(true);
 
-    // 1. Quitar el destacado a todos.
-    const { error: clearError } = await supabase
-      .from('products')
-      .update({ is_featured: false })
-      .neq('id', '00000000-0000-0000-0000-000000000000');
+    // Fase 1: usar RPC atómica que hace clear+update en una sola transacción
+    const productIds = featuredProducts.map((p) => p.id);
+    const { error: rpcError } = await supabase.rpc('save_featured_products', {
+      p_product_ids: productIds,
+    });
 
-    if (clearError) {
-      console.error('Error al limpiar destacados:', clearError);
-      setDialog({ variant: 'error', title: 'No se pudo guardar', body: 'Revisa tu conexión e inténtalo de nuevo.' });
-      setSaving(false);
-      return;
-    }
+    if (rpcError) {
+      // Fallback: si la RPC aún no está aplicada, usar el método anterior
+      console.warn('[featured] RPC save_featured_products no disponible; usando método directo:', rpcError.message);
 
-    // 2. Marcar los seleccionados en su orden.
-    const results = await Promise.all(
-      featuredProducts.map((p, index) =>
-        supabase.from('products').update({ is_featured: true, order_index: index }).eq('id', p.id)
-      )
-    );
+      // 1. Quitar el destacado a todos.
+      const { error: clearError } = await supabase
+        .from('products')
+        .update({ is_featured: false })
+        .neq('id', '00000000-0000-0000-0000-000000000000');
 
-    const failed = results.find((r) => r.error);
-    if (failed?.error) {
-      console.error('Error al guardar destacados:', failed.error);
-      setDialog({ variant: 'error', title: 'Guardado incompleto', body: 'Algunos destacados no se guardaron. Vuelve a intentarlo.' });
-      setSaving(false);
-      return;
+      if (clearError) {
+        console.error('Error al limpiar destacados:', clearError);
+        setDialog({ variant: 'error', title: 'No se pudo guardar', body: 'Revisa tu conexión e inténtalo de nuevo.' });
+        setSaving(false);
+        return;
+      }
+
+      // 2. Marcar los seleccionados en su orden.
+      const results = await Promise.all(
+        featuredProducts.map((p, index) =>
+          supabase.from('products').update({ is_featured: true, order_index: index }).eq('id', p.id)
+        )
+      );
+
+      const failed = results.find((r) => r.error);
+      if (failed?.error) {
+        console.error('Error al guardar destacados:', failed.error);
+        setDialog({ variant: 'error', title: 'Guardado incompleto', body: 'Algunos destacados no se guardaron. Vuelve a intentarlo.' });
+        setSaving(false);
+        return;
+      }
+    } else if (rpcError === null && productIds.length === 0) {
+      // RPC exitosa con lista vacía — OK
     }
 
     await revalidateCatalog();

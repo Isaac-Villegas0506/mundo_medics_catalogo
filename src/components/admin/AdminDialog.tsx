@@ -62,7 +62,21 @@ export default function AdminDialog({
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') (onCancel ?? onConfirm)();
-      if (e.key === 'Enter' && !confirmDisabled) onConfirm();
+      // Fase 1: Enter solo ejecuta onConfirm si el foco está sobre el botón de
+      // confirmación (o no hay foco sobre ningún botón/enlace/input interactivo).
+      // Evita que el diálogo se confirme al presionar Enter en "Cancelar" o "Cerrar".
+      if (e.key === 'Enter' && !confirmDisabled) {
+        const active = document.activeElement;
+        const isOtherInteractive =
+          active &&
+          active !== confirmRef.current &&
+          (active.tagName === 'BUTTON' ||
+            active.tagName === 'A' ||
+            active.tagName === 'INPUT' ||
+            active.tagName === 'TEXTAREA' ||
+            active.tagName === 'SELECT');
+        if (!isOtherInteractive) onConfirm();
+      }
     };
 
     window.addEventListener('keydown', onKey);

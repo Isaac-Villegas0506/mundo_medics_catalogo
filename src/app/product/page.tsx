@@ -14,6 +14,8 @@ async function getProduct(id: string) {
     .from('products')
     .select('*')
     .eq('id', id)
+    // Fase 1: productos ocultos no deben ser accesibles públicamente
+    .neq('status', 'Oculto')
     .single();
   if (error) return null;
   return data;
