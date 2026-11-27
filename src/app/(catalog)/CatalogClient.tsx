@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import type { Product } from '@/types/product';
-import { getStoreSettings } from '@/utils/settingsCache';
+import { getStoreSettings, seedSettingsCache } from '@/utils/settingsCache';
 import TopAppBar from '@/components/navigation/TopAppBar';
 import BottomNav from '@/components/navigation/BottomNav';
 import ProductCard from '@/components/ui/ProductCard';
@@ -69,7 +69,14 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
      cambiar de golpe. */
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [settings, setSettings] = useState<Record<string, string>>(initial.settings);
+  // Fase 2: precargar settingsCache en el navegador usando lo recibido del SSR
+  // antes de que monten los efectos de TopAppBar / BottomNav / InquiryPanel.
+  const [settings, setSettings] = useState<Record<string, string>>(() => {
+    if (typeof window !== 'undefined') {
+      seedSettingsCache(initial.settings);
+    }
+    return initial.settings;
+  });
 
   /**
    * Fase 7 (11.2): el filtro de categoría queda reflejado en la URL para que se

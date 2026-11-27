@@ -16,7 +16,14 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Evita que Turbopack escanee lockfiles fuera de este proyecto.
+  turbopack: {
+    root: process.cwd(),
+  },
   images: {
+    // Fase 2: servir AVIF (con fallback WebP) y ampliar TTL de caché optimizada.
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: "https",
@@ -45,6 +52,16 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        // Subconjunto local de iconos con caché inmutable a largo plazo.
+        source: "/fonts/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
       },
     ];
   },

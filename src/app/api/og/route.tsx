@@ -20,6 +20,7 @@ export async function GET(request: Request) {
         .from('products')
         .select('name, image_url')
         .eq('id', id)
+        .neq('status', 'Oculto')
         .single();
 
       if (data) {
@@ -112,6 +113,9 @@ export async function GET(request: Request) {
     {
       width: 1200,
       height: 630,
+      headers: {
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+      },
     }
   );
 }

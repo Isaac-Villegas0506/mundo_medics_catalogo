@@ -3,67 +3,73 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { supabase } from '@/utils/supabase/client';
+import dynamic from 'next/dynamic';
+import type { Product } from '@/types/product';
+import type { IncludedProductSummary } from '@/utils/catalogData';
 import ProductBadges, { CustomizationLabel } from '@/components/ui/ProductBadges';
 import { useWhatsappNumber } from '@/hooks/useWhatsappNumber';
 import { useBackToCatalog } from '@/hooks/useBackToCatalog';
-import { getSelectedColor } from '@/utils/productColor';
+import { normalizeColorVariants, getVariantAt } from '@/utils/productColor';
 import { useSwipeGallery } from '@/hooks/useSwipeGallery';
 import { buildWhatsappUrl } from '@/utils/whatsapp';
 import { addToInquiry, getInquiryList, removeFromInquiry } from '@/utils/inquiryList';
-import ImageLightbox from '@/components/ui/ImageLightbox';
+import { seedSettingsCache, type StoreSettings } from '@/utils/settingsCache';
+import { callPublicRpc } from '@/utils/supabase/publicRest';
 
-interface Product {
-  id: string;
-  name: string;
-  color_name: string;
-  color_hex_codes: string[];
-  image_url: string | null;
-  gallery?: string[];
-  action_text: string;
-  description: string;
-  care_instructions: string | null;
-  material: string | null;
-  category: string;
-  sizes: string[];
-  tags?: string[];
-  is_featured?: boolean;
-  customization_options?: string[];
-  is_set?: boolean;
-  included_products?: string[];
-}
+// Fase 2: visor con zoom cargado bajo demanda (no pesa en la carga inicial de /product).
+const ImageLightbox = dynamic(() => import('@/components/ui/ImageLightbox'), {
+  ssr: false,
+});
 
 interface ProductDetailClientProps {
   product: Product;
+  initialSettings?: StoreSettings;
+  initialIncludedProducts?: IncludedProductSummary[];
 }
 
-export default function ProductDetailClient({ product }: ProductDetailClientProps) {
+export default function ProductDetailClient({
+  product,
+  initialSettings,
+  initialIncludedProducts,
+}: ProductDetailClientProps) {
   const goBack = useBackToCatalog();
   const [selectedSize, setSelectedSize] = useState<string | null>(product.sizes?.[0] || null);
   const [selectedColorIndex, setSelectedColorIndex] = useState<number>(0);
-  /* Fase 7 (1.6): el color que se muestra y se envía por WhatsApp. */
-  const selectedColor = getSelectedColor(product.color_hex_codes, product.color_name, selectedColorIndex);
+
+  // Fase 1 + 2: variantes centralizadas (soporta color_variants + fallback legacy).
+  const variants = React.useMemo(() => normalizeColorVariants(product), [product]);
+  const selectedVariant = getVariantAt(variants, selectedColorIndex);
+  const selectedColorLabel = selectedVariant?.name || product.color_name || '';
+
   const [isFavorite, setIsFavorite] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [isSizeGuideModalOpen, setIsSizeGuideModalOpen] = useState(false);
   /* Fase 8: visor a pantalla completa con zoom. */
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const whatsappNumber = useWhatsappNumber();
-  const [includedProductsData, setIncludedProductsData] = useState<any[]>([]);
 
-  /* Fase 31 — «Añadir a mi lista de consulta» también en la página de detalles.
-     Mismo comportamiento que en el modal: es un interruptor (si ya está, lo
-     quita). Se guarda con el color y la talla elegidos. */
+  // Sembrar settingsCache desde SSR antes de montar useWhatsappNumber.
+  useState(() => {
+    if (typeof window !== 'undefined' && initialSettings) {
+      seedSettingsCache(initialSettings);
+    }
+    return null;
+  });
+
+  const whatsappNumber = useWhatsappNumber();
+  const [includedProductsData, setIncludedProductsData] = useState<IncludedProductSummary[]>(
+    initialIncludedProducts || []
+  );
+
+  /* Fase 31 — «Añadir a mi lista de consulta» también en la página de detalles. */
   const [inInquiry, setInInquiry] = useState(false);
 
   useEffect(() => {
     setInInquiry(getInquiryList().some((x) => x.id === product.id));
   }, [product.id]);
 
-  /* Fase 33: registrar la vista del producto para «Productos más vistos».
-     Se llama a la función SECURITY DEFINER (el visitante no puede escribir en
-     la tabla). Se evita contar dos veces la misma ficha en la misma sesión. */
+  /* Fase 33 / Fase 2: registrar vista de producto via REST keepalive tras idle
+     sin importar `@supabase/supabase-js` (~261 KB) en el bundle de /product. */
   useEffect(() => {
     if (!product.id) return;
     const key = `pv_prod:${product.id}`;
@@ -73,10 +79,17 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
     } catch {
       // Sin sessionStorage se registra igualmente.
     }
-    void supabase.rpc('log_product_view', { p_product_id: product.id }).then(
-      () => {},
-      () => {}
-    );
+
+    const send = () => {
+      void callPublicRpc('log_product_view', { p_product_id: product.id });
+    };
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(send, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(send, 1200);
+    return () => clearTimeout(timer);
   }, [product.id]);
 
   const toggleInquiry = () => {
@@ -88,43 +101,51 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
     addToInquiry({
       id: product.id,
       name: product.name,
-      color_name: selectedColor?.label || product.color_name,
+      color_name: selectedColorLabel,
       size: selectedSize || undefined,
       image_url: product.image_url,
     });
     setInInquiry(true);
   };
 
-  // Fetch included products if it's a set
+  // Fallback cliente si el producto es un set y no llegó precargado desde SSR.
   useEffect(() => {
+    if (initialIncludedProducts !== undefined) return;
     if (product.is_set && product.included_products && product.included_products.length > 0) {
+      let cancelled = false;
       const fetchIncluded = async () => {
+        const { supabase } = await import('@/utils/supabase/client');
         const { data } = await supabase
           .from('products')
           .select('id, name, color_name, image_url')
-          .in('id', product.included_products || []);
+          .in('id', product.included_products || [])
+          .neq('status', 'Oculto');
 
-        if (data) {
-          // Sort them in the exact order they were added
-          const sorted = [...data].sort((a, b) =>
+        if (data && !cancelled) {
+          const sorted = [...(data as IncludedProductSummary[])].sort((a, b) =>
             (product.included_products?.indexOf(a.id) || 0) - (product.included_products?.indexOf(b.id) || 0)
           );
           setIncludedProductsData(sorted);
         }
       };
       fetchIncluded();
+      return () => {
+        cancelled = true;
+      };
     }
-  }, [product]);
+  }, [product, initialIncludedProducts]);
 
-  // Combine main image and gallery
+  // Combine main image and gallery, priorizando foto de variante seleccionada
   const allImages = React.useMemo(() => {
-    const images = [];
+    const images: string[] = [];
     if (product.image_url) images.push(product.image_url);
     if (product.gallery && Array.isArray(product.gallery)) {
       images.push(...product.gallery.filter(img => img !== product.image_url));
     }
-    return images;
-  }, [product.image_url, product.gallery]);
+    const variantImg = selectedVariant?.image;
+    if (!variantImg) return images;
+    return [variantImg, ...images.filter((img) => img !== variantImg)];
+  }, [product.image_url, product.gallery, selectedVariant?.image]);
 
   /* Fase 7 (1.4): deslizar el dedo para cambiar de imagen (sin librerías). */
   const goNextImage = React.useCallback(
@@ -171,10 +192,8 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
       if (selectedSize) {
         msg += `\n• Talla: ${selectedSize}`;
       }
-      /* Fase 7 (1.6): antes se enviaba siempre `product.color_name`, ignorando
-         el color que el cliente había seleccionado. Ahora va el seleccionado. */
-      if (selectedColor) {
-        msg += `\n• Color: ${selectedColor.label}`;
+      if (selectedColorLabel) {
+        msg += `\n• Color: ${selectedColorLabel}`;
       }
     }
     // Link to the product page with ?ref=wa2 so WhatsApp always scrapes fresh OG tags
@@ -373,23 +392,24 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
           )}
 
           {/* Color */}
-          {product.color_hex_codes && product.color_hex_codes.length > 0 && (
+          {variants.length > 0 && (
             <div className="mb-7">
               <span className="text-[11px] font-semibold text-[#aaa] uppercase tracking-widest block mb-3">
-                {/* Fase 7 (1.6): muestra el color realmente seleccionado, no
-                    siempre `product.color_name`. */}
-                Color: <span className="font-normal normal-case text-[#888] tracking-normal">{selectedColor?.label}</span>
+                Color: <span className="font-normal normal-case text-[#888] tracking-normal">{selectedVariant?.name || selectedColorLabel}</span>
               </span>
               <div className="flex gap-3">
-                {product.color_hex_codes.map((hex, i) => (
+                {variants.map((v, i) => (
                   <button
-                    key={i}
-                    onClick={() => setSelectedColorIndex(i)}
-                    aria-label={`Color ${hex.toUpperCase()}`}
+                    key={`${v.hex}-${i}`}
+                    onClick={() => {
+                      setSelectedColorIndex(i);
+                      if (v.image) setCurrentImageIndex(0);
+                    }}
+                    aria-label={`Color ${v.name}`}
                     aria-pressed={i === selectedColorIndex}
                     className={`w-11 h-11 rounded-full transition-all hover:scale-110 border border-[#e0e0e0] ${i === selectedColorIndex ? 'ring-2 ring-[#1a1a1a]/15 ring-offset-2 border-none' : ''
                       }`}
-                    style={{ background: hex }}
+                    style={{ background: v.hex }}
                   />
                 ))}
               </div>

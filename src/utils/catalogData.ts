@@ -1,0 +1,210 @@
+import 'server-only';
+import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
+import { createPublicClient } from '@/utils/supabase/publicServer';
+import { CARD_FIELDS, PAGE_SIZE } from '@/utils/catalogConstants';
+import type { Product } from '@/types/product';
+
+/**
+ * Fase 2 — Capa de datos de solo lectura cacheada para páginas públicas.
+ *
+ * Usa:
+ *  - `unstable_cache` (revalidate: 60s + tag `'catalog'` invalidado por `revalidateCatalog`).
+ *    Importante: si Supabase devuelve error, se lanza dentro de `unstable_cache` para que
+ *    Next.js NUNCA cachee respuestas fallidas y el caller pueda activar Retry UI.
+ *  - React `cache()` en consultas por ID para deduplicar `generateMetadata` + `Page` en
+ *    un mismo render de `/product`.
+ */
+
+const CACHE_REVALIDATE_SECONDS = 60;
+
+export const getCachedCategories = unstable_cache(
+  async (): Promise<{ id: string; name: string }[]> => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('categories')
+      .select('id, name')
+      .order('order_index', { ascending: true });
+
+    if (error) {
+      throw new Error(`categories query failed: ${error.message}`);
+    }
+    return (data || []) as { id: string; name: string }[];
+  },
+  ['catalog-categories'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'categories'] }
+);
+
+export const getCachedCategoriesWithImages = unstable_cache(
+  async (): Promise<
+    {
+      id: string;
+      name: string;
+      icon: string | null;
+      featured_product_id: string | null;
+      image_url: string | null;
+    }[]
+  > => {
+    const supabase = createPublicClient();
+    const { data: categories, error } = await supabase
+      .from('categories')
+      .select('id, name, icon, featured_product_id')
+      .order('order_index', { ascending: true });
+
+    if (error) {
+      throw new Error(`categories-with-images query failed: ${error.message}`);
+    }
+    if (!categories || categories.length === 0) return [];
+
+    const featuredIds = categories
+      .map((c) => c.featured_product_id)
+      .filter((id): id is string => Boolean(id));
+
+    if (featuredIds.length === 0) {
+      return categories.map((c) => ({ ...c, image_url: null }));
+    }
+
+    // Solo productos no ocultos como imagen de portada de categoría.
+    const { data: products } = await supabase
+      .from('products')
+      .select('id, image_url')
+      .in('id', featuredIds)
+      .neq('status', 'Oculto');
+
+    const imageById = new Map((products || []).map((p) => [p.id, p.image_url]));
+
+    return categories.map((c) => ({
+      ...c,
+      image_url: c.featured_product_id ? (imageById.get(c.featured_product_id) ?? null) : null,
+    }));
+  },
+  ['catalog-categories-with-images'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'categories'] }
+);
+
+export const getCachedSettings = unstable_cache(
+  async (): Promise<Record<string, string>> => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase.from('settings').select('key, value');
+
+    if (error) {
+      throw new Error(`settings query failed: ${error.message}`);
+    }
+
+    return (data || []).reduce<Record<string, string>>(
+      (acc, curr: { key: string; value: string }) => ({ ...acc, [curr.key]: curr.value }),
+      {}
+    );
+  },
+  ['catalog-settings'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'settings'] }
+);
+
+export const getCachedCatalogPageZero = unstable_cache(
+  async (
+    safeCategory: string
+  ): Promise<{ products: Product[]; totalCount: number }> => {
+    const supabase = createPublicClient();
+
+    let productsQuery = supabase
+      .from('products')
+      .select(CARD_FIELDS, { count: 'exact' })
+      .order('is_featured', { ascending: false })
+      .order('order_index', { ascending: true })
+      .order('created_at', { ascending: false })
+      .neq('status', 'Oculto');
+
+    if (safeCategory && safeCategory !== 'Todos') {
+      productsQuery = productsQuery.eq('category', safeCategory);
+    }
+
+    const { data, count, error } = await productsQuery.range(0, PAGE_SIZE - 1);
+    if (error) {
+      throw new Error(`products page 0 query failed: ${error.message}`);
+    }
+
+    return {
+      products: (data || []) as unknown as Product[],
+      totalCount: count ?? 0,
+    };
+  },
+  ['catalog-page-0'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products'] }
+);
+
+const fetchProductByIdCached = unstable_cache(
+  async (id: string): Promise<Product | null> => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .eq('id', id)
+      .neq('status', 'Oculto')
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(`product detail query failed: ${error.message}`);
+    }
+    return (data as Product | null) ?? null;
+  },
+  ['product-detail'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products'] }
+);
+
+/**
+ * Deduplica `getCachedProductById` entre `generateMetadata` y `ProductDetailPage`
+ * dentro de la misma petición, además de reutilizar el Data Cache por 60s.
+ */
+export const getCachedProductById = cache(async (id: string): Promise<Product | null> => {
+  if (!id) return null;
+  try {
+    return await fetchProductByIdCached(id);
+  } catch {
+    return null;
+  }
+});
+
+export interface IncludedProductSummary {
+  id: string;
+  name: string;
+  color_name: string;
+  image_url: string | null;
+}
+
+const fetchIncludedProductsCached = unstable_cache(
+  async (idsKey: string): Promise<IncludedProductSummary[]> => {
+    const ids = idsKey.split(',').filter(Boolean);
+    if (ids.length === 0) return [];
+
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('products')
+      .select('id, name, color_name, image_url')
+      .in('id', ids)
+      .neq('status', 'Oculto');
+
+    if (error) {
+      throw new Error(`included products query failed: ${error.message}`);
+    }
+
+    const byOrder = new Map(ids.map((id, i) => [id, i]));
+    return ((data || []) as IncludedProductSummary[]).sort(
+      (a, b) => (byOrder.get(a.id) ?? 0) - (byOrder.get(b.id) ?? 0)
+    );
+  },
+  ['product-included'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products'] }
+);
+
+export const getCachedIncludedProducts = cache(
+  async (ids: string[] | undefined | null): Promise<IncludedProductSummary[]> => {
+    if (!ids || ids.length === 0) return [];
+    const cleanIds = ids.filter((id): id is string => typeof id === 'string' && id.length > 0);
+    if (cleanIds.length === 0) return [];
+    try {
+      return await fetchIncludedProductsCached(cleanIds.join(','));
+    } catch {
+      return [];
+    }
+  }
+);

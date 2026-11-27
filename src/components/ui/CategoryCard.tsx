@@ -72,7 +72,9 @@ export default function CategoryCard({ category, index }: CategoryCardProps) {
           alt={category.name}
           fill
           sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-          priority={index < 2}
+          preload={index < 2}
+          fetchPriority={index === 0 ? 'high' : 'auto'}
+          loading={index < 4 ? 'eager' : 'lazy'}
           className="object-cover transition-transform duration-700 group-hover:scale-105 bg-white"
         />
       ) : (

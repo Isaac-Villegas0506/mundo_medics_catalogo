@@ -1,13 +1,18 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import ProductModal from '@/components/modals/ProductModal';
+import React, { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import type { Product } from '@/types/product';
 import { supabase } from '@/utils/supabase/client';
 import TopAppBar from '@/components/navigation/TopAppBar';
 import BottomNav from '@/components/navigation/BottomNav';
 import ProductCard from '@/components/ui/ProductCard';
 import { CARD_FIELDS } from '@/utils/catalogConstants';
+
+// Fase 2: modal rápido cargado bajo demanda cuando el usuario pulsa un guardado.
+const ProductModal = dynamic(() => import('@/components/modals/ProductModal'), {
+  ssr: false,
+});
 
 export default function FavoritesPage() {
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -16,6 +21,7 @@ export default function FavoritesPage() {
   const [loadError, setLoadError] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const activeModalRequestRef = useRef<string | null>(null);
 
   useEffect(() => {
     const loadFavs = () => {
@@ -108,12 +114,16 @@ export default function FavoritesPage() {
   };
 
   const openProductModal = (product: Product) => {
+    const requestId = product.id;
+    activeModalRequestRef.current = requestId;
     setSelectedProduct(product);
     setIsModalOpen(true);
     // La tarjeta trae campos básicos; se carga la ficha completa en el modal.
     (async () => {
       const { data } = await supabase.from('products').select('*').eq('id', product.id).single();
-      if (data) setSelectedProduct(data as Product);
+      if (data && activeModalRequestRef.current === requestId) {
+        setSelectedProduct(data as Product);
+      }
     })();
   };
 

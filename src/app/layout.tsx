@@ -5,7 +5,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import PageViewTracker from "@/components/PageViewTracker";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 /* Fase 21 — SEO: `metadataBase` es obligatorio para que las URLs relativas de
    `alternates.canonical` se resuelvan a absolutas.
@@ -17,6 +17,16 @@ const inter = Inter({ subsets: ["latin"] });
    para que el canonical nunca quede vacío. */
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://mundo-medics-catalogo.vercel.app";
+
+const SUPABASE_ORIGIN = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+      : "https://whsonrlkbmnudwmxpfii.supabase.co";
+  } catch {
+    return "https://whsonrlkbmnudwmxpfii.supabase.co";
+  }
+})();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -60,8 +70,8 @@ export default function RootLayout({
             <img> ahorra parte de la latencia del LCP.
 
             `dns-prefetch` se deja como respaldo para navegadores sin preconnect. */}
-        <link rel="preconnect" href="https://whsonrlkbmnudwmxpfii.supabase.co" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://whsonrlkbmnudwmxpfii.supabase.co" />
+        <link rel="preconnect" href={SUPABASE_ORIGIN} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={SUPABASE_ORIGIN} />
         <link rel="preconnect" href="https://ik.imagekit.io" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://ik.imagekit.io" />
       </head>
@@ -73,9 +83,8 @@ export default function RootLayout({
             con la regla @media correspondiente, sin JavaScript.
             El panel de administración sí lo conserva, pero cargado bajo demanda. */}
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          {/* Fase 33: registra las visitas de la tienda pública para el
-              dashboard del panel. Solo cuenta la ruta; no usa cookies ni
-              guarda datos personales. Se ignora en /admin y /api. */}
+          {/* Fase 33 / Fase 2: registra las visitas de la tienda pública de forma
+              diferida y sin arrastrar el SDK completo de Supabase al bundle inicial. */}
           <PageViewTracker />
           {children}
         </ThemeProvider>

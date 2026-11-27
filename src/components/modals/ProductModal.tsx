@@ -8,12 +8,17 @@ import ProductBadges, { CustomizationLabel } from '@/components/ui/ProductBadges
 import ProductCard from '@/components/ui/ProductCard';
 import { useWhatsappNumber } from '@/hooks/useWhatsappNumber';
 import { CARD_FIELDS } from '@/utils/catalogConstants';
+import dynamic from 'next/dynamic';
 import { getSelectedColor, normalizeColorVariants } from '@/utils/productColor';
 import { useSwipeGallery } from '@/hooks/useSwipeGallery';
 import { buildWhatsappUrl } from '@/utils/whatsapp';
 import { addToInquiry, getInquiryList, removeFromInquiry } from '@/utils/inquiryList';
-import ImageLightbox from '@/components/ui/ImageLightbox';
 import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
+
+// Fase 2: visor a pantalla completa cargado bajo demanda solo cuando el usuario hace zoom.
+const ImageLightbox = dynamic(() => import('@/components/ui/ImageLightbox'), {
+  ssr: false,
+});
 
 // Fase 10: el tipo vive en @/types/product para que las tarjetas no arrastren
 // este módulo (y framer-motion) al bundle inicial. Se re-exporta por compatibilidad.
@@ -63,7 +68,8 @@ function ModalContent({
         const { data } = await supabase
           .from('products')
           .select('id, name, color_name, image_url')
-          .in('id', product.included_products || []);
+          .in('id', product.included_products || [])
+          .neq('status', 'Oculto');
 
         if (data) {
           const sorted = [...data].sort((a, b) =>
@@ -84,6 +90,7 @@ function ModalContent({
         .select(CARD_FIELDS)
         .eq('category', product.category)
         .neq('id', product.id)
+        .neq('status', 'Oculto')
         .limit(4);
       if (data) setRelatedProductsData(data as Product[]);
     };

@@ -1,25 +1,28 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { requireAdmin } from '@/utils/supabase/requireAdmin';
 
 /**
- * Fase 7 (1.5) / Fase 1: invalidación centralizada del catálogo público.
+ * Fase 7 (1.5) / Fase 1 / Fase 2: invalidación centralizada del catálogo público.
  *
- * Antes sólo se llamaba al cambiar el estado o borrar un producto. Faltaban:
- * crear/editar/borrar categorías, reordenar destacados y guardar ajustes.
  * Cualquier operación administrativa que afecte a lo público debe pasar por aquí.
+ * Además de `revalidatePath`, usa `updateTag` de Next.js 16 para expirar al instante
+ * las entradas de `unstable_cache` (`catalogData.ts`) en escenarios read-your-own-writes.
  *
- * Se protege con verificación admin fail-closed: sin sesión válida y sin fila en
- * admin_users, no revalida nada. Cualquier error de BD también deniega.
- *
- * `revalidatePath` sólo funciona en el servidor, por eso es una Server Action.
+ * Protegida con verificación admin fail-closed (`requireAdmin`).
  */
 export async function revalidateCatalog() {
   const auth = await requireAdmin();
   if (!auth.ok) {
     return { ok: false as const, reason: auth.status === 401 ? 'no-session' : 'not-admin' };
   }
+
+  // Invalidar inmediatamente etiquetas de datos SSR cacheados.
+  updateTag('catalog');
+  updateTag('categories');
+  updateTag('settings');
+  updateTag('products');
 
   // Portada: productos, categorías y ajustes (número de WhatsApp, redes…).
   revalidatePath('/', 'page');
@@ -28,6 +31,8 @@ export async function revalidateCatalog() {
   // Listados que también leen de la base.
   revalidatePath('/categories');
   revalidatePath('/favorites');
+  // Sitemap para buscadores.
+  revalidatePath('/sitemap.xml');
 
   return { ok: true as const };
 }
