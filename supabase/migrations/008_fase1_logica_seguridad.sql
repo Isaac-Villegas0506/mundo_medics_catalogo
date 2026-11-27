@@ -10,9 +10,28 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- ---------------------------------------------------------------------------
--- 0b. Garantizar que public.is_admin() exista (definida en 004_admin_roles.sql)
---     Se recrea con CREATE OR REPLACE para que sea idempotente aunque ya exista.
+-- 0b. Garantizar que public.admin_users y public.is_admin() existan
+--     (definidas en 004_admin_roles.sql — se recrean aquí para que la 008
+--     sea completamente autocontenida e idempotente).
 -- ---------------------------------------------------------------------------
+
+-- Tabla de administradores
+CREATE TABLE IF NOT EXISTS public.admin_users (
+  user_id   uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  email     text,
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
+
+-- Política: solo el propio admin puede ver su fila; is_admin() la consulta via SECURITY DEFINER
+DROP POLICY IF EXISTS "Sin acceso publico a admin_users" ON public.admin_users;
+CREATE POLICY "Sin acceso publico a admin_users"
+  ON public.admin_users FOR SELECT
+  TO authenticated
+  USING (user_id = auth.uid());
+
+-- Función is_admin()
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS boolean
 LANGUAGE sql
