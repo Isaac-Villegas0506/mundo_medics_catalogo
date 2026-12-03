@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { isLightHex } from '@/utils/productColor';
 import type { ColorVariant } from '@/utils/productColor';
 
 interface ProductOptionsProps {
@@ -55,6 +56,7 @@ export default function ProductOptions({
  {variants.map((v, i) => {
  const hasOwnImage = Boolean(v.image);
  const isActive = i === safeColorIndex;
+ const light = isLightHex(v.hex);
 
  return (
  <button
@@ -69,18 +71,17 @@ export default function ProductOptions({
  className="group/color relative flex size-11 items-center justify-center rounded-full transition-colors hover:bg-surface-control dark:hover:bg-zinc-800"
  >
  <span
- className={`block rounded-full border transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
+ className={`block rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
  isActive
- ? 'border-transparent'
- : 'border-black/[0.16] dark:border-white/[0.18]'
+ ? 'ring-1 ring-ink ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-900'
+ : light
+ ? 'ring-1 ring-black/[0.16] dark:ring-white/[0.28]'
+ : ''
  }`}
  style={{
  width: isActive ? 22 : 20,
  height: isActive ? 22 : 20,
  backgroundColor: v.hex,
- boxShadow: isActive
- ? '0 0 0 3px var(--color-surface), 0 0 0 4px var(--color-ink)'
- : undefined,
  }}
  />
  {isModal && hasOwnImage && (

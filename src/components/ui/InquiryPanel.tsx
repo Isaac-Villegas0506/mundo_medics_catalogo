@@ -56,18 +56,25 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
    * Tutorial flotante: aparece al AÑADIR un producto (transición n -> n+1),
    * no al montar el panel. Así un visitante que vuelve con la lista ya llena
    * no ve la burbuja sin haber hecho nada.
+   *
+   * Se ajusta el estado durante el render (patrón recomendado por React para
+   * derivar estado de un cambio de props), no dentro de un efecto: así no hay
+   * un render extra ni un parpadeo entre "descartado" y "visible".
    */
-  const prevCountRef = useRef(items.length);
-  useEffect(() => {
-    const prev = prevCountRef.current;
-    prevCountRef.current = items.length;
-    if (items.length <= prev) return;
-    try {
-      if (window.localStorage.getItem(HINT_KEY) !== '1') setHintDismissed(false);
-    } catch {
-      /* sin almacenamiento la burbuja no reaparece */
+  const [hintCount, setHintCount] = useState(items.length);
+  if (items.length !== hintCount) {
+    const added = items.length > hintCount;
+    setHintCount(items.length);
+    if (added && !hintDismissed) {
+      let seen = false;
+      try {
+        seen = window.localStorage.getItem(HINT_KEY) === '1';
+      } catch {
+        /* sin almacenamiento se respeta el estado en memoria */
+      }
+      if (!seen) setHintDismissed(false);
     }
-  }, [items.length]);
+  }
 
   // Espacio inferior dinámico para .pb-nav y .pb-detail-content mientras la barra flotante sea visible.
   useEffect(() => {
@@ -86,9 +93,14 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
    * Onboarding contextual: explica una sola vez que la lista sirve para
    * enviar varias prendas en un único mensaje de WhatsApp. Se cierra solo y
    * no vuelve a aparecer si el visitante lo descarta.
+   *
+   * El temporizador solo corre cuando la burbuja es realmente visible: el
+   * producto se añade desde el modal, y mientras ese modal está abierto el
+   * FAB (y su burbuja) no se pintan. Si el reloj arrancara al añadir, se
+   * consumiría a espaldas del usuario y al cerrar el modal ya no vería nada.
    */
   useEffect(() => {
-    if (items.length === 0 || hintDismissed) return;
+    if (items.length === 0 || hintDismissed || hasOpenDialog) return;
 
     const timer = window.setTimeout(() => {
       setHintDismissed(true);
@@ -99,7 +111,7 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
       }
     }, 7000);
     return () => window.clearTimeout(timer);
-  }, [items.length, hintDismissed]);
+  }, [items.length, hintDismissed, hasOpenDialog]);
 
   const dismissHint = useCallback(() => {
     setHintDismissed(true);
@@ -189,7 +201,7 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
         {hintVisible && (
           <div
             role="status"
-            className="mm-in-up absolute bottom-[calc(100%+10px)] right-0 z-10 w-[240px]"
+            className="mm-in-up pointer-events-none absolute bottom-[calc(100%+10px)] right-0 z-10 w-[240px]"
           >
             <div className="relative rounded-2xl bg-ink px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800">
               <p className="text-[11px] leading-snug">
@@ -200,7 +212,7 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
                 type="button"
                 onClick={dismissHint}
                 aria-label="Entendido, ocultar aviso"
-                className="mt-1.5 text-[10px] font-semibold text-white/70 underline underline-offset-2 transition-colors hover:text-white"
+                className="pointer-events-auto mt-1.5 text-[10px] font-semibold text-white/70 underline underline-offset-2 transition-colors hover:text-white"
               >
                 Entendido
               </button>
@@ -332,7 +344,7 @@ function InquirySheetContent({
                   {item.image_url ? (
                     <Image
                       src={item.image_url}
-                      alt={item.name}
+                      alt=""
                       width={64}
                       height={64}
                       className="size-full object-cover"

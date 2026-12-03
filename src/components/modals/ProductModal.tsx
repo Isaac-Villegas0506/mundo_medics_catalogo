@@ -75,6 +75,16 @@ function ModalContent({
     }
   });
 
+  /**
+   * Cierra la burbuja del modal SIN marcar la ayuda como vista.
+   *
+   * Antes escribía 'inquiryHintDismissed', la misma clave que la burbuja del
+   * FAB del catálogo. Como añadir a la lista llamaba a esta función, el
+   * tutorial del FAB quedaba desactivado justo en el momento en que debía
+   * aparecer. La marca de "ya visto" la pone solo el botón «Entendido».
+   */
+  const hideHint = () => setShowHint(false);
+
   const dismissHint = () => {
     setShowHint(false);
     try {
@@ -173,7 +183,7 @@ function ModalContent({
 
   const handleToggleInquiry = () => {
     const added = toggleInquiry();
-    if (added) dismissHint();
+    if (added) hideHint();
   };
 
   return (
@@ -430,7 +440,7 @@ function ModalContent({
                   <div
                     id="inquiry-hint"
                     role="status"
-                    className="mm-in-pop absolute bottom-full right-0 z-30 mb-2 w-[230px] rounded-2xl bg-ink px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800"
+                    className="mm-in-pop pointer-events-none absolute bottom-full right-0 z-30 mb-2 w-[230px] rounded-2xl bg-ink px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800"
                   >
                     <p className="text-[11px] leading-snug">
                       <strong className="font-semibold">Añade a tu lista</strong> y consulta varios
@@ -440,7 +450,7 @@ function ModalContent({
                       type="button"
                       onClick={dismissHint}
                       aria-label="Entendido, ocultar aviso"
-                      className="mt-1.5 text-[10px] font-semibold text-white/70 underline underline-offset-2 transition-colors hover:text-white"
+                      className="pointer-events-auto mt-1.5 text-[10px] font-semibold text-white/70 underline underline-offset-2 transition-colors hover:text-white"
                     >
                       Entendido
                     </button>

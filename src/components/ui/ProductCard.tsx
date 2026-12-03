@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import type { Product } from '@/types/product';
 import ProductBadges from '@/components/ui/ProductBadges';
-import { normalizeColorVariants } from '@/utils/productColor';
+import { normalizeColorVariants, isLightHex } from '@/utils/productColor';
 
 interface ProductCardProps {
   product: Product;
@@ -122,11 +122,12 @@ export default function ProductCard({
         </div>
 
         {(variants.length > 0 || (product.sizes && product.sizes.length > 0)) && (
- <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+ <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
  {variants.length > 1 && (
- <div role="group" aria-label="Colores disponibles" className="flex items-center gap-0.5">
+ <div role="group" aria-label="Colores disponibles" className="flex items-center gap-1">
  {variants.slice(0, 3).map((variant, idx) => {
  const active = idx === safeColorIndex;
+ const light = isLightHex(variant.hex);
  return (
  <button
  key={`${variant.hex}-${idx}`}
@@ -135,19 +136,20 @@ export default function ProductCard({
  aria-label={`Mostrar color ${variant.name}`}
  aria-pressed={active}
  title={variant.name}
- className="group/color flex size-7 items-center justify-center rounded-full transition-colors hover:bg-surface-control dark:hover:bg-zinc-800"
+ className="group/color flex size-8 items-center justify-center rounded-full transition-colors hover:bg-surface-control dark:hover:bg-zinc-800"
  >
  <span
- className={`block rounded-full border transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
+ className={`block rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
  active
- ? 'border-transparent'
- : 'border-black/[0.14] dark:border-white/[0.16]'
+ ? 'ring-1 ring-ink ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-900'
+ : light
+ ? 'ring-1 ring-black/[0.14] dark:ring-white/[0.28]'
+ : ''
  }`}
  style={{
- width: active ? 16 : 15,
- height: active ? 16 : 15,
+ width: active ? 18 : 16,
+ height: active ? 18 : 16,
  backgroundColor: variant.hex,
- boxShadow: active ? '0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-ink)' : undefined,
  }}
  />
  </button>

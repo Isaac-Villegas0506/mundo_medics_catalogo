@@ -108,6 +108,23 @@ export function normalizeColorVariants(product: {
 }
 
 /**
+ * Indica si un color hex es claro (luminancia relativa alta).
+ *
+ * Se usa para dar a las muestras claras —blanco, celeste, beige— un borde
+ * visible: sin él, una muestra blanca desaparece sobre el fondo blanco de la
+ * tarjeta y el cliente no ve que hay un color seleccionable.
+ */
+export function isLightHex(hex: string): boolean {
+  if (!HEX_RE.test(hex)) return false;
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return luminance > 0.72;
+}
+
+/**
  * Devuelve la variante en el índice dado (nunca lanza por índice fuera de rango).
  */
 export function getVariantAt(
