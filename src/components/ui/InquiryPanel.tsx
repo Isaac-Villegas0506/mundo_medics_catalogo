@@ -17,7 +17,7 @@ import {
   getInquiryServerSnapshot,
 } from '@/utils/inquiryList';
 
-const HINT_KEY = 'mm_inquiry_hint_seen';
+const HINT_KEY = 'inquiryHintDismissed';
 
 interface InquiryPanelProps {
   /** Posición móvil de la píldora: sobre BottomNav (default) o sobre la barra CTA de /product. */
@@ -51,6 +51,23 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
 
   // Aviso contextual: se muestra una vez por navegador y se puede cerrar a mano.
   const hintVisible = items.length > 0 && !hintDismissed;
+
+  /**
+   * Tutorial flotante: aparece al AÑADIR un producto (transición n -> n+1),
+   * no al montar el panel. Así un visitante que vuelve con la lista ya llena
+   * no ve la burbuja sin haber hecho nada.
+   */
+  const prevCountRef = useRef(items.length);
+  useEffect(() => {
+    const prev = prevCountRef.current;
+    prevCountRef.current = items.length;
+    if (items.length <= prev) return;
+    try {
+      if (window.localStorage.getItem(HINT_KEY) !== '1') setHintDismissed(false);
+    } catch {
+      /* sin almacenamiento la burbuja no reaparece */
+    }
+  }, [items.length]);
 
   // Espacio inferior dinámico para .pb-nav y .pb-detail-content mientras la barra flotante sea visible.
   useEffect(() => {
@@ -172,18 +189,26 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
         {hintVisible && (
           <div
             role="status"
-            className="mm-in-up absolute bottom-[calc(100%+10px)] right-0 w-[230px] rounded-2xl border border-line bg-surface/95 p-3 pr-8 text-[12px] leading-snug text-ink-secondary shadow-[0_10px_30px_rgba(26,26,26,0.12)] backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/95 dark:text-zinc-300"
+            className="mm-in-up absolute bottom-[calc(100%+10px)] right-0 z-10 w-[240px]"
           >
-            <p className="font-semibold text-ink dark:text-zinc-100">Tu lista de consulta</p>
-            <p className="mt-1">Guarda prendas y color y talla, y envíalas juntas por WhatsApp.</p>
-            <button
-              type="button"
-              onClick={dismissHint}
-              aria-label="Entendido, cerrar aviso"
-              className="absolute right-1 top-1 flex size-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
-            >
-              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
-            </button>
+            <div className="relative rounded-2xl bg-ink px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800">
+              <p className="text-[11px] leading-snug">
+                <strong className="font-semibold">Añade a tu lista</strong> y consulta varios
+                productos en <strong className="font-semibold">un solo mensaje</strong>.
+              </p>
+              <button
+                type="button"
+                onClick={dismissHint}
+                aria-label="Entendido, ocultar aviso"
+                className="mt-1.5 text-[10px] font-semibold text-white/70 underline underline-offset-2 transition-colors hover:text-white"
+              >
+                Entendido
+              </button>
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-ink dark:bg-zinc-800"
+              />
+            </div>
           </div>
         )}
 
@@ -254,7 +279,7 @@ function InquirySheetContent({
         onClick={onClose}
       >
         <div
-          className={`mm-draggable flex max-h-[72dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[24px] bg-surface shadow-2xl md:max-h-[520px] md:max-w-[560px] md:rounded-[24px] ${
+          className={`mm-draggable flex max-h-[88dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[24px] bg-surface shadow-2xl md:max-h-[70dvh] md:max-w-[560px] md:rounded-[24px] ${
             closing ? 'mm-out-sheet' : 'mm-in-sheet'
           }`}
           style={{
@@ -301,27 +326,27 @@ function InquirySheetContent({
             {items.map((item) => (
               <div
                 key={item.id}
-                className="mb-1.5 flex items-center gap-2.5 rounded-xl bg-canvas p-2 last:mb-0"
+                className="mb-2 flex items-center gap-3 rounded-xl bg-canvas p-2.5 last:mb-0"
               >
-                <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-media ring-1 ring-line dark:ring-white/10">
+                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-media ring-1 ring-line dark:ring-white/10">
                   {item.image_url ? (
                     <Image
                       src={item.image_url}
                       alt={item.name}
-                      width={40}
-                      height={40}
+                      width={64}
+                      height={64}
                       className="size-full object-cover"
                     />
                   ) : (
-                    <span className="material-symbols-outlined text-[16px] text-ink-subtle" aria-hidden="true">image</span>
+                    <span className="material-symbols-outlined text-[20px] text-ink-subtle" aria-hidden="true">image</span>
                   )}
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium leading-tight text-ink">
+                  <p className="truncate text-[14px] font-medium leading-snug text-ink">
                     {item.name}
                   </p>
-                  <p className="truncate text-[11px] leading-tight text-ink-muted">
+                  <p className="truncate text-[12px] leading-snug text-ink-muted">
                     {[item.color_name, item.size].filter(Boolean).join(' · ') || 'Sin variante'}
                   </p>
                 </div>

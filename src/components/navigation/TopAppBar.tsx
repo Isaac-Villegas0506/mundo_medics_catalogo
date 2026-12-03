@@ -66,7 +66,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line/80 bg-canvas/85 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70 dark:border-white/10 dark:bg-zinc-950/80">
-      <div className="mx-auto grid h-[68px] max-w-[1240px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:h-[84px] md:px-6">
+      <div className="mx-auto grid h-[72px] max-w-[1240px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:h-[84px] md:px-6">
         {/* Navegación de escritorio */}
         <nav aria-label="Navegación principal" className="hidden items-center gap-7 md:flex">
           {NAV_LINKS.map((link) => (
@@ -94,15 +94,27 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
           aria-label="Mundo Medics, ir al inicio"
           className="justify-self-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-offset-4"
         >
+          <span className="hidden rounded-md bg-white/95 px-2 py-1 dark:block">
+            <Image
+              src="/logonuevo-trim.webp"
+              alt="Mundo Medics"
+              width={1958}
+              height={467}
+              sizes="(max-width: 768px) 184px, 216px"
+              quality={90}
+              preload
+              className="h-auto w-[184px] object-contain md:w-[216px]"
+            />
+          </span>
           <Image
-            src="/logonuevo.webp"
-            alt="Mundo Medics"
-            width={2172}
-            height={724}
-            sizes="(max-width: 768px) 140px, 176px"
+            src="/logonuevo-trim.webp"
+            alt=""
+            width={1958}
+            height={467}
+            sizes="(max-width: 768px) 184px, 216px"
             quality={90}
             preload
-            className="h-auto w-[140px] object-contain md:w-[176px]"
+            className="h-auto w-[184px] object-contain dark:hidden md:w-[216px]"
           />
         </Link>
 

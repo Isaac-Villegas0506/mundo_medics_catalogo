@@ -98,7 +98,7 @@ export default function ProductOptions({
  </div>
 )}
 {sizes && sizes.length > 0 && (
-        <div className={isModal ? undefined : 'mb-7'}>
+        <div className={isModal ? 'mb-6' : 'mb-7'}>
           <div className={`flex items-center justify-between ${isModal ? 'mb-2.5' : 'mb-3'}`}>
             <span
               className={`block text-xs font-semibold text-ink-muted ${

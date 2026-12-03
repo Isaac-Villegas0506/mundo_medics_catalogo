@@ -192,26 +192,6 @@
     }
   }
 
-  .pb-bottom-nav {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom));
-  }
-
-  @media (min-width: 768px) {
-    .pb-bottom-nav {
-      padding-bottom: 0;
-    }
-  }
-
-  .pb-modal-actions {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom) + 16px);
-  }
-
-  @media (min-width: 768px) {
-    .pb-modal-actions {
-      padding-bottom: 104px;
-    }
-  }
-
   .pb-modal-footer {
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
@@ -412,24 +392,6 @@
 
   .mm-in-left {
     animation: mm-slide-in-left var(--duration-normal) var(--ease-standard) both;
-  }
-
-  .mm-collapse {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition: grid-template-rows var(--duration-normal) var(--ease-standard),
-      opacity var(--duration-normal) ease-out;
-  }
-
-  .mm-collapse > * {
-    overflow: hidden;
-    min-height: 0;
-  }
-
-  .mm-collapse[data-open='true'] {
-    grid-template-rows: 1fr;
-    opacity: 1;
   }
 
   .mm-rotate {

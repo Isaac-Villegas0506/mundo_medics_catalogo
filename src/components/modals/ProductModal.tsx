@@ -293,36 +293,6 @@ function ModalContent({
                   >
                     {product.name}
                   </h2>
- {showHint && (
- <div
- id="inquiry-hint"
- role="status"
- className="mm-in-pop mb-5 flex items-start gap-2.5 rounded-2xl border border-line bg-surface-subtle px-3.5 py-3 text-ink dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-100"
- >
- <span
- className="material-symbols-outlined mt-px text-[17px] text-ink-muted dark:text-zinc-400"
- style={{ fontVariationSettings: "'wght' 300" }}
- aria-hidden="true"
- >
- checklist
- </span>
- <p className="min-w-0 flex-1 text-[12px] leading-snug">
- <strong className="font-semibold">Añade a tu lista</strong> y consulta varios
- productos en <strong className="font-semibold">un solo mensaje</strong>.
- </p>
- <button
- type="button"
- onClick={dismissHint}
- aria-label="Entendido, ocultar esta ayuda"
- className="-my-1 -mr-1 flex size-8 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-control hover:text-ink dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
- >
- <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
- close
- </span>
- </button>
- </div>
- )}
-
                   {isLoadingDetail && !product.description ? (
                     <div className="mb-5 space-y-2" aria-hidden="true">
                       <div className="skeleton-shimmer h-3.5 w-full rounded" />
@@ -406,7 +376,7 @@ function ModalContent({
               </div>
             </div>
 
-            <div className="z-20 flex w-full shrink-0 items-center gap-2 border-t border-line-subtle bg-surface px-4 pt-2 pb-modal-footer md:gap-3 md:border-t-0 md:py-4 md:pr-7 md:pl-[calc(45%+1.75rem)] dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="z-20 flex w-full shrink-0 items-center gap-2 border-t border-line-subtle bg-surface px-4 pt-3 pb-modal-footer md:gap-3 md:border-t-0 md:py-4 md:pr-7 md:pl-[calc(45%+1.75rem)] dark:border-zinc-800 dark:bg-zinc-900">
               <Link
                 href={`/product?id=${product.id}`}
                 className="flex h-12 min-w-0 flex-1 items-center justify-center rounded-2xl bg-surface-control px-2 text-center text-[13px] font-semibold leading-tight text-ink transition-colors hover:bg-surface-skeleton active:scale-[0.97] md:text-sm dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
@@ -456,6 +426,30 @@ function ModalContent({
                   </span>
                 </button>
 
+                {showHint && (
+                  <div
+                    id="inquiry-hint"
+                    role="status"
+                    className="mm-in-pop absolute bottom-full right-0 z-30 mb-2 w-[230px] rounded-2xl bg-ink px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800"
+                  >
+                    <p className="text-[11px] leading-snug">
+                      <strong className="font-semibold">Añade a tu lista</strong> y consulta varios
+                      productos en <strong className="font-semibold">un solo mensaje</strong>.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={dismissHint}
+                      aria-label="Entendido, ocultar aviso"
+                      className="mt-1.5 text-[10px] font-semibold text-white/70 underline underline-offset-2 transition-colors hover:text-white"
+                    >
+                      Entendido
+                    </button>
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-ink dark:bg-zinc-800"
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </div>
