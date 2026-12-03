@@ -111,13 +111,15 @@ export default function ProductBadges({
   if (!statusMeta && visibleTags.length === 0) return null;
 
   const sizeClasses =
-    size === 'sm' ? 'text-[11px] leading-tight px-2.5 py-0.5' : 'text-xs leading-tight px-2.5 py-1';
+    size === 'sm'
+      ? 'text-[10px] leading-tight px-2 py-[3px] tracking-[0.01em]'
+      : 'text-[11px] leading-tight px-2.5 py-1 tracking-[0.01em]';
 
   return (
     <div className={`pointer-events-none absolute z-10 flex flex-col items-start gap-1 ${className}`}>
       {statusMeta && (
         <span
-          className={`${statusMeta.bg} ${statusMeta.text} ${statusMeta.border} border ${sizeClasses} rounded-md font-semibold shadow-sm`}
+          className={`${statusMeta.bg} ${statusMeta.text} ${statusMeta.border} border ${sizeClasses} rounded-md font-semibold shadow-sm backdrop-blur-[2px]`}
         >
           {statusMeta.label}
         </span>

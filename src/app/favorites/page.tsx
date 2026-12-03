@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import type { Product } from '@/types/product';
 import TopAppBar from '@/components/navigation/TopAppBar';
 import BottomNav from '@/components/navigation/BottomNav';
@@ -137,14 +138,34 @@ export default function FavoritesPage() {
       <TopAppBar onSearch={setSearchQuery} />
 
       <main className="mx-auto max-w-[1200px] px-5 pb-8 pt-6">
-        <div className="mb-6 flex items-baseline justify-between gap-3">
-          <h1 className="text-[26px] font-semibold tracking-tight text-ink">Guardados</h1>
-          {!isLoading && favorites.length > 0 && (
-            <span className="text-xs font-medium text-ink-muted">
-              {favorites.length} {favorites.length === 1 ? 'producto' : 'productos'}
-            </span>
-          )}
-        </div>
+        <header className="mb-6 md:mb-8">
+          <div className="flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+                Tu selección
+              </p>
+              <h1 className="mt-2 text-balance text-[26px] font-semibold leading-tight tracking-[-0.035em] text-ink md:text-[36px]">
+                Guardados
+              </h1>
+            </div>
+            {!isLoading && favorites.length > 0 && (
+              <span className="mb-1 flex shrink-0 items-center gap-1.5 rounded-full border border-line/90 bg-surface-subtle px-2.5 py-1 text-[11px] font-medium tabular-nums text-ink-secondary">
+                <span
+                  className="material-symbols-outlined text-[14px] text-heart"
+                  style={{ fontVariationSettings: "'FILL' 1, 'wght' 300" }}
+                  aria-hidden="true"
+                >
+                  favorite
+                </span>
+                {favorites.length}
+              </span>
+            )}
+          </div>
+          <p className="mt-2.5 max-w-[46ch] text-pretty text-[13px] font-normal leading-relaxed text-ink-secondary md:text-sm">
+            Las prendas que marcas con el corazón se quedan aquí, listas para
+            consultarlas juntas por WhatsApp.
+          </p>
+        </header>
 
         <section className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
           {isLoading ? (
@@ -174,10 +195,30 @@ export default function FavoritesPage() {
               </button>
             </div>
           ) : displayProducts.length === 0 ? (
-            <div className="col-span-2 py-20 text-center text-ink-muted md:col-span-3 lg:col-span-4">
-              {normalizedQuery
-                ? `No hay guardados que coincidan con "${searchQuery}".`
-                : 'Aún no has guardado ningún producto.'}
+            <div className="col-span-2 rounded-2xl border border-line/80 bg-surface px-6 py-14 text-center md:col-span-3 lg:col-span-4">
+              <span
+                className="material-symbols-outlined mb-3 block text-[32px] text-line-strong"
+                style={{ fontVariationSettings: "'FILL' 0, 'wght' 300" }}
+                aria-hidden="true"
+              >
+                {normalizedQuery ? 'search_off' : 'favorite'}
+              </span>
+              <h2 className="text-balance text-[15px] font-semibold tracking-tight text-ink">
+                {normalizedQuery ? 'Sin coincidencias' : 'Tu lista está vacía'}
+              </h2>
+              <p className="mx-auto text-pretty mt-1.5 max-w-[36ch] text-[13px] leading-relaxed text-ink-muted">
+                {normalizedQuery
+                  ? `No encontramos guardados que coincidan con "${searchQuery}". Prueba con otro término.`
+                  : 'Toca el corazón de una prenda en el catálogo y la encontrarás aquí.'}
+              </p>
+              {!normalizedQuery && (
+                <Link
+                  href="/"
+                  className="mm-tap mt-5 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ink px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-ink-secondary active:scale-[0.98] dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                >
+                  Explorar catálogo
+                </Link>
+              )}
             </div>
           ) : (
             displayProducts.map((product, i) => (

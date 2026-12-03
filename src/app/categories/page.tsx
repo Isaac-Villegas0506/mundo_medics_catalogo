@@ -30,7 +30,18 @@ export default async function CategoriesPage() {
       <TopAppBar />
 
       <main className="mx-auto max-w-[1200px] px-5 pb-8 pt-6">
-        <h1 className="mb-6 text-[26px] font-semibold tracking-tight text-ink">Colecciones</h1>
+        <header className="mb-6 md:mb-8">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+            Explora
+          </p>
+          <h1 className="mt-2 text-balance text-[26px] font-semibold leading-tight tracking-[-0.035em] text-ink md:text-[36px]">
+            Colecciones
+          </h1>
+          <p className="mt-2.5 max-w-[46ch] text-pretty text-[13px] font-normal leading-relaxed text-ink-secondary md:text-sm">
+            Indumentaria médica organizada por tipo de prenda. Entra en una
+            colección y guarda tus favoritas para consultarlas juntas.
+          </p>
+        </header>
 
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
           {categories.length === 0 ? (

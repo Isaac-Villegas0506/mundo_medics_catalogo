@@ -154,7 +154,18 @@ describe('productColor utils', async () => {
     assert.equal(variants[0].name, 'Bueno');
   });
 
-  test('getVariantAt en indice valido', () => {
+  test('convierte un nombre hex crudo en un nombre legible', () => {
+ const p = {
+ color_variants: [
+ { hex: '#ffffff', name: '#ffffff', image: '' },
+ { hex: '#00ffff', name: '#00FFFF', image: '' },
+ ],
+ };
+ const variants = normalizeColorVariants(p);
+ assert.equal(variants[0].name, 'Blanco');
+ assert.equal(variants[1].name, 'Celeste');
+ });
+ test('getVariantAt en indice valido', () => {
     const variants = normalizeColorVariants(productConVariants);
     const v = getVariantAt(variants, 1);
     assert.equal(v?.name, 'Negro');

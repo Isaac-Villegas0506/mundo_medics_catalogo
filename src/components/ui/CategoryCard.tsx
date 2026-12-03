@@ -51,7 +51,7 @@ export default function CategoryCard({ category, index }: CategoryCardProps) {
       prefetch
       onClick={handleClick}
       aria-busy={isLoading}
-      className="group relative aspect-[3/4] md:aspect-[4/5] w-full min-w-0 overflow-hidden rounded-[24px] border border-black/5 shadow-[0_4px_16px_rgba(0,0,0,0.03)] transition-transform duration-200 active:scale-[0.97]"
+      className="group relative aspect-[3/4] w-full min-w-0 overflow-hidden rounded-[20px] border border-line/70 bg-surface-media shadow-[0_2px_10px_rgba(26,26,26,0.04)] transition-transform duration-200 active:scale-[0.97] md:aspect-[4/5] dark:border-white/10 dark:bg-zinc-800 dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)]"
     >
       {category.image_url ? (
         <Image
@@ -70,16 +70,17 @@ export default function CategoryCard({ category, index }: CategoryCardProps) {
         </div>
       )}
 
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 transition-opacity [@media(hover:hover)]:group-hover:opacity-90" />
-
-      {/* Category Name */}
-      <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-start p-5 text-left">
-        <span className="text-[18px] font-semibold tracking-tight text-white drop-shadow-sm [overflow-wrap:break-word]">
+      {/* Placa inferior translúcida: nombre legible sin degradados */}
+      <div className="absolute inset-x-2 bottom-2 z-10 flex items-center justify-between gap-2 rounded-(--radius) border border-white/55 bg-surface/88 px-3 py-2 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/85">
+        <span className="min-w-0 truncate text-[12.5px] font-semibold leading-tight tracking-[-0.01em] text-ink dark:text-zinc-100">
           {category.name}
         </span>
-        <span className="mt-1 flex items-center gap-1 text-[11px] font-medium text-white/90 transition-[opacity,transform] duration-300 [@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100">
-          Explorar <span className="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+        <span
+          className="material-symbols-outlined shrink-0 text-[16px] text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 dark:text-zinc-300"
+          style={{ fontVariationSettings: "'wght' 300" }}
+          aria-hidden="true"
+        >
+          arrow_forward
         </span>
       </div>
 

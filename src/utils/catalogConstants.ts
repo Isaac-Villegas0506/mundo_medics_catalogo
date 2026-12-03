@@ -43,11 +43,48 @@ export function sanitizeGenderFilter(raw?: string | null): GenderFilter {
   return 'Todos';
 }
 
-/** Construye la ruta de catálogo combinando categoría y género activos sin parámetros vacíos. */
-export function buildCatalogHref(category: string, gender: GenderFilter): string {
+/** Tallas admitidas por el catálogo (coinciden con la columna `sizes`). */
+export const SIZE_FILTERS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] as const;
+export type SizeFilter = (typeof SIZE_FILTERS)[number];
+
+/** Normaliza ?sizes=S,L y descarta valores ajenos al catálogo. */
+export function sanitizeSizeFilters(raw?: string | string[] | null): SizeFilter[] {
+  if (!raw) return [];
+  const values = Array.isArray(raw) ? raw.join(',') : raw;
+  const seen = new Set<string>();
+  values
+    .split(',')
+    .map((size) => size.trim().toUpperCase())
+    .forEach((size) => {
+      if ((SIZE_FILTERS as readonly string[]).includes(size)) seen.add(size);
+    });
+  return SIZE_FILTERS.filter((size) => seen.has(size));
+}
+
+/** Normaliza ?available=1. */
+export function sanitizeAvailabilityFilter(raw?: string | string[] | null): boolean {
+  if (!raw) return false;
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value === '1' || value === 'true';
+}
+
+export interface CatalogFilterOptions {
+  sizes?: readonly string[];
+  availableOnly?: boolean;
+}
+
+/** Construye la ruta de catálogo combinando los filtros activos sin parámetros vacíos. */
+export function buildCatalogHref(
+  category: string,
+  gender: GenderFilter,
+  options: CatalogFilterOptions = {}
+): string {
   const params = new URLSearchParams();
   if (category && category !== 'Todos') params.set('category', category);
   if (gender && gender !== 'Todos') params.set('gender', gender);
+  const sizes = sanitizeSizeFilters(options.sizes?.join(',') ?? null);
+  if (sizes.length > 0) params.set('sizes', sizes.join(','));
+  if (options.availableOnly) params.set('available', '1');
   const qs = params.toString();
   return qs ? `/?${qs}` : '/';
 }

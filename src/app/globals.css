@@ -161,7 +161,7 @@
   }
 
   .pb-nav {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom) + 16px);
+    padding-bottom: calc(84px + env(safe-area-inset-bottom) + 16px);
   }
 
   /* Espacio inferior dinámico cuando InquiryPanel tiene productos guardados,
@@ -467,6 +467,19 @@
     transform: scale(0.95);
   }
 
+  /* Isla de navegación inferior: entra y sale sin desplazar contenido. */
+  .mm-nav-island {
+    transition:
+      transform var(--duration-normal) var(--ease-standard),
+      opacity var(--duration-normal) ease-out;
+    }
+
+  .mm-nav-island[data-hidden='true'] {
+    transform: translate3d(0, calc(100% + 28px), 0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .mm-tap-soft:active {
     transform: scale(0.97);
   }
@@ -521,5 +534,14 @@
     animation: none !important;
     opacity: 1;
     transform: none;
+  }
+}
+
+
+/* En pantallas móviles cortas la imagen cede altura para que la guía
+   contextual y el título queden por encima del pie fijo del modal. */
+@media (max-width: 767px) and (max-height: 840px) {
+  .mm-modal-stage {
+    max-height: 44dvh;
   }
 }

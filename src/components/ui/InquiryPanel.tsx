@@ -17,6 +17,8 @@ import {
   getInquiryServerSnapshot,
 } from '@/utils/inquiryList';
 
+const HINT_KEY = 'mm_inquiry_hint_seen';
+
 interface InquiryPanelProps {
   /** Posición móvil de la píldora: sobre BottomNav (default) o sobre la barra CTA de /product. */
   placement?: 'default' | 'above-cta';
@@ -32,13 +34,28 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
   const items = useMemo(() => parseInquiryRaw(rawItems), [rawItems]);
 
   const [isOpen, setIsOpen] = useState(false);
+  const [hintDismissed, setHintDismissed] = useState(() => {
+    try {
+      return typeof window === 'undefined'
+        ? false
+        : window.localStorage.getItem(HINT_KEY) === '1';
+    } catch {
+      return true;
+    }
+  });
+  /* Mientras el modal de producto está abierto no se apilan herramientas
+     flotantes: el propio modal ya ofrece añadir a la lista. */
+  const [hasOpenDialog, setHasOpenDialog] = useState(false);
   const closePanel = useCallback(() => setIsOpen(false), []);
   const sheet = useDelayedUnmount(isOpen && items.length > 0, 230);
+
+  // Aviso contextual: se muestra una vez por navegador y se puede cerrar a mano.
+  const hintVisible = items.length > 0 && !hintDismissed;
 
   // Espacio inferior dinámico para .pb-nav y .pb-detail-content mientras la barra flotante sea visible.
   useEffect(() => {
     const root = document.documentElement;
-    if (items.length > 0) {
+    if (items.length > 0 && !hasOpenDialog) {
       root.dataset.hasInquiry = 'true';
     } else {
       delete root.dataset.hasInquiry;
@@ -46,7 +63,54 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
     return () => {
       delete root.dataset.hasInquiry;
     };
-  }, [items.length]);
+  }, [items.length, hasOpenDialog]);
+
+  /**
+   * Onboarding contextual: explica una sola vez que la lista sirve para
+   * enviar varias prendas en un único mensaje de WhatsApp. Se cierra solo y
+   * no vuelve a aparecer si el visitante lo descarta.
+   */
+  useEffect(() => {
+    if (items.length === 0 || hintDismissed) return;
+
+    const timer = window.setTimeout(() => {
+      setHintDismissed(true);
+      try {
+        window.localStorage.setItem(HINT_KEY, '1');
+      } catch {
+        /* almacenamiento no disponible: el aviso simplemente no reaparece en esta vista */
+      }
+    }, 7000);
+    return () => window.clearTimeout(timer);
+  }, [items.length, hintDismissed]);
+
+  const dismissHint = useCallback(() => {
+    setHintDismissed(true);
+    try {
+      window.localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      /* almacenamiento no disponible: el aviso simplemente no reaparece en esta vista */
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return;
+    const sync = () => {
+      const open = Array.from(document.querySelectorAll('dialog[open]')).some(
+        (dialog) => !dialog.hasAttribute('data-inquiry-sheet')
+      );
+      setHasOpenDialog(open);
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['open'],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   if (items.length === 0) return null;
 
@@ -57,17 +121,21 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
-  const bottomPositionClass =
+  // En /product el botón vivo (CTA de WhatsApp) ocupa la base: el acceso a la
+  // lista se coloca por encima para no taparlo.
+  const bottomOffset =
     placement === 'above-cta'
-      ? 'bottom-[calc(88px+env(safe-area-inset-bottom)+8px)] md:bottom-5'
-      : 'bottom-[calc(64px+env(safe-area-inset-bottom)+8px)] md:bottom-5';
+      ? 'calc(84px + env(safe-area-inset-bottom))'
+      : 'calc(88px + env(safe-area-inset-bottom))';
+
+  if (hasOpenDialog) return null;
+
+
 
   return (
     <>
-      {/* Píldora flotante sobre la barra de navegación móvil o el pie CTA */}
-      <div
-        className={`fixed ${bottomPositionClass} left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-[420px] -translate-x-1/2`}
-      >
+      {/* Lista en escritorio: misma píldora de siempre, ahora sólo en pantallas amplias */}
+      <div className="fixed bottom-5 left-1/2 z-30 hidden w-[calc(100%-1.5rem)] max-w-[420px] -translate-x-1/2 md:block">
         <div className="mm-in flex items-center gap-2 rounded-full border border-white/10 bg-ink py-1.5 pl-1.5 pr-2 shadow-[0_6px_24px_rgba(0,0,0,0.28)]">
           <button
             type="button"
@@ -91,10 +159,47 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
             className="flex min-h-10 shrink-0 items-center gap-1 rounded-full bg-whatsapp px-3.5 py-2 text-xs font-semibold text-white transition-transform hover:bg-whatsapp-hover focus-visible:outline-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
-            <span className="hidden sm:inline">Enviar</span>
+            Enviar
           </button>
         </div>
       </div>
+
+      {/* Botón flotante en móvil: una sola acción discreta que no choca con la barra inferior */}
+      <div
+        className="fixed right-4 z-30 md:hidden"
+        style={{ bottom: bottomOffset }}
+      >
+        {hintVisible && (
+          <div
+            role="status"
+            className="mm-in-up absolute bottom-[calc(100%+10px)] right-0 w-[230px] rounded-2xl border border-line bg-surface/95 p-3 pr-8 text-[12px] leading-snug text-ink-secondary shadow-[0_10px_30px_rgba(26,26,26,0.12)] backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/95 dark:text-zinc-300"
+          >
+            <p className="font-semibold text-ink dark:text-zinc-100">Tu lista de consulta</p>
+            <p className="mt-1">Guarda prendas y color y talla, y envíalas juntas por WhatsApp.</p>
+            <button
+              type="button"
+              onClick={dismissHint}
+              aria-label="Entendido, cerrar aviso"
+              className="absolute right-1 top-1 flex size-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+            >
+              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label={`Ver mi lista: ${items.length} producto${items.length === 1 ? '' : 's'}`}
+          className="mm-in relative flex size-14 items-center justify-center rounded-full border border-white/10 bg-ink text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-transform active:scale-95"
+        >
+          <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 300" }} aria-hidden="true">checklist</span>
+          <span className="absolute -right-0.5 -top-0.5 flex size-[22px] items-center justify-center rounded-full bg-whatsapp text-[11px] font-bold tabular-nums text-white ring-2 ring-canvas">
+            {items.length > 9 ? '9+' : items.length}
+          </span>
+        </button>
+      </div>
+
 
       {/* Hoja inferior / diálogo nativo de lista */}
       {sheet.shouldRender && (
@@ -138,6 +243,7 @@ function InquirySheetContent({
   return (
     <dialog
       {...dialogProps}
+      data-inquiry-sheet=""
       aria-labelledby="inquiry-title"
       className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
     >
@@ -197,7 +303,7 @@ function InquirySheetContent({
                 key={item.id}
                 className="mb-1.5 flex items-center gap-2.5 rounded-xl bg-canvas p-2 last:mb-0"
               >
-                <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-media">
+                <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-media ring-1 ring-line dark:ring-white/10">
                   {item.image_url ? (
                     <Image
                       src={item.image_url}

@@ -28,6 +28,39 @@ const URL_RE = /^https?:\/\//i;
 /** Expresión regular para validar formato hex #RRGGBB. */
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 
+/** Nombres breves para los colores base más habituales del catálogo. */
+const READABLE_COLOR_NAMES: Record<string, string> = {
+  '#ffffff': 'Blanco',
+  '#f8f8f8': 'Blanco',
+  '#f5f5f5': 'Blanco',
+  '#000000': 'Negro',
+  '#808080': 'Gris',
+  '#d3d3d3': 'Gris',
+  '#ff0000': 'Rojo',
+  '#e53935': 'Rojo',
+  '#0000ff': 'Azul',
+  '#1e90ff': 'Azul',
+  '#00ffff': 'Celeste',
+  '#87ceeb': 'Celeste',
+  '#00ff00': 'Verde',
+  '#008000': 'Verde',
+  '#ffff00': 'Amarillo',
+  '#ffa500': 'Naranja',
+  '#800080': 'Morado',
+  '#ffc0cb': 'Rosa',
+  '#ff69b4': 'Rosa',
+  '#8b4513': 'Café',
+  '#f5f5dc': 'Beige',
+  '#800020': 'Vino',
+  '#40e0d0': 'Turquesa',
+  '#c8a2c8': 'Lila',
+};
+
+/** Devuelve un nombre legible; si el hex no es habitual, conserva el código. */
+function readableColorName(hex: string): string {
+  return READABLE_COLOR_NAMES[hex.toLowerCase()] || hex.toUpperCase();
+}
+
 /**
  * Normaliza las variantes de color de un producto.
  * Prioriza `color_variants`; si está vacío, usa el esquema legacy.
@@ -47,10 +80,11 @@ export function normalizeColorVariants(product: {
     .map((v) => {
       // Limpiar nombre corrompido (URL en campo name)
       const rawName = v.name || '';
-      const cleanName = URL_RE.test(rawName) ? '' : rawName.trim();
+      const cleanName =
+ URL_RE.test(rawName) || HEX_RE.test(rawName.trim()) ? '' : rawName.trim();
       return {
         hex: v.hex.toLowerCase(),
-        name: cleanName || v.hex.toUpperCase(),
+        name: cleanName || readableColorName(v.hex),
         image: v.image && !URL_RE.test(v.hex) ? (v.image || '') : (v.image || ''),
       };
     });

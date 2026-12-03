@@ -33,70 +33,71 @@ export default function ProductOptions({
 
   return (
     <>
-      {variants.length > 0 && (
-        <div className={isModal ? 'mb-5' : 'mb-7'}>
-          <span
-            className={`block text-xs font-semibold text-ink-muted ${
-              isModal ? 'mb-2.5 dark:text-zinc-400' : 'mb-3'
-            }`}
-          >
-            Color:{' '}
-            <span
-              className={
-                isModal
-                  ? 'ml-1 font-normal text-ink dark:text-zinc-200'
-                  : 'font-normal text-ink'
-              }
-            >
-              {selectedColorLabel || '—'}
-            </span>
-          </span>
-          <div className={`flex flex-wrap ${isModal ? 'gap-2.5' : 'gap-3'}`}>
-            {variants.map((v, i) => {
-              const hasOwnImage = Boolean(v.image);
-              const isActive = i === safeColorIndex;
+      {variants.length > 1 && (
+ <div className={isModal ? 'mb-5' : 'mb-7'}>
+ <span
+ className={`block text-xs font-semibold text-ink-muted ${
+ isModal ? 'mb-1.5 dark:text-zinc-400' : 'mb-2'
+ }`}
+ >
+ Color:{' '}
+ <span
+ className={
+ isModal
+ ? 'ml-1 font-normal text-ink dark:text-zinc-200'
+ : 'font-normal text-ink'
+ }
+ >
+ {selectedColorLabel || '—'}
+ </span>
+ </span>
+ <div role="group" aria-label="Colores disponibles" className="flex flex-wrap gap-1">
+ {variants.map((v, i) => {
+ const hasOwnImage = Boolean(v.image);
+ const isActive = i === safeColorIndex;
 
-              return (
-                <button
-                  key={`${v.hex}-${i}`}
-                  type="button"
-                  onClick={() => onSelectColor(i)}
-                  aria-label={
-                    isModal && hasOwnImage ? `${v.name} (con foto propia)` : `Color ${v.name}`
-                  }
-                  aria-pressed={isActive}
-                  title={v.name}
-                  className={
-                    isModal
-                      ? `mm-tap relative size-11 rounded-full border transition-colors ${
-                          isActive
-                            ? 'border-ink ring-2 ring-ink/20 ring-offset-1 dark:border-white dark:ring-white/20 dark:ring-offset-zinc-900'
-                            : 'border-line-strong hover:border-ink-muted dark:border-zinc-700 dark:hover:border-zinc-500'
-                        }`
-                      : `h-11 w-11 rounded-full border transition-transform hover:scale-110 ${
-                          isActive
-                            ? 'border-transparent ring-2 ring-ink/25 ring-offset-2'
-                            : 'border-line-strong'
-                        }`
-                  }
-                  style={{ background: v.hex }}
-                >
-                  {isModal && hasOwnImage && (
-                    <span
-                      className="absolute bottom-0.5 right-0.5 flex size-3 items-center justify-center rounded-full bg-surface shadow-sm"
-                      aria-hidden="true"
-                    >
-                      <span className="material-symbols-outlined text-[9px] text-ink">image</span>
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {sizes && sizes.length > 0 && (
+ return (
+ <button
+ key={`${v.hex}-${i}`}
+ type="button"
+ onClick={() => onSelectColor(i)}
+ aria-label={
+ isModal && hasOwnImage ? `${v.name} (con foto propia)` : `Color ${v.name}`
+ }
+ aria-pressed={isActive}
+ title={v.name}
+ className="group/color relative flex size-11 items-center justify-center rounded-full transition-colors hover:bg-surface-control dark:hover:bg-zinc-800"
+ >
+ <span
+ className={`block rounded-full border transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
+ isActive
+ ? 'border-transparent'
+ : 'border-black/[0.16] dark:border-white/[0.18]'
+ }`}
+ style={{
+ width: isActive ? 22 : 20,
+ height: isActive ? 22 : 20,
+ backgroundColor: v.hex,
+ boxShadow: isActive
+ ? '0 0 0 3px var(--color-surface), 0 0 0 4px var(--color-ink)'
+ : undefined,
+ }}
+ />
+ {isModal && hasOwnImage && (
+ <span
+ className="absolute bottom-1 right-1 flex size-4 items-center justify-center rounded-full bg-surface shadow-sm dark:bg-zinc-900"
+ aria-hidden="true"
+ >
+ <span className="material-symbols-outlined text-[10px] text-ink dark:text-zinc-200">image</span>
+ </span>
+ )}
+ </button>
+ );
+ })}
+ </div>
+ </div>
+)}
+{sizes && sizes.length > 0 && (
         <div className={isModal ? undefined : 'mb-7'}>
           <div className={`flex items-center justify-between ${isModal ? 'mb-2.5' : 'mb-3'}`}>
             <span

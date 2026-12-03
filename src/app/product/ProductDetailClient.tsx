@@ -91,7 +91,7 @@ export default function ProductDetailClient({
   return (
     <div className="relative flex min-h-[100dvh] flex-col bg-surface md:flex-row">
       {/* Header móvil con despeje de notch / barra de estado */}
-      <header className="pointer-events-none absolute top-0 z-40 flex w-full items-center justify-between bg-gradient-to-b from-black/25 to-transparent px-4 pb-4 pt-safe-overlay md:hidden">
+      <header className="pointer-events-none absolute top-0 z-40 flex w-full items-center justify-between px-4 pb-4 pt-safe-overlay md:hidden">
         <button
           type="button"
           onClick={goBack}
@@ -141,6 +141,7 @@ export default function ProductDetailClient({
         onZoom={() => setIsLightboxOpen(true)}
         onPrev={goPrevImage}
         onNext={goNextImage}
+        onSelectImage={setCurrentImageIndex}
         swipeHandlers={swipeHandlers}
       >
         <ProductBadges
@@ -156,12 +157,12 @@ export default function ProductDetailClient({
       <div className="pb-detail-content relative z-10 flex w-full flex-col bg-surface px-5 pt-5 md:ml-[50%] md:w-1/2 md:px-12 md:pt-16">
         <div className="mm-in-up mx-auto w-full max-w-[480px] min-w-0 md:mx-0">
           <div className="flex items-start justify-between">
-            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-ink [overflow-wrap:break-word] md:text-3xl">
+            <h1 className="text-balance text-[28px] font-semibold leading-tight tracking-tight text-ink [overflow-wrap:break-word] md:text-3xl">
               {product.name}
             </h1>
           </div>
 
-          <p className="mb-6 mt-3 text-sm font-normal leading-relaxed text-ink-secondary md:text-base">
+          <p className="mb-6 text-pretty mt-3 text-sm font-normal leading-relaxed text-ink-secondary md:text-base">
             {product.description || 'Sin descripción disponible.'}
           </p>
 
@@ -214,7 +215,7 @@ export default function ProductDetailClient({
 
         {/* Pie CTA */}
         <footer className="fixed bottom-0 left-0 z-20 w-full border-t border-black/5 bg-surface/95 px-4 pt-4 pb-safe-add backdrop-blur-xl md:relative md:mx-0 md:mt-auto md:w-auto md:border-none md:bg-transparent md:p-0 md:pt-2 md:backdrop-blur-none">
-          <div className="mx-auto flex max-w-[480px] items-center gap-2 md:mx-0 md:max-w-none">
+          <div className="mx-auto flex max-w-[480px] items-center gap-2 md:mx-0">
             {whatsappUrl ? (
               <a
                 href={whatsappUrl}

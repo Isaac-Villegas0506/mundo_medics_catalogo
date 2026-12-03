@@ -25,24 +25,31 @@ export default function ProductIncludedSet({
 
   return (
     <div className={isModal ? 'mb-5' : 'mb-7'}>
-      <h3
-        className={`mb-4 text-[15px] font-semibold text-ink ${
-          isModal ? 'dark:text-zinc-100' : ''
-        }`}
-      >
-        Incluye {expectedCount} productos
-      </h3>
+      <div className="mb-3">
+ {!isModal && (
+ <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+ Composición
+ </p>
+ )}
+ <h3
+ className={`text-[15px] font-semibold text-ink ${
+ isModal ? 'dark:text-zinc-100' : ''
+ }`}
+ >
+ Incluye {expectedCount} productos
+ </h3>
+ </div>
       <div className="flex flex-col gap-3">
         {items.map((item) => (
           <div
             key={item.id}
-            className={`group flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 shadow-sm transition-shadow hover:shadow-md md:p-4 ${
+            className={`group flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-3 transition-colors hover:border-line-strong md:gap-3 md:p-4 ${
               isModal ? 'dark:border-zinc-700 dark:bg-zinc-800' : ''
             }`}
           >
             <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4">
               <div
-                className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl bg-canvas md:h-20 md:w-20 ${
+                className={`relative size-16 flex-shrink-0 overflow-hidden rounded-xl bg-surface-subtle md:size-20 ${
                   isModal ? 'dark:bg-zinc-700' : ''
                 }`}
               >
@@ -65,7 +72,7 @@ export default function ProductIncludedSet({
               </div>
               <div className="flex min-w-0 flex-1 flex-col pr-1">
                 <span
-                  className={`truncate text-sm font-semibold leading-tight text-ink md:text-base ${
+                  className={`line-clamp-2 text-[13px] font-semibold leading-snug text-ink md:text-sm ${
                     isModal ? 'dark:text-zinc-100' : ''
                   }`}
                 >
@@ -73,7 +80,7 @@ export default function ProductIncludedSet({
                 </span>
                 {item.color_name && (
                   <span
-                    className={`mt-1 truncate text-xs text-ink-muted ${
+                    className={`mt-1 text-[11px] text-ink-muted ${
                       isModal ? 'dark:text-zinc-400' : ''
                     }`}
                   >
@@ -83,14 +90,20 @@ export default function ProductIncludedSet({
               </div>
             </div>
             <Link
-              href={`/product?id=${item.id}`}
-              onClick={onItemNavigate}
-              className={`flex-shrink-0 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-ink-secondary active:scale-95 ${
-                isModal ? 'dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200' : ''
-              }`}
-            >
-              {isModal ? 'Ver' : 'Ver producto'}
-            </Link>
+ href={`/product?id=${item.id}`}
+ onClick={onItemNavigate}
+ aria-label={`Ver producto ${item.name}`}
+ className={`flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-surface text-ink transition-colors hover:bg-surface-control focus-visible:outline-offset-2 sm:w-auto sm:justify-between sm:px-3.5 ${
+ isModal
+ ? 'dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800'
+ : 'dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800'
+ }`}
+>
+ <span className="hidden text-[11px] font-semibold sm:inline">Ver producto</span>
+ <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+ chevron_right
+ </span>
+</Link>
           </div>
         ))}
         {expectedCount > 0 && items.length === 0 ? (

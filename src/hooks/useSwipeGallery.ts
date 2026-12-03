@@ -26,6 +26,8 @@ export function useSwipeGallery(
 ) {
   const start = React.useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const axis = React.useRef<'none' | 'horizontal' | 'vertical'>('none');
+  /* Un arrastre horizontal no debe terminar abriendo el zoom al soltar. */
+  const suppressClick = React.useRef(false);
 
   const onPointerDown = React.useCallback(
     (e: React.PointerEvent) => {
@@ -34,6 +36,7 @@ export function useSwipeGallery(
       if (e.button !== 0) return;
       start.current = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
       axis.current = 'none';
+      suppressClick.current = false;
     },
     [enabled]
   );
@@ -73,8 +76,13 @@ export function useSwipeGallery(
       // Si el gesto fue más vertical que horizontal, no se cambia de imagen.
       if (Math.abs(dy) > VERTICAL_TOLERANCE) return;
 
-      if (dx <= -SWIPE_THRESHOLD) onNext();      // deslizar a la izquierda
-      else if (dx >= SWIPE_THRESHOLD) onPrev();  // deslizar a la derecha
+      if (dx <= -SWIPE_THRESHOLD) {
+        suppressClick.current = true;
+        onNext(); // deslizar a la izquierda
+      } else if (dx >= SWIPE_THRESHOLD) {
+        suppressClick.current = true;
+        onPrev(); // deslizar a la derecha
+      }
     },
     [onNext, onPrev]
   );
@@ -84,6 +92,13 @@ export function useSwipeGallery(
     onPointerMove,
     onPointerUp: finish,
     onPointerCancel: finish,
+    // El navegador puede emitir un click después del gesto; se descarta una vez.
+    onClickCapture: (e: React.MouseEvent) => {
+      if (!suppressClick.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClick.current = false;
+    },
     // Evita el menú contextual / selección al arrastrar sobre la imagen.
     onDragStart: (e: React.DragEvent) => e.preventDefault(),
   };

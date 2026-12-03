@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   images: {
     // Fase 2: servir AVIF (con fallback WebP) y ampliar TTL de caché optimizada.
     formats: ["image/avif", "image/webp"],
+    // Calidad alta para el logo (lineas finas) y la foto principal del producto.
+    qualities: [75, 90],
     minimumCacheTTL: 2678400,
     remotePatterns: [
       {
