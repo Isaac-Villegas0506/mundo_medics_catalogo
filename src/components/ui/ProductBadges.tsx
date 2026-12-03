@@ -79,6 +79,8 @@ interface ProductBadgesProps {
   max?: number;
   /** Clases de posición para el contenedor (por defecto arriba a la izquierda). */
   className?: string;
+  /** Disposición de los badges: en columna (por defecto) o en fila. */
+  direction?: 'col' | 'row';
 }
 
 /**
@@ -93,6 +95,7 @@ export default function ProductBadges({
   size = 'sm',
   max = 3,
   className = 'top-2.5 left-2.5',
+  direction = 'col',
 }: ProductBadgesProps) {
   void isFeatured;
 
@@ -116,7 +119,11 @@ export default function ProductBadges({
       : 'text-[11px] leading-tight px-2.5 py-1 tracking-[0.01em]';
 
   return (
-    <div className={`pointer-events-none absolute z-10 flex flex-col items-start gap-1 ${className}`}>
+    <div
+      className={`pointer-events-none absolute z-10 flex ${
+        direction === 'row' ? 'flex-row flex-wrap items-center' : 'flex-col items-start'
+      } gap-1 ${className}`}
+    >
       {statusMeta && (
         <span
           className={`${statusMeta.bg} ${statusMeta.text} ${statusMeta.border} border ${sizeClasses} rounded-md font-semibold shadow-sm backdrop-blur-[2px]`}

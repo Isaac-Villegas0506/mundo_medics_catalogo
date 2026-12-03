@@ -202,18 +202,6 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Aviso si faltan métricas */}
-      {stats.metricsUnavailable && (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#f0d9a8] bg-[#fff8e1] p-3.5">
-          <span className="material-symbols-outlined text-[18px] text-[#8a5a00] shrink-0">info</span>
-          <div className="min-w-0 text-[12px] leading-relaxed text-[#7a5200]">
-            <strong className="font-semibold">Las métricas de visitas no están disponibles.</strong>{' '}
-            Falta aplicar la migración <code className="rounded bg-[#f5ead0] px-1">006_metrics.sql</code>.
-            Las cifras de productos y categorías sí son reales.
-          </div>
-        </div>
-      )}
-
       {/* Tarjetas de métricas — 2 columnas en móvil, 4 en escritorio */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
         <StatCard

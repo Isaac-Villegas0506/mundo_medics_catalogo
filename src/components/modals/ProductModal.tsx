@@ -371,6 +371,7 @@ function ModalContent({
                             <ProductCard
                               product={relatedProduct}
                               index={idx}
+                              variant="compact"
                               isFavorite={favoriteIds.includes(relatedProduct.id)}
                               onToggleFavorite={toggleRelatedFavorite}
                               onClick={() => {

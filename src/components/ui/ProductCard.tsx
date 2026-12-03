@@ -12,16 +12,243 @@ interface ProductCardProps {
   isFavorite: boolean;
   onToggleFavorite: (e: React.MouseEvent, productId: string) => void;
   onClick: (product: Product) => void;
+  /**
+   * `catalog` (por defecto): composición centrada y simétrica del catálogo.
+   * `compact`: la tarjeta anterior, que se conserva para los productos
+   * relacionados dentro del modal de detalles.
+   */
+  variant?: 'catalog' | 'compact';
+}
+
+/** Etiquetas que ya se representan con la píldora de género. */
+const GENDER_TAGS = ['Varón', 'Mujer', 'Unisex'] as const;
+
+/**
+ * Colores de género originales del catálogo: rosa para Mujer, azul para Varón.
+ * Se mantienen tal cual, solo cambia la forma (píldora discreta).
+ */
+const GENDER_STYLES: Record<string, string> = {
+  Mujer: 'bg-rose-soft text-rose border-rose/20',
+  Varón: 'bg-sky-soft text-sky border-sky/20',
+  Unisex: 'bg-surface-muted text-ink-secondary border-line',
+};
+
+const MAX_COLORS = 4;
+const MAX_SIZES = 4;
+
+/**
+ * Tarjeta de producto del catálogo.
+ *
+ * Composición centrada: foto protagonista, género arriba a la izquierda,
+ * favorito arriba a la derecha, nombre, muestras de color y tallas, todos
+ * alineados sobre el mismo eje vertical. El color tiene estado real: al
+ * elegir una muestra se actualiza la foto sin abrir el modal.
+ */
+export default function ProductCard(props: ProductCardProps) {
+  if (props.variant === 'compact') return <CompactProductCard {...props} />;
+  return <CatalogProductCard {...props} />;
+}
+
+function CatalogProductCard({
+  product,
+  index,
+  isFavorite,
+  onToggleFavorite,
+  onClick,
+}: ProductCardProps) {
+  const variants = normalizeColorVariants(product);
+  const [colorIndex, setColorIndex] = useState(0);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+
+  const safeColorIndex = Math.min(colorIndex, Math.max(variants.length - 1, 0));
+  const selectedVariant = variants[safeColorIndex];
+  const displayImage = selectedVariant?.image || product.image_url;
+  const selectedColorLabel = selectedVariant?.name || product.color_name || '';
+  const isOutOfStock = product.status === 'Agotado';
+
+  const gender = GENDER_TAGS.find((tag) => product.tags?.includes(tag));
+  /* 'Disponible' no es una etiqueta de diseño: se filtra para que no se pinte
+     como badge gris sobre la foto. El estado real (Agotado/Próximamente) lo
+     sigue aportando ProductBadges. */
+  const visibleTags = (product.tags || []).filter(
+    (tag) => tag !== 'Disponible' && !(GENDER_TAGS as readonly string[]).includes(tag)
+  );
+
+  const sizes = product.sizes || [];
+  const shownSizes = sizes.slice(0, MAX_SIZES);
+  const extraSizes = sizes.length - shownSizes.length;
+  const shownColors = variants.slice(0, MAX_COLORS);
+  const extraColors = variants.length - shownColors.length;
+
+  return (
+    <article className="group flex h-full min-w-0 flex-col">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-surface ring-1 ring-black/[0.04] dark:bg-zinc-800 dark:ring-white/[0.06]">
+        <button
+          type="button"
+          onClick={() => onClick(product)}
+          aria-label={`Ver ${product.name}${selectedColorLabel ? `, color ${selectedColorLabel}` : ''}`}
+          className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden rounded-2xl focus-visible:outline-offset-[-4px]"
+        >
+          {displayImage ? (
+            <Image
+              key={displayImage}
+              alt={selectedColorLabel ? `${product.name} en ${selectedColorLabel}` : product.name}
+              src={displayImage}
+              fill
+              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+              preload={index === 0}
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              loading={index < 4 ? 'eager' : 'lazy'}
+              className={[
+                'mm-fade-in object-cover object-center transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none',
+                '[@media(hover:hover)]:group-hover:scale-[1.03]',
+                isOutOfStock ? 'opacity-80' : '',
+              ].join(' ')}
+            />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center bg-surface-media text-xs font-medium text-ink-muted dark:bg-zinc-700 dark:text-zinc-400">
+              {product.status === 'Próximamente' ? 'Próximamente' : 'Sin imagen'}
+            </span>
+          )}
+        </button>
+
+        {gender && (
+          <span
+            className={`pointer-events-none absolute left-2 top-2 z-20 rounded-full border px-2 py-[3px] text-[10px] font-semibold leading-none ${GENDER_STYLES[gender]}`}
+          >
+            {gender}
+          </span>
+        )}
+
+        <ProductBadges
+          tags={[]}
+          status={product.status}
+          isFeatured={product.is_featured}
+          size="sm"
+          max={1}
+          direction="row"
+          className="bottom-2 left-2 right-2"
+        />
+
+        <button
+          type="button"
+          onClick={(event) => onToggleFavorite(event, product.id)}
+          aria-label={isFavorite ? 'Quitar de guardados' : 'Guardar producto'}
+          aria-pressed={isFavorite}
+          className="absolute right-1.5 top-1.5 z-20 flex size-10 items-center justify-center rounded-full transition-transform active:scale-90"
+        >
+          <span
+            className={[
+              'flex size-7 items-center justify-center rounded-full bg-white/85 shadow-sm ring-1 ring-black/[0.06] backdrop-blur-sm transition-colors dark:bg-zinc-900/80 dark:ring-white/10',
+              isFavorite ? 'text-heart' : 'text-ink-secondary dark:text-zinc-300',
+            ].join(' ')}
+          >
+            <span
+              key={isFavorite ? 'on' : 'off'}
+              className={`material-symbols-outlined mm-in-pop text-[15px] ${isFavorite ? 'text-heart' : ''}`}
+              style={{ fontVariationSettings: isFavorite ? "'FILL' 1, 'wght' 400" : "'FILL' 0, 'wght' 300" }}
+              aria-hidden="true"
+            >
+              favorite
+            </span>
+          </span>
+        </button>
+      </div>
+
+      {/* Bloque inferior: todo sobre el mismo eje central */}
+      <div className="mt-2.5 flex min-w-0 flex-1 flex-col items-center text-center">
+        <button
+          type="button"
+          onClick={() => onClick(product)}
+          className="flex min-h-[2.6em] w-full items-start justify-center rounded-sm px-0.5 focus-visible:outline-offset-2"
+        >
+          <h3 className="line-clamp-2 text-[13px] font-semibold leading-snug tracking-[-0.01em] text-ink [overflow-wrap:break-word] md:text-sm dark:text-zinc-100">
+            {product.name}
+          </h3>
+        </button>
+
+        {variants.length > 1 && (
+          <div
+            role="group"
+            aria-label="Colores disponibles"
+            className="mt-2 flex items-center justify-center gap-1.5"
+          >
+            {shownColors.map((variant, idx) => {
+              const active = idx === safeColorIndex;
+              const light = isLightHex(variant.hex);
+              return (
+                <button
+                  key={`${variant.hex}-${idx}`}
+                  type="button"
+                  onClick={() => setColorIndex(idx)}
+                  aria-label={`Mostrar color ${variant.name}`}
+                  aria-pressed={active}
+                  title={variant.name}
+                  className="group/color flex size-6 items-center justify-center rounded-full transition-colors hover:bg-surface-control dark:hover:bg-zinc-800"
+                >
+                  <span
+                    className={`block size-4 rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
+                      active
+                        ? 'ring-1 ring-ink ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-950'
+                        : light
+                          ? 'ring-1 ring-black/[0.14] dark:ring-white/[0.28]'
+                          : ''
+                    }`}
+                    style={{ backgroundColor: variant.hex }}
+                  />
+                </button>
+              );
+            })}
+            {extraColors > 0 && (
+              <span className="text-[10px] font-semibold tabular-nums leading-none text-ink-subtle">
+                +{extraColors}
+              </span>
+            )}
+          </div>
+        )}
+
+        {sizes.length > 0 && (
+          <div
+            role="group"
+            aria-label="Tallas disponibles"
+            className="mt-1.5 flex flex-wrap items-center justify-center gap-1"
+          >
+            {shownSizes.map((size) => {
+              const active = size === selectedSize;
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => setSelectedSize(active ? null : size)}
+                  aria-pressed={active}
+                  aria-label={`Talla ${size}`}
+                  className={`h-6 min-w-6 rounded-md px-1.5 text-[10px] font-semibold leading-none transition-colors ${
+                    active
+                      ? 'bg-ink text-white dark:bg-white dark:text-zinc-900'
+                      : 'bg-surface-control text-ink-secondary hover:bg-surface-hover dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
+                  }`}
+                >
+                  {size}
+                </button>
+              );
+            })}
+            {extraSizes > 0 && (
+              <span className="text-[10px] font-semibold tabular-nums leading-none text-ink-subtle">
+                +{extraSizes}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  );
 }
 
 /**
- * Tarjeta editorial del catálogo.
- *
- * La foto ocupa todo el marco visible (sin doble contenedor ni relleno interno).
- * El color tiene estado real: al elegir una muestra se actualiza la foto de la
- * tarjeta y la etiqueta accesible, sin abrir el modal.
+ * Tarjeta anterior, intacta. Se usa en los productos relacionados del modal
+ * de detalles, que no forma parte de este rediseño.
  */
-export default function ProductCard({
+function CompactProductCard({
   product,
   index,
   isFavorite,
@@ -122,68 +349,68 @@ export default function ProductCard({
         </div>
 
         {(variants.length > 0 || (product.sizes && product.sizes.length > 0)) && (
- <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
- {variants.length > 1 && (
- <div role="group" aria-label="Colores disponibles" className="flex items-center gap-1">
- {variants.slice(0, 3).map((variant, idx) => {
- const active = idx === safeColorIndex;
- const light = isLightHex(variant.hex);
- return (
- <button
- key={`${variant.hex}-${idx}`}
- type="button"
- onClick={() => setColorIndex(idx)}
- aria-label={`Mostrar color ${variant.name}`}
- aria-pressed={active}
- title={variant.name}
- className="group/color flex size-8 items-center justify-center rounded-full transition-colors hover:bg-surface-control dark:hover:bg-zinc-800"
- >
- <span
- className={`block rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
- active
- ? 'ring-1 ring-ink ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-900'
- : light
- ? 'ring-1 ring-black/[0.14] dark:ring-white/[0.28]'
- : ''
- }`}
- style={{
- width: active ? 18 : 16,
- height: active ? 18 : 16,
- backgroundColor: variant.hex,
- }}
- />
- </button>
- );
- })}
- {variants.length > 3 && (
- <span className="ml-0.5 text-[10px] font-medium tabular-nums text-ink-subtle">
- +{variants.length - 3}
- </span>
- )}
- </div>
- )}
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            {variants.length > 1 && (
+              <div role="group" aria-label="Colores disponibles" className="flex items-center gap-1">
+                {variants.slice(0, 3).map((variant, idx) => {
+                  const active = idx === safeColorIndex;
+                  const light = isLightHex(variant.hex);
+                  return (
+                    <button
+                      key={`${variant.hex}-${idx}`}
+                      type="button"
+                      onClick={() => setColorIndex(idx)}
+                      aria-label={`Mostrar color ${variant.name}`}
+                      aria-pressed={active}
+                      title={variant.name}
+                      className="group/color flex size-8 items-center justify-center rounded-full transition-colors hover:bg-surface-control dark:hover:bg-zinc-800"
+                    >
+                      <span
+                        className={`block rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
+                          active
+                            ? 'ring-1 ring-ink ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-900'
+                            : light
+                              ? 'ring-1 ring-black/[0.14] dark:ring-white/[0.28]'
+                              : ''
+                        }`}
+                        style={{
+                          width: active ? 18 : 16,
+                          height: active ? 18 : 16,
+                          backgroundColor: variant.hex,
+                        }}
+                      />
+                    </button>
+                  );
+                })}
+                {variants.length > 3 && (
+                  <span className="ml-0.5 text-[10px] font-medium tabular-nums text-ink-subtle">
+                    +{variants.length - 3}
+                  </span>
+                )}
+              </div>
+            )}
 
- {product.sizes && product.sizes.length > 0 && (
- <div
- role="group"
- aria-label="Tallas disponibles"
- className="inline-flex h-6 min-w-0 items-stretch divide-x divide-line/80 overflow-hidden rounded-md border border-line/90 bg-surface text-[10px] font-medium leading-none text-ink-muted dark:divide-white/10 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400"
- >
- {product.sizes.slice(0, 2).map((size, idx) => (
- <span key={idx} className="flex items-center px-1.5">
- {size}
- </span>
- ))}
- {product.sizes.length > 2 && (
- <span className="flex items-center px-1.5 tabular-nums text-ink-subtle">
- +{product.sizes.length - 2}
- </span>
- )}
- </div>
- )}
- </div>
-)}
-</div>
+            {product.sizes && product.sizes.length > 0 && (
+              <div
+                role="group"
+                aria-label="Tallas disponibles"
+                className="inline-flex h-6 min-w-0 items-stretch divide-x divide-line/80 overflow-hidden rounded-md border border-line/90 bg-surface text-[10px] font-medium leading-none text-ink-muted dark:divide-white/10 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400"
+              >
+                {product.sizes.slice(0, 2).map((size, idx) => (
+                  <span key={idx} className="flex items-center px-1.5">
+                    {size}
+                  </span>
+                ))}
+                {product.sizes.length > 2 && (
+                  <span className="flex items-center px-1.5 tabular-nums text-ink-subtle">
+                    +{product.sizes.length - 2}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </article>
   );
 }
