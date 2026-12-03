@@ -1,80 +1,118 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { useWhatsappNumber } from '@/hooks/useWhatsappNumber';
+import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
+import { useDragToClose } from '@/hooks/useDragToClose';
+import { useModalDialog } from '@/hooks/useModalDialog';
 import { buildWhatsappUrl } from '@/utils/whatsapp';
 import {
-  InquiryItem,
-  getInquiryList,
+  parseInquiryRaw,
   removeFromInquiry,
   clearInquiry,
   buildInquiryMessage,
-  INQUIRY_EVENT,
-  INQUIRY_KEY,
+  subscribeInquiry,
+  getInquirySnapshot,
+  getInquiryServerSnapshot,
 } from '@/utils/inquiryList';
 
-/**
- * Fase 24 — Lista de consulta, rediseñada para ocupar poco espacio.
- *
- * Antes era una barra ancha fija más un panel a pantalla completa: entre los dos
- * tapaban buena parte del catálogo y no dejaban ver los productos.
- *
- * Ahora:
- *   - La barra flotante es compacta (una sola línea, ~44 px).
- *   - Al abrirla, el panel llega como hoja inferior con ALTURA MÁXIMA del 60%
- *     de la pantalla y los productos en lista desplazable.
- *   - Tiene un asa para cerrarla arrastrando y un botón «Cerrar».
- *   - Se puede contraer para seguir mirando el catálogo con la lista a mano.
- */
-export default function InquiryPanel() {
-  const whatsappNumber = useWhatsappNumber();
-  const [items, setItems] = useState<InquiryItem[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+const HINT_KEY = 'mm_inquiry_hint_seen';
 
-  const reload = useCallback(() => {
-    setItems(getInquiryList());
+interface InquiryPanelProps {
+  /** Posición móvil de la píldora: sobre BottomNav (default) o sobre la barra CTA de /product. */
+  placement?: 'default' | 'above-cta';
+}
+
+/**
+ * Lista de consulta flotante con espacio inferior dinámico, `<dialog>` nativo
+ * y cierre real por arrastre (Fase 4 / Fase 5 / Fase 7).
+ */
+export default function InquiryPanel({ placement = 'default' }: InquiryPanelProps = {}) {
+  const whatsappNumber = useWhatsappNumber();
+  const rawItems = useSyncExternalStore(subscribeInquiry, getInquirySnapshot, getInquiryServerSnapshot);
+  const items = useMemo(() => parseInquiryRaw(rawItems), [rawItems]);
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [hintDismissed, setHintDismissed] = useState(() => {
+    try {
+      return typeof window === 'undefined'
+        ? false
+        : window.localStorage.getItem(HINT_KEY) === '1';
+    } catch {
+      return true;
+    }
+  });
+  /* Mientras el modal de producto está abierto no se apilan herramientas
+     flotantes: el propio modal ya ofrece añadir a la lista. */
+  const [hasOpenDialog, setHasOpenDialog] = useState(false);
+  const closePanel = useCallback(() => setIsOpen(false), []);
+  const sheet = useDelayedUnmount(isOpen && items.length > 0, 230);
+
+  // Aviso contextual: se muestra una vez por navegador y se puede cerrar a mano.
+  const hintVisible = items.length > 0 && !hintDismissed;
+
+  // Espacio inferior dinámico para .pb-nav y .pb-detail-content mientras la barra flotante sea visible.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (items.length > 0 && !hasOpenDialog) {
+      root.dataset.hasInquiry = 'true';
+    } else {
+      delete root.dataset.hasInquiry;
+    }
+    return () => {
+      delete root.dataset.hasInquiry;
+    };
+  }, [items.length, hasOpenDialog]);
+
+  /**
+   * Onboarding contextual: explica una sola vez que la lista sirve para
+   * enviar varias prendas en un único mensaje de WhatsApp. Se cierra solo y
+   * no vuelve a aparecer si el visitante lo descarta.
+   */
+  useEffect(() => {
+    if (items.length === 0 || hintDismissed) return;
+
+    const timer = window.setTimeout(() => {
+      setHintDismissed(true);
+      try {
+        window.localStorage.setItem(HINT_KEY, '1');
+      } catch {
+        /* almacenamiento no disponible: el aviso simplemente no reaparece en esta vista */
+      }
+    }, 7000);
+    return () => window.clearTimeout(timer);
+  }, [items.length, hintDismissed]);
+
+  const dismissHint = useCallback(() => {
+    setHintDismissed(true);
+    try {
+      window.localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      /* almacenamiento no disponible: el aviso simplemente no reaparece en esta vista */
+    }
   }, []);
 
   useEffect(() => {
-    reload();
-    setMounted(true);
-
-    const onUpdate = () => reload();
-    window.addEventListener(INQUIRY_EVENT, onUpdate);
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === INQUIRY_KEY) reload();
+    if (typeof MutationObserver === 'undefined') return;
+    const sync = () => {
+      const open = Array.from(document.querySelectorAll('dialog[open]')).some(
+        (dialog) => !dialog.hasAttribute('data-inquiry-sheet')
+      );
+      setHasOpenDialog(open);
     };
-    window.addEventListener('storage', onStorage);
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['open'],
+    });
+    return () => observer.disconnect();
+  }, []);
 
-    return () => {
-      window.removeEventListener(INQUIRY_EVENT, onUpdate);
-      window.removeEventListener('storage', onStorage);
-    };
-  }, [reload]);
-
-  // Bloquea el scroll del fondo sólo mientras el panel está abierto.
-  useEffect(() => {
-    if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [isOpen]);
-
-  // Escape cierra el panel.
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen]);
-
-  if (!mounted || items.length === 0) return null;
+  if (items.length === 0) return null;
 
   const whatsappUrl = buildWhatsappUrl(whatsappNumber, buildInquiryMessage(items));
 
@@ -83,149 +121,248 @@ export default function InquiryPanel() {
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
+  // En /product el botón vivo (CTA de WhatsApp) ocupa la base: el acceso a la
+  // lista se coloca por encima para no taparlo.
+  const bottomOffset =
+    placement === 'above-cta'
+      ? 'calc(84px + env(safe-area-inset-bottom))'
+      : 'calc(88px + env(safe-area-inset-bottom))';
+
+  if (hasOpenDialog) return null;
+
+
+
   return (
     <>
-      {/* Barra compacta: una sola línea, pegada sobre la nav inferior.
-          Antes tenía dos líneas de texto y ocupaba casi el doble. */}
-      <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom)+8px)] left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-[420px] -translate-x-1/2 md:bottom-5">
-        <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#1a1a1a] py-1.5 pl-1.5 pr-2 shadow-[0_6px_24px_rgba(0,0,0,0.28)] mm-in">
+      {/* Lista en escritorio: misma píldora de siempre, ahora sólo en pantallas amplias */}
+      <div className="fixed bottom-5 left-1/2 z-30 hidden w-[calc(100%-1.5rem)] max-w-[420px] -translate-x-1/2 md:block">
+        <div className="mm-in flex items-center gap-2 rounded-full border border-white/10 bg-ink py-1.5 pl-1.5 pr-2 shadow-[0_6px_24px_rgba(0,0,0,0.28)]">
           <button
+            type="button"
             onClick={() => setIsOpen(true)}
-            className="flex min-w-0 flex-1 items-center gap-2 rounded-full px-1 text-left"
+            className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-full px-1 text-left focus-visible:outline-white"
             aria-label={`Ver mi lista: ${items.length} producto${items.length === 1 ? '' : 's'}`}
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white">
-              <span className="material-symbols-outlined text-[17px]">checklist</span>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white">
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
             </span>
-            <span className="truncate text-[12px] font-semibold text-white">
+            <span className="truncate text-[13px] font-semibold text-white">
               {items.length} en tu lista
             </span>
           </button>
 
           <button
+            type="button"
             onClick={handleSend}
             disabled={!whatsappUrl}
             aria-label="Consultar todos por WhatsApp"
-            className="flex shrink-0 items-center gap-1 rounded-full bg-[#25D366] px-3 py-2 text-[11px] font-semibold text-white transition-transform active:scale-95 disabled:opacity-50"
+            className="flex min-h-10 shrink-0 items-center gap-1 rounded-full bg-whatsapp px-3.5 py-2 text-xs font-semibold text-white transition-transform hover:bg-whatsapp-hover focus-visible:outline-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <span className="material-symbols-outlined text-[15px]">send</span>
-            <span className="hidden sm:inline">Enviar</span>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+            Enviar
           </button>
         </div>
       </div>
 
-      {/* Panel: hoja inferior de altura acotada (máx. 60dvh).
-          No llega arriba ni cubre el catálogo entero. */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-[100] flex items-end justify-center bg-black/35"
-          onClick={() => setIsOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="inquiry-title"
-        >
-          {/* Fase 27: tamaño según dispositivo.
-              - Móvil: hoja inferior, máx. 60dvh, con relleno de la nav.
-              - Escritorio: tarjeta centrada más ancha (560px) y alta
-                (máx. 520px), sin el relleno de la nav (no hay barra inferior).
-              Antes eran 440px tanto en uno como en otro: en PC se veía
-              pequeña y encajonada. */}
+      {/* Botón flotante en móvil: una sola acción discreta que no choca con la barra inferior */}
+      <div
+        className="fixed right-4 z-30 md:hidden"
+        style={{ bottom: bottomOffset }}
+      >
+        {hintVisible && (
           <div
-            className="flex max-h-[60dvh] w-full max-w-[440px] flex-col overflow-hidden rounded-t-[24px] bg-white pb-bottom-nav mm-in-sheet md:mb-0 md:max-h-[520px] md:max-w-[560px] md:rounded-[24px] md:pb-0"
-            onClick={(e) => e.stopPropagation()}
+            role="status"
+            className="mm-in-up absolute bottom-[calc(100%+10px)] right-0 w-[230px] rounded-2xl border border-line bg-surface/95 p-3 pr-8 text-[12px] leading-snug text-ink-secondary shadow-[0_10px_30px_rgba(26,26,26,0.12)] backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/95 dark:text-zinc-300"
           >
-            {/* Asa para cerrar arrastrando (sólo visual + botón) */}
-            <div className="flex shrink-0 flex-col items-center pt-2">
-              <div className="h-1 w-10 rounded-full bg-[#ddd]" />
-            </div>
-
-            {/* Cabecera compacta */}
-            <div className="flex shrink-0 items-center justify-between px-4 py-2.5">
-              <div className="min-w-0">
-                <h2 id="inquiry-title" className="text-[14px] font-semibold text-[#1a1a1a]">
-                  Tu lista de consulta
-                </h2>
-                <p className="truncate text-[10px] text-[#6b6b6b]">
-                  Todos en un solo mensaje
-                </p>
-              </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                aria-label="Cerrar lista"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#666] transition-colors hover:bg-[#f4f2f0] active:scale-90"
-              >
-                <span className="material-symbols-outlined text-[19px]">close</span>
-              </button>
-            </div>
-
-            {/* Productos: filas densas y desplazables */}
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-2">
-              {/* Fase 27: `last:mb-0` evita que el último producto sume su
-                  margen al relleno del contenedor (dejaba un hueco extra antes
-                  del botón de enviar). */}
-              {items.map((item) => (
-                <div
-                  key={item.id}
-                  className="mb-1.5 flex items-center gap-2.5 rounded-xl bg-[#f8f8f6] p-2 last:mb-0"
-                >
-                  <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eeecea]">
-                    {item.image_url ? (
-                      <Image
-                        src={item.image_url}
-                        alt={item.name}
-                        width={36}
-                        height={36}
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <span className="material-symbols-outlined text-[15px] text-[#aaa]">image</span>
-                    )}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12px] font-medium leading-tight text-[#1a1a1a]">
-                      {item.name}
-                    </p>
-                    <p className="truncate text-[10px] leading-tight text-[#6b6b6b]">
-                      {[item.color_name, item.size].filter(Boolean).join(' · ') || 'Sin variante'}
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={() => removeFromInquiry(item.id)}
-                    aria-label={`Quitar ${item.name} de la lista`}
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full text-[#aaa] transition-colors hover:bg-[#ececea] hover:text-[#c62828] active:scale-90"
-                  >
-                    <span className="material-symbols-outlined text-[15px]">close</span>
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            {/* Acciones: una fila, sin ocupar de más */}
-            <div className="flex shrink-0 items-center gap-2 border-t border-[#ece9e2] px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5">
-              <button
-                onClick={() => {
-                  clearInquiry();
-                  setIsOpen(false);
-                }}
-                className="shrink-0 rounded-xl px-2.5 py-2 text-[11px] font-medium text-[#6b6b6b] underline underline-offset-2 hover:text-[#1a1a1a]"
-              >
-                Vaciar
-              </button>
-
-              <button
-                onClick={handleSend}
-                disabled={!whatsappUrl}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] py-2.5 text-[12px] font-semibold text-white transition-transform active:scale-[0.98] disabled:opacity-50"
-              >
-                <span className="material-symbols-outlined text-[16px]">send</span>
-                Consultar {items.length}
-              </button>
-            </div>
+            <p className="font-semibold text-ink dark:text-zinc-100">Tu lista de consulta</p>
+            <p className="mt-1">Guarda prendas y color y talla, y envíalas juntas por WhatsApp.</p>
+            <button
+              type="button"
+              onClick={dismissHint}
+              aria-label="Entendido, cerrar aviso"
+              className="absolute right-1 top-1 flex size-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+            >
+              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+            </button>
           </div>
-        </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label={`Ver mi lista: ${items.length} producto${items.length === 1 ? '' : 's'}`}
+          className="mm-in relative flex size-14 items-center justify-center rounded-full border border-white/10 bg-ink text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-transform active:scale-95"
+        >
+          <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 300" }} aria-hidden="true">checklist</span>
+          <span className="absolute -right-0.5 -top-0.5 flex size-[22px] items-center justify-center rounded-full bg-whatsapp text-[11px] font-bold tabular-nums text-white ring-2 ring-canvas">
+            {items.length > 9 ? '9+' : items.length}
+          </span>
+        </button>
+      </div>
+
+
+      {/* Hoja inferior / diálogo nativo de lista */}
+      {sheet.shouldRender && (
+        <InquirySheetContent
+          items={items}
+          whatsappUrl={whatsappUrl}
+          closing={sheet.isLeaving}
+          onClose={closePanel}
+          onSend={handleSend}
+        />
       )}
     </>
+  );
+}
+
+function InquirySheetContent({
+  items,
+  whatsappUrl,
+  closing,
+  onClose,
+  onSend,
+}: {
+  items: ReturnType<typeof parseInquiryRaw>;
+  whatsappUrl: string;
+  closing: boolean;
+  onClose: () => void;
+  onSend: () => void;
+}) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const { dialogProps } = useModalDialog({
+    isMounted: true,
+    onClose,
+    initialFocusRef: closeBtnRef,
+  });
+  const { dragY, settling, onDragStart } = useDragToClose({
+    onClose,
+    distanceThreshold: 64,
+    velocityThreshold: 0.32,
+  });
+
+  return (
+    <dialog
+      {...dialogProps}
+      data-inquiry-sheet=""
+      aria-labelledby="inquiry-title"
+      className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
+    >
+      <div
+        className={`flex h-full w-full items-end justify-center bg-black/45 md:items-center md:p-4 ${
+          closing ? 'mm-out' : 'mm-in'
+        }`}
+        onClick={onClose}
+      >
+        <div
+          className={`mm-draggable flex max-h-[72dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[24px] bg-surface shadow-2xl md:max-h-[520px] md:max-w-[560px] md:rounded-[24px] ${
+            closing ? 'mm-out-sheet' : 'mm-in-sheet'
+          }`}
+          style={{
+            ['--mm-drag-y' as string]: `${dragY}px`,
+            transition: settling ? 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Asa móvil funcional para arrastrar hacia abajo */}
+          <div
+            className="flex h-8 w-full shrink-0 cursor-grab select-none items-center justify-center active:cursor-grabbing md:hidden"
+            onPointerDown={onDragStart}
+            role="button"
+            tabIndex={-1}
+            aria-label="Desliza hacia abajo para cerrar la lista"
+            style={{ touchAction: 'none' }}
+          >
+            <div className="h-1.5 w-10 rounded-full bg-line-strong" />
+          </div>
+
+          {/* Cabecera */}
+          <div className="flex shrink-0 items-center justify-between px-4 pb-2.5 pt-1 md:pt-4">
+            <div className="min-w-0">
+              <h2 id="inquiry-title" className="text-[15px] font-semibold text-ink">
+                Tu lista de consulta
+              </h2>
+              <p className="truncate text-xs text-ink-muted">
+                Todos en un solo mensaje
+              </p>
+            </div>
+            <button
+              ref={closeBtnRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar lista"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted active:scale-90"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          {/* Productos */}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-2">
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="mb-1.5 flex items-center gap-2.5 rounded-xl bg-canvas p-2 last:mb-0"
+              >
+                <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-media ring-1 ring-line dark:ring-white/10">
+                  {item.image_url ? (
+                    <Image
+                      src={item.image_url}
+                      alt={item.name}
+                      width={40}
+                      height={40}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <span className="material-symbols-outlined text-[16px] text-ink-subtle" aria-hidden="true">image</span>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-medium leading-tight text-ink">
+                    {item.name}
+                  </p>
+                  <p className="truncate text-[11px] leading-tight text-ink-muted">
+                    {[item.color_name, item.size].filter(Boolean).join(' · ') || 'Sin variante'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => removeFromInquiry(item.id)}
+                  aria-label={`Quitar ${item.name} de la lista`}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-hover hover:text-danger active:scale-90"
+                >
+                  <span className="material-symbols-outlined text-[17px]" aria-hidden="true">close</span>
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* Acciones */}
+          <div className="flex shrink-0 items-center gap-2 border-t border-line px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                clearInquiry();
+                onClose();
+              }}
+              className="min-h-11 shrink-0 rounded-xl px-3 py-2 text-xs font-medium text-ink-muted underline underline-offset-2 hover:text-ink"
+            >
+              Vaciar
+            </button>
+
+            <button
+              type="button"
+              onClick={onSend}
+              disabled={!whatsappUrl}
+              className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-whatsapp py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-whatsapp-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[17px]" aria-hidden="true">send</span>
+              Consultar {items.length}
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
   );
 }

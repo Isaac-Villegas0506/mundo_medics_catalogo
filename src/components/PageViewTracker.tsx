@@ -2,18 +2,14 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { supabase } from '@/utils/supabase/client';
+import { callPublicRpc } from '@/utils/supabase/publicRest';
 
 /**
- * Fase 33 — Registro de visitas a la tienda pública.
+ * Fase 33 / Fase 2 — Registro ligero de visitas a la tienda pública.
  *
- * Llama a la función `log_page_view` (SECURITY DEFINER) para que un visitante
- * anónimo pueda registrar la visita SIN permiso de lectura ni escritura sobre
- * la tabla. Guarda solo la ruta y la fecha: ni IP, ni user-agent, ni cookies.
- *
- * Se evita contar dos veces la misma ruta en la misma sesión
- * (`sessionStorage`), para que el número de "visitas" sea realista y no cuente
- * cada re-render.
+ * Usa `callPublicRpc` (fetch REST con `keepalive`) diferido tras el primer pintado
+ * (`requestIdleCallback` / timeout) en lugar de importar `@supabase/supabase-js` (~261 KB),
+ * liberando el bundle inicial y la hidratación crítica (LCP / INP) de todas las rutas públicas.
  */
 export default function PageViewTracker() {
   const pathname = usePathname();
@@ -32,12 +28,17 @@ export default function PageViewTracker() {
       // Sin sessionStorage se registra igualmente: mejor contar de más que nada.
     }
 
-    // `void` porque no hay nada que hacer con el resultado; si falla el registro
-    // (red, RLS) no debe afectar a la experiencia del visitante.
-    void supabase.rpc('log_page_view', { p_path: pathname }).then(
-      () => {},
-      () => {}
-    );
+    const send = () => {
+      void callPublicRpc('log_page_view', { p_path: pathname });
+    };
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(send, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+
+    const timer = setTimeout(send, 1200);
+    return () => clearTimeout(timer);
   }, [pathname]);
 
   return null;

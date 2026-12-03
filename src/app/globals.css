@@ -1,77 +1,67 @@
+/* Mundo Medics — Sistema visual y primitivos de animación CSS (Fase 3) */
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Fonts */
+  /* Tipografía */
   --font-sans: 'Inter', sans-serif;
 
-  /* Serenity Colors */
-  --color-background: #f7f9fb;
-  --color-error-container: #ffdad6;
-  --color-inverse-primary: #93cfeb;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-tint: #24657e;
-  --color-surface: #f7f9fb;
-  --color-outline-variant: #c0c8cd;
-  --color-on-tertiary-fixed: #0d1c2e;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-fixed-dim: #b9c7df;
-  --color-primary: #24657e;
-  --color-error: #ba1a1a;
-  --color-secondary-fixed: #e0e0fd;
-  --color-surface-dim: #d8dadc;
-  --color-outline: #70787d;
-  --color-on-surface: #191c1e;
-  --color-surface-container-high: #e6e8ea;
-  --color-secondary-container: #e0e0fd;
-  --color-on-primary: #ffffff;
-  --color-surface-variant: #e0e3e5;
-  --color-on-primary-container: #0a566e;
-  --color-primary-fixed: #bde9ff;
-  --color-on-secondary-fixed: #181a2f;
-  --color-on-background: #191c1e;
-  --color-inverse-on-surface: #eff1f3;
-  --color-surface-bright: #f7f9fb;
-  --color-on-tertiary-container: #425064;
-  --color-on-secondary-fixed-variant: #43455c;
-  --color-inverse-surface: #2d3133;
-  --color-on-error-container: #93000a;
-  --color-secondary-fixed-dim: #c4c4e0;
-  --color-tertiary: #515f74;
-  --color-primary-fixed-dim: #93cfeb;
-  --color-on-secondary-container: #61627b;
-  --color-on-secondary: #ffffff;
-  --color-tertiary-container: #b4c3da;
-  --color-on-surface-variant: #40484c;
-  --color-surface-container-low: #f2f4f6;
-  --color-on-primary-fixed-variant: #004d64;
-  --color-on-error: #ffffff;
-  --color-primary-container: #8ecae6;
-  --color-secondary: #5b5d75;
-  --color-on-primary-fixed: #001f2a;
-  --color-surface-container: #eceef0;
-  --color-on-tertiary-fixed-variant: #3a485b;
-  --color-surface-container-highest: #e0e3e5;
-  --color-tertiary-fixed: #d5e3fc;
+  /* Superficies del catálogo */
+  --color-canvas: #f8f8f6;
+  --color-background: #f8f8f6;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8f6f2;
+  --color-surface-muted: #f4f2f0;
+  --color-surface-control: #f2f2f0;
+  --color-surface-hover: #eceae6;
+  --color-surface-media: #eeecea;
+  --color-surface-skeleton: #e8e8e4;
 
-  /* Quartz Colors */
-  --color-quartz-blue: #E3F2FD;
-  --color-quartz-blue-dark: #1E88E5;
-  --color-quartz-gray: #F2F2F7;
-  --color-quartz-text: #1C1C1E;
-  --color-quartz-text-secondary: #8E8E93;
-  --color-serenity-mint: #e8f5e9;
-  --color-serenity-mint-dark: #81c784;
-  --color-serenity-lavender: #f3e5f5;
-  --color-serenity-lavender-dark: #ba68c8;
-  --color-serenity-teal: #26a69a;
-  --color-serenity-bg: #fcfcfc;
-  --color-serenity-text: #37474f;
-  --color-serenity-text-light: #78909c;
-  --color-serenity-surface: #ffffff;
+  /* Tintas y contraste AA (>= 4.5:1 sobre blanco y canvas) */
+  --color-ink: #1a1a1a;
+  --color-ink-secondary: #4a4a46;
+  --color-ink-muted: #63635e;
+  --color-ink-subtle: #757570;
 
-  /* Spacing */
+  /* Bordes */
+  --color-line: #ece9e2;
+  --color-line-subtle: #f0f0ee;
+  --color-line-strong: #d8d5ce;
+
+  /* Semántica de acciones y disponibilidad */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-hover: #1ebe5d;
+  --color-heart: #e57373;
+
+  --color-accent: #1f4ed8;
+  --color-accent-soft: #e8f1ff;
+  --color-accent-hover: #dbeafe;
+
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fdf3f3;
+  --color-danger-line: #f0c0c0;
+
+  --color-success: #256f29;
+  --color-success-soft: #eef7ee;
+
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fff8e1;
+  --color-warning-line: #f0d9a8;
+
+  --color-trend: #6b3fa0;
+  --color-trend-soft: #f1e8ff;
+
+  --color-sky: #0369a1;
+  --color-sky-soft: #e0f2fe;
+
+  --color-rose: #be185d;
+  --color-rose-soft: #fce7f3;
+
+  --color-brand-instagram: #e1306c;
+  --color-brand-facebook: #1877f2;
+
+  /* Espaciado base */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
@@ -80,29 +70,38 @@
   --spacing-gutter: 16px;
   --spacing-unit: 4px;
   --spacing-container-margin: 20px;
+
+  /* Tiempos y curvas Hallmark (120 ms / 220 ms / 420 ms) */
+  --duration-fast: 120ms;
+  --duration-normal: 220ms;
+  --duration-slow: 420ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
+  html,
   body {
-    font-family: 'Inter', sans-serif;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
   }
 }
 
 /* -----------------------------------------------------------------------------
    Fase 5 (9.4): Material Symbols servido en local.
-   Antes se cargaba la fuente completa desde Google Fonts (1.14 MB) más una hoja
-   de estilos remota. Ahora es un subconjunto con SOLO los iconos que usa la app.
-
-   ⚠️ IMPORTANTE sobre las capas (esto costó un bug real en la Fase 5):
-   - `@font-face` debe ir FUERA de `@layer`: Tailwind v4 lo descarta dentro de
-     una capa y los iconos se ven como texto plano.
-   - La clase `.material-symbols-outlined` debe ir DENTRO de `@layer base`:
-     el CSS sin capa gana sobre las capas, así que si va fuera pisaría
-     utilidades como `text-[16px]` y todos los iconos medirían 24 px.
-
-   Si añades un icono nuevo, regenera el subconjunto (ver docs/REPORTE_FASE5.md).
+   - `@font-face` debe ir FUERA de `@layer` (Tailwind v4 lo descarta dentro).
+   - `.material-symbols-outlined` va DENTRO de `@layer base` para respetar el tamaño.
    ----------------------------------------------------------------------------- */
 @font-face {
   font-family: 'Material Symbols Outlined';
@@ -147,14 +146,6 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Fase 32 — `.pb-safe` ANULABA el padding del footer.
-     Daba `padding-bottom: env(safe-area-inset-bottom)`, que en Android/PC es 0.
-     Si el elemento también llevaba `p-4`, esta regla lo sobrescribía y el botón
-     quedaba pegado al borde inferior (se cortaba).
-
-     Esta utilidad SUMA el padding base (16px) + la zona segura, así funciona en
-     ambos casos: en Android/PC deja 16px y en iPhone con indicador de inicio
-     añade los 34px. */
   .pb-safe-add {
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
@@ -163,19 +154,44 @@
     padding-top: env(safe-area-inset-top);
   }
 
-  /* Fase 6 (10.6): espacio para la barra inferior fija.
-     La nav mide 64px (h-16) MÁS la zona segura del dispositivo. Con un
-     `pb-[80px]` fijo, en un iPhone con home indicator (34px) el contenido
-     quedaba tapado. Aquí se suman ambos valores. */
-  .pb-nav {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom) + 16px);
+  /* Controles flotantes en visores a pantalla completa: evita que el notch,
+     la barra de estado o esquinas curvas del móvil recorten la X y avisos. */
+  .pt-safe-overlay {
+    padding-top: max(24px, calc(env(safe-area-inset-top) + 16px));
   }
 
-  /* Fase 25 — el modal en móvil llega hasta la barra de navegación.
-     Antes se usaba `margin-bottom: 64px`, que SEPARABA el panel del borde y lo
-     dejaba "flotando" encima de la nav: se veía más pequeño y con una franja
-     muerta debajo. Ahora el panel ocupa el alto completo y su PIE añade el
-     relleno necesario para no quedar bajo la nav. */
+  .pb-nav {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom) + 16px);
+  }
+
+  /* Espacio inferior dinámico cuando InquiryPanel tiene productos guardados,
+     para que la píldora flotante nunca tape "Ver más productos" ni tarjetas finales. */
+  :root[data-has-inquiry='true'] .pb-nav {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom) + 16px);
+  }
+
+  @media (min-width: 768px) {
+    :root[data-has-inquiry='true'] .pb-nav {
+      padding-bottom: 84px;
+    }
+  }
+
+  /* Despeje del contenido en /product cuando existe barra fija + InquiryPanel móvil */
+  .pb-detail-content {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  :root[data-has-inquiry='true'] .pb-detail-content {
+    padding-bottom: calc(152px + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 768px) {
+    .pb-detail-content,
+    :root[data-has-inquiry='true'] .pb-detail-content {
+      padding-bottom: 8rem;
+    }
+  }
+
   .pb-bottom-nav {
     padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
@@ -186,10 +202,6 @@
     }
   }
 
-  /* Fase 7 (1.1): el pie de acciones del modal mide 48px (botón) + 32px
-     (py-4) + la zona segura. El área desplazable necesita exactamente eso
-     para que el último dato del producto no quede debajo de los botones.
-     Se suma un margen de 16px para que la separación sea visible. */
   .pb-modal-actions {
     padding-bottom: calc(80px + env(safe-area-inset-bottom) + 16px);
   }
@@ -200,11 +212,6 @@
     }
   }
 
-  /* Fase 8 (corrección del pie del modal): relleno inferior del pie de acciones.
-     `pb-safe` NO servía aquí: al declararse más tarde en el CSS, pisaba a
-     `py-4` y a `md:pb-6` y dejaba padding-bottom = 0 en escritorio y en Android
-     (donde env(safe-area-inset-bottom) vale 0), pegando los botones al borde.
-     Esta utilidad SUMA el relleno base más la zona segura del dispositivo. */
   .pb-modal-footer {
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
@@ -224,7 +231,7 @@
 
   /* Smooth image reveal */
   .img-reveal {
-    animation: imgFadeIn 0.4s ease-out forwards;
+    animation: imgFadeIn var(--duration-slow) var(--ease-standard) forwards;
   }
 }
 
@@ -240,7 +247,7 @@
 @keyframes imgFadeIn {
   from {
     opacity: 0;
-    transform: scale(1.03);
+    transform: scale(1.02);
   }
   to {
     opacity: 1;
@@ -249,19 +256,9 @@
 }
 
 /* =============================================================================
-   Fase 10 — Animaciones en CSS puro (sustituyen a framer-motion)
-
-   Se replican las mismas animaciones que hacía `motion/react` para eliminar
-   ~227 KB de JavaScript del camino crítico (Lighthouse móvil medía 1200 ms de
-   bootup en ese chunk).
-
-   Cada utilidad reproduce la curva y duración del componente original, así que
-   el comportamiento visual es el mismo.
+   Fase 10 — Animaciones en CSS puro
    ============================================================================= */
 
-/* ── Entradas y salidas base (reemplazan initial/animate/exit) ─────────────── */
-
-/* fade + desplazamiento vertical suave (modales, tarjetas, secciones) */
 @keyframes mm-fade-in {
   from {
     opacity: 0;
@@ -302,7 +299,6 @@
   }
 }
 
-/* panel inferior (modal de producto en móvil): sube desde abajo */
 @keyframes mm-sheet-up {
   from {
     transform: translateY(100%);
@@ -314,12 +310,6 @@
   }
 }
 
-/* Fase 15: la salida del panel arranca desde donde esté en ese momento.
-   Antes empezaba siempre en `translateY(0)`: si el usuario cerraba arrastrando
-   el panel hacia abajo, éste saltaba de vuelta ARRIBA y se veía de nuevo durante
-   un instante antes de bajar. Ese era el "parpadeo" reportado.
-   Con `translateY(var(--mm-drag-y, 0px))` el cierre continúa desde la posición
-   real del arrastre, sin salto. */
 @keyframes mm-sheet-down {
   from {
     transform: translateY(var(--mm-drag-y, 0px));
@@ -331,7 +321,6 @@
   }
 }
 
-/* cortina del buscador: la altura pasa de 0 a auto */
 @keyframes mm-reveal-height {
   from {
     grid-template-rows: 0fr;
@@ -343,7 +332,6 @@
   }
 }
 
-/* cajón lateral (menú) */
 @keyframes mm-slide-in-left {
   from {
     transform: translateX(-100%);
@@ -362,7 +350,6 @@
   }
 }
 
-/* entrada lateral suave del panel de contenido del modal */
 @keyframes mm-slide-in-right {
   from {
     opacity: 0;
@@ -374,7 +361,6 @@
   }
 }
 
-/* escalado (lightbox, badges, zoom) */
 @keyframes mm-pop-in {
   from {
     transform: scale(0.95);
@@ -397,52 +383,43 @@
   }
 }
 
-/* barras de gráfico del panel: crecen desde 0 */
-@keyframes mm-grow-height {
+/* Barras de gráfico: escala GPU desde la base sin animar height. */
+@keyframes mm-grow-scale {
   from {
-    height: 0;
+    transform: scaleY(0);
   }
   to {
-    height: var(--mm-target-height, 100%);
+    transform: scaleY(1);
   }
 }
 
 @layer utilities {
-  /* Entrada */
   .mm-in {
-    animation: mm-fade-in 0.28s ease-out both;
+    animation: mm-fade-in var(--duration-normal) ease-out both;
   }
 
   .mm-in-up {
-    animation: mm-slide-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: mm-slide-up var(--duration-slow) var(--ease-standard) both;
   }
 
-  /* Fase 14: `backwards` y NO `both`.
-     Con `both`, la animación retiene `transform: translateY(0)` de forma
-     permanente al terminar, y como las animaciones CSS ganan sobre el
-     `transform` normal, `.mm-draggable` nunca podía mover el panel. Ese era el
-     motivo de que el arrastre para cerrar «no hiciera nada».
-     Con `backwards` se conserva el estado inicial durante el retardo, pero al
-     acabar la animación deja de aplicar, así el arrastre vuelve a funcionar. */
   .mm-in-sheet {
-    animation: mm-sheet-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: mm-sheet-up var(--duration-normal) var(--ease-standard) backwards;
   }
 
   .mm-in-pop {
-    animation: mm-pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: mm-pop-in var(--duration-normal) var(--ease-standard) both;
   }
 
   .mm-in-left {
-    animation: mm-slide-in-left 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: mm-slide-in-left var(--duration-normal) var(--ease-standard) both;
   }
 
-  /* Buscador: se despliega con una rejilla de 0fr a 1fr (permite "auto"). */
   .mm-collapse {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
-    transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.28s ease-out;
+    transition: grid-template-rows var(--duration-normal) var(--ease-standard),
+      opacity var(--duration-normal) ease-out;
   }
 
   .mm-collapse > * {
@@ -455,9 +432,8 @@
     opacity: 1;
   }
 
-  /* Rotación del icono de búsqueda ⇄ cerrar */
   .mm-rotate {
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform var(--duration-normal) var(--ease-standard);
     display: inline-block;
   }
 
@@ -465,27 +441,10 @@
     transform: rotate(45deg);
   }
 
-  /* Panel de contenido del modal: entra 0.12 s después que el panel, igual que
-     el `transition={{ delay: 0.12 }}` original. */
   .mm-fade-in-delayed {
-    animation: mm-slide-in-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    animation: mm-slide-in-right var(--duration-normal) var(--ease-standard) 90ms both;
   }
 
-  /* Fase 11/13/15: arrastre del modal en móvil.
-     El desplazamiento se pasa por la variable `--mm-drag-y`.
-
-     ⚠️ Aquí se usa `transform`, NO `translate`.
-     Tailwind v4 implementa `-translate-x-1/2` / `-translate-y-1/2` con la
-     propiedad `translate`. Si esta clase también declarara `translate`, pisaría
-     el centrado y el modal saldría desplazado en escritorio.
-
-     `transform` está libre, así que ambas se componen sin conflicto: primero
-     actúa `translate` (el centrado de Tailwind) y después este `transform`
-     (el arrastre).
-
-     Fase 15: cuando el panel está CERRÁNDOSE, la animación de salida toma el
-     control, así que aquí no se aplica `transform` (si se aplicara, competiría
-     con la animación y volvería a producirse el salto). */
   .mm-draggable {
     transform: translateY(var(--mm-drag-y, 0px));
   }
@@ -495,19 +454,30 @@
   }
 
   @media (min-width: 768px) {
-    /* En escritorio el panel va centrado y no se arrastra. */
     .mm-draggable {
       transform: none;
     }
   }
 
-  /* Botones de categoría: feedback al pulsar (reemplaza whileTap) */
   .mm-tap {
-    transition: transform 0.12s ease-out;
+    transition: transform var(--duration-fast) ease-out;
   }
 
   .mm-tap:active {
-    transform: scale(0.93);
+    transform: scale(0.95);
+  }
+
+  /* Isla de navegación inferior: entra y sale sin desplazar contenido. */
+  .mm-nav-island {
+    transition:
+      transform var(--duration-normal) var(--ease-standard),
+      opacity var(--duration-normal) ease-out;
+    }
+
+  .mm-nav-island[data-hidden='true'] {
+    transform: translate3d(0, calc(100% + 28px), 0);
+    opacity: 0;
+    pointer-events: none;
   }
 
   .mm-tap-soft:active {
@@ -515,48 +485,35 @@
   }
 }
 
-/* ── Salidas (se aplican mientras el elemento se desmonta) ─────────────────── */
-/* Para que la salida se vea antes de quitar el nodo, los componentes usan el
-   hook `useDelayedUnmount` (ver src/hooks/useDelayedUnmount.ts). */
+/* ── Salidas ────────────────────────────────────────────────────────────────── */
 
 .mm-out {
-  animation: mm-fade-out 0.2s ease-in both;
+  animation: mm-fade-out var(--duration-normal) ease-in both;
 }
 
 .mm-out-down {
-  animation: mm-slide-down 0.2s ease-in both;
+  animation: mm-slide-down var(--duration-normal) ease-in both;
 }
 
 .mm-out-sheet {
-  animation: mm-sheet-down 0.24s ease-in both;
+  animation: mm-sheet-down var(--duration-normal) ease-in both;
 }
 
 .mm-out-pop {
-  animation: mm-pop-out 0.18s ease-in both;
+  animation: mm-pop-out var(--duration-normal) ease-in both;
 }
 
 .mm-out-left {
-  animation: mm-slide-out-left 0.24s ease-in both;
+  animation: mm-slide-out-left var(--duration-normal) ease-in both;
 }
 
-/* Gráficos del panel: altura animada con la variable personalizada. */
 .mm-grow {
-  animation: mm-grow-height 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: bottom;
+  animation: mm-grow-scale var(--duration-slow) var(--ease-standard) both;
 }
 
 /* -----------------------------------------------------------------------------
    Fase 6 (10.4): respetar `prefers-reduced-motion`.
-
-   Quien tiene activada la reducción de movimiento en su sistema (mareo,
-   epilepsia, sensibilidad vestibular) no debe recibir animaciones.
-
-   - Se neutralizan animaciones y transiciones CSS.
-   - Se conserva el estado final visible (no se oculta nada).
-   - `animation: none` en el shimmer evita el parpadeo infinito del esqueleto,
-     sustituyéndolo por un fondo estático que sigue indicando "cargando".
-
-   Las animaciones de `motion/react` se controlan aparte con `MotionConfig`
-   (ver src/components/MotionProvider.tsx).
    ----------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -570,12 +527,21 @@
 
   .skeleton-shimmer {
     animation: none !important;
-    background: #e8e8e4;
+    background: var(--color-surface-skeleton);
   }
 
   .img-reveal {
     animation: none !important;
     opacity: 1;
     transform: none;
+  }
+}
+
+
+/* En pantallas móviles cortas la imagen cede altura para que la guía
+   contextual y el título queden por encima del pie fijo del modal. */
+@media (max-width: 767px) and (max-height: 840px) {
+  .mm-modal-stage {
+    max-height: 44dvh;
   }
 }

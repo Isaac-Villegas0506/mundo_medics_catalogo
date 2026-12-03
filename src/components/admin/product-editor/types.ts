@@ -1,0 +1,64 @@
+export interface ColorVariant {
+  hex: string;
+  name: string;
+  image: string;
+}
+
+export interface ProductFormData {
+  name: string;
+  internal_code: string;
+  description: string;
+  category: string;
+  status: string;
+  action_text: string;
+  sizes: string[];
+  color_name: string;
+  color_hex_codes: string[];
+  color_images: Record<string, string>;
+  color_variants: ColorVariant[];
+  tags: string[];
+  gallery: string[];
+  image_url: string;
+  customization_options: string[];
+  is_set: boolean;
+  included_products: string[];
+}
+
+export interface AdminCategoryOption {
+  id: string;
+  name: string;
+}
+
+export interface AdminProductSummary {
+  id: string;
+  name: string;
+  image_url: string | null;
+  color_name: string | null;
+}
+
+export interface UploadingFile {
+  id: string;
+  file: File;
+  progress: number;
+  url: string;
+}
+
+export const AVAILABLE_TAGS = [
+  'Nuevo',
+  'Tendencia',
+  'Oferta',
+  'Destacado',
+  'Varón',
+  'Mujer',
+  'Unisex',
+] as const;
+
+export const AVAILABLE_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Única'] as const;
+
+export const AVAILABLE_CUSTOMIZATIONS = [
+  'Bordado personalizado',
+  'Estampado personalizado',
+  'Grabado láser',
+] as const;
+
+export const STATUS_OPTIONS = ['Disponible', 'Agotado', 'Próximamente', 'Oculto'] as const;

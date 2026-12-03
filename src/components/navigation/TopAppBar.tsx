@@ -1,261 +1,200 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useTheme } from 'next-themes';
-import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
-import { useWhatsappNumber } from '@/hooks/useWhatsappNumber';
-import { buildWhatsappUrl } from '@/utils/whatsapp';
 
 interface TopAppBarProps {
   onSearch?: (query: string) => void;
 }
 
+const NAV_LINKS = [
+  { name: 'Inicio', href: '/' },
+  { name: 'Colecciones', href: '/categories' },
+  { name: 'Guardados', href: '/favorites' },
+];
+
 /**
- * Fase 10: sin framer-motion. Las animaciones son CSS puro
- * (`.mm-in-*` / `.mm-out-*` en globals.css) con las mismas curvas y duraciones
- * que tenía `motion/react`: rotación del icono, despliegue del buscador, velo y
- * cajón lateral. `useDelayedUnmount` sustituye a `<AnimatePresence>`.
+ * Cabecera compacta del catálogo.
+ *
+ * El logotipo es el único elemento de marca: no se duplica con texto ni se
+ * reconstruye. En escritorio la búsqueda vive integrada en la barra; en móvil
+ * se despliega bajo ella para no robar espacio al catálogo.
  */
 export default function TopAppBar({ onSearch }: TopAppBarProps) {
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchValue, setSearchValue] = useState('');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
-  const { theme, setTheme } = useTheme();
-  const whatsappNumber = useWhatsappNumber();
-  const [mounted, setMounted] = useState(false);
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const sidebar = useDelayedUnmount(isSidebarOpen, 240);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setMounted(true);
+    return () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    };
   }, []);
 
-  useEffect(() => {
-    setIsSidebarOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (isSidebarOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [isSidebarOpen]);
-
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setSearchValue(val);
-    // R2: debounce para no filtrar (y re-renderizar la grilla) en cada tecla.
+  const emitSearch = (value: string) => {
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
-    searchDebounceRef.current = setTimeout(() => onSearch?.(val), 250);
+    searchDebounceRef.current = setTimeout(() => onSearch?.(value), 250);
   };
 
-  const handleSearchClose = () => {
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchValue(event.target.value);
+    emitSearch(event.target.value);
+  };
+
+  const clearSearch = () => {
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
-    setIsSearchVisible(false);
     setSearchValue('');
     onSearch?.('');
   };
 
-  const navLinks = [
-    { name: 'Inicio', href: '/', icon: 'home' },
-    { name: 'Categorías', href: '/categories', icon: 'category' },
-    { name: 'Favoritos', href: '/favorites', icon: 'favorite' },
-  ];
+  const closeMobileSearch = () => {
+    setIsSearchVisible(false);
+    clearSearch();
+  };
 
-  /* Fase 14: «Contactar» en el menú lateral de escritorio.
-     Antes sólo estaba en la barra inferior de móvil, así que desde un PC no
-     había forma de abrir WhatsApp desde la navegación.
-     Usa el mismo número normalizado y deshabilita el enlace si no hay número
-     configurado (igual que la barra inferior). */
-  const whatsappUrl = buildWhatsappUrl(
-    whatsappNumber,
-    'Hola, tengo una consulta desde la tienda.'
-  );
+  const openMobileSearch = () => {
+    setIsSearchVisible(true);
+    requestAnimationFrame(() => searchInputRef.current?.focus());
+  };
+
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   return (
-    <>
-      <header className="sticky top-0 w-full z-40 bg-[#f8f8f6]/95 dark:bg-zinc-950/95 md:backdrop-blur-xl border-b border-black/[0.06] dark:border-white/10">
-        <div className="flex items-center justify-between px-4 h-14 max-w-[1200px] mx-auto relative">
-          {/* Left Area */}
-          <div className="w-14 flex items-center justify-start">
-            {/* Hamburger (Desktop only) */}
-            <button
-              onClick={() => setIsSidebarOpen(true)}
-              className="hidden md:flex items-center justify-center w-9 h-9 rounded-full cursor-pointer transition-all hover:bg-black/[0.05] active:scale-95 text-[#1a1a1a]"
+    <header className="sticky top-0 z-50 border-b border-line/80 bg-canvas/85 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70 dark:border-white/10 dark:bg-zinc-950/80">
+      <div className="mx-auto grid h-[68px] max-w-[1240px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:h-[84px] md:px-6">
+        {/* Navegación de escritorio */}
+        <nav aria-label="Navegación principal" className="hidden items-center gap-7 md:flex">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={isActive(link.href) ? 'page' : undefined}
+              className={`relative py-2 text-[12px] font-medium tracking-[0.01em] transition-colors ${
+                isActive(link.href)
+                  ? 'text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:mx-auto after:h-px after:w-4 after:bg-accent'
+                  : 'text-ink-muted hover:text-ink'
+              }`}
             >
-              <span className="material-symbols-outlined text-[24px]" style={{ fontVariationSettings: "'wght' 300" }}>menu</span>
-            </button>
-
-            {/* Logo (Mobile only) */}
-            <Link href="/" className="md:hidden flex items-center justify-start cursor-pointer active:scale-95 transition-transform">
-              <Image src="/logomundomedics.png" alt="Mundo Medics Logo" width={44} height={44} sizes="44px" className="h-11 w-auto object-contain" />
+              {link.name}
             </Link>
-          </div>
+          ))}
+        </nav>
 
-          {/* Brand (Center) */}
-          <span className="text-[17px] font-semibold tracking-[-0.02em] text-[#1a1a1a] dark:text-zinc-100 select-none absolute left-1/2 -translate-x-1/2">
-            Mundo Medics
-          </span>
+        {/* En móvil queda un espacio equivalente para centrar el logotipo */}
+        <span className="md:hidden" aria-hidden="true" />
 
-          {/* Search Toggle (Right) */}
-          <div className="w-[84px] flex items-center justify-end gap-1">
-            <button
-              className={`w-10 h-10 flex items-center justify-center rounded-full transition-all active:scale-95 ${isSearchVisible ? 'bg-black/[0.07] dark:bg-white/[0.07]' : 'hover:bg-black/[0.05] dark:hover:bg-white/[0.05]'}`}
-              onClick={() => {
-                if (isSearchVisible) {
-                  handleSearchClose();
-                } else {
-                  setIsSearchVisible(true);
-                }
-              }}
-            >
-              <span
-                data-open={isSearchVisible}
-                className="mm-rotate material-symbols-outlined text-[22px] text-[#1a1a1a] dark:text-zinc-100 block"
-                style={{ fontVariationSettings: "'wght' 300" }}
-              >
-                {isSearchVisible ? 'close' : 'search'}
-              </span>
-            </button>
-          </div>
-        </div>
+        {/* Marca */}
+        <Link
+          href="/"
+          aria-label="Mundo Medics, ir al inicio"
+          className="justify-self-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-offset-4"
+        >
+          <Image
+            src="/logonuevo.webp"
+            alt="Mundo Medics"
+            width={2172}
+            height={724}
+            sizes="(max-width: 768px) 140px, 176px"
+            quality={90}
+            preload
+            className="h-auto w-[140px] object-contain md:w-[176px]"
+          />
+        </Link>
 
-        {/* Search Bar — se despliega con transición de grid (altura automática) */}
-        <div className="mm-collapse" data-open={isSearchVisible}>
-          <div>
-            <div className="px-4 pb-3 max-w-[1200px] mx-auto">
-              <div className="flex items-center bg-white dark:bg-zinc-800 border border-black/[0.09] dark:border-white/10 rounded-2xl px-4 h-11 gap-2 shadow-[0_2px_14px_rgba(0,0,0,0.05)] dark:shadow-none">
-                <span className="material-symbols-outlined text-[17px] text-[#999] dark:text-zinc-400 flex-shrink-0" style={{ fontVariationSettings: "'wght' 300" }}>search</span>
+        {/* Búsqueda */}
+        <div className="flex items-center justify-end">
+          {onSearch && (
+            <>
+              <div className="relative hidden w-[228px] items-center md:flex">
+                <span
+                  className="material-symbols-outlined pointer-events-none absolute left-3.5 text-[17px] text-ink-muted"
+                  style={{ fontVariationSettings: "'wght' 300" }}
+                  aria-hidden="true"
+                >
+                  search
+                </span>
+                <label htmlFor="catalog-search-desktop" className="sr-only">
+                  Buscar productos
+                </label>
                 <input
-                  autoFocus={isSearchVisible}
+                  id="catalog-search-desktop"
+                  type="search"
                   value={searchValue}
                   onChange={handleSearchChange}
-                  className="flex-1 bg-transparent text-sm text-[#1a1a1a] dark:text-zinc-100 placeholder:text-[#bbb] dark:placeholder:text-zinc-500 outline-none font-normal"
-                  placeholder="Buscar productos…"
-                  type="text"
-                  tabIndex={isSearchVisible ? 0 : -1}
+                  placeholder="Buscar prendas…"
+                  autoComplete="off"
+                  className="h-10 w-full rounded-full border border-line bg-surface/80 pl-10 pr-9 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-subtle hover:border-line-strong focus:border-ink-subtle focus:bg-surface [&::-webkit-search-cancel-button]:appearance-none"
                 />
-                {searchValue.length > 0 && (
+                {searchValue && (
                   <button
-                    onClick={() => { if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current); setSearchValue(''); onSearch?.(''); }}
-                    className="flex-shrink-0 w-5 h-5 flex items-center justify-center rounded-full bg-[#e0e0e0] dark:bg-zinc-600 hover:bg-[#d0d0d0] dark:hover:bg-zinc-500 transition-colors"
+                    type="button"
+                    onClick={clearSearch}
+                    aria-label="Limpiar búsqueda"
+                    className="absolute right-1.5 flex size-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
                   >
-                    <span className="material-symbols-outlined text-[13px] text-[#555] dark:text-zinc-200">close</span>
+                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
                   </button>
                 )}
               </div>
-            </div>
-          </div>
+
+              <button
+                type="button"
+                onClick={isSearchVisible ? closeMobileSearch : openMobileSearch}
+                aria-label={isSearchVisible ? 'Cerrar buscador' : 'Buscar productos'}
+                aria-expanded={isSearchVisible}
+                aria-controls="catalog-search-mobile"
+                className={`flex size-11 items-center justify-center rounded-full transition-colors md:hidden ${
+                  isSearchVisible ? 'bg-surface text-ink' : 'text-ink hover:bg-surface/80'
+                }`}
+              >
+                <span
+                  className="material-symbols-outlined text-[22px]"
+                  style={{ fontVariationSettings: "'wght' 300" }}
+                  aria-hidden="true"
+                >
+                  {isSearchVisible ? 'close' : 'search'}
+                </span>
+              </button>
+            </>
+          )}
         </div>
-      </header>
+      </div>
 
-      {/* Sidebar Overlay */}
-      {sidebar.shouldRender && (
-        <div
-          className={`fixed inset-0 z-50 bg-black/40 backdrop-blur-sm ${sidebar.isLeaving ? 'mm-out' : 'mm-in'}`}
-          onClick={() => setIsSidebarOpen(false)}
-        />
-      )}
-
-      {/* Sidebar Drawer */}
-      {sidebar.shouldRender && (
-        <div
-          className={`fixed inset-y-0 left-0 z-50 w-[280px] sm:w-[320px] bg-[#f8f8f6] dark:bg-zinc-900 shadow-2xl flex flex-col ${sidebar.isLeaving ? 'mm-out-left' : 'mm-in-left'}`}
-        >
-          {/* Sidebar Header */}
-          <div className="h-14 flex items-center justify-between px-6 border-b border-black/[0.06] dark:border-zinc-800 bg-white dark:bg-zinc-950 shrink-0">
-            <span className="font-semibold text-[#1a1a1a] dark:text-zinc-100 text-[17px] tracking-tight">Menú</span>
-            <button
-              onClick={() => setIsSidebarOpen(false)}
-              className="w-11 h-11 flex items-center justify-center rounded-full bg-[#f2f2f0] dark:bg-zinc-800 text-[#555] dark:text-zinc-400 hover:bg-[#e8e8e4] dark:hover:bg-zinc-700 hover:text-[#1a1a1a] dark:hover:text-zinc-100 transition-colors"
+      {onSearch && isSearchVisible && (
+        <div id="catalog-search-mobile" className="mm-in border-t border-line/70 px-4 pb-3 pt-2.5 md:hidden">
+          <div className="relative flex items-center">
+            <span
+              className="material-symbols-outlined pointer-events-none absolute left-3.5 text-[18px] text-ink-muted"
+              style={{ fontVariationSettings: "'wght' 300" }}
+              aria-hidden="true"
             >
-              <span className="material-symbols-outlined text-[19px]">close</span>
-            </button>
-          </div>
-
-          {/* Sidebar Links */}
-          <div className="flex-1 overflow-y-auto py-5 px-4 flex flex-col gap-1.5">
-            {navLinks.map((link) => {
-              const isActive = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all ${isActive
-                    ? 'bg-[#1a1a1a] dark:bg-white text-white dark:text-zinc-900 shadow-sm'
-                    : 'text-[#444] dark:text-zinc-400 hover:bg-white dark:hover:bg-zinc-800 hover:text-[#1a1a1a] dark:hover:text-zinc-100 hover:shadow-sm'
-                    }`}
-                >
-                  <span
-                    className={`material-symbols-outlined text-[21px] ${isActive ? 'text-white dark:text-zinc-900' : 'text-[#777] dark:text-zinc-500'}`}
-                    style={{ fontVariationSettings: isActive ? "'FILL' 1, 'wght' 300" : "'wght' 300" }}
-                  >
-                    {link.icon}
-                  </span>
-                  <span className={`font-medium text-[15px] ${isActive ? 'text-white dark:text-zinc-900' : 'text-[#1a1a1a] dark:text-zinc-300'}`}>
-                    {link.name}
-                  </span>
-                </Link>
-              );
-            })}
-
-            {/* Fase 14: «Contactar» — abre WhatsApp. En escritorio es la única
-                vía de contacto desde la navegación (la barra inferior es móvil). */}
-            {whatsappUrl ? (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all text-[#444] dark:text-zinc-400 hover:bg-white dark:hover:bg-zinc-800 hover:text-[#1a1a1a] dark:hover:text-zinc-100 hover:shadow-sm"
-              >
-                <span
-                  className="material-symbols-outlined text-[21px] text-[#25D366]"
-                  style={{ fontVariationSettings: "'wght' 300" }}
-                >
-                  chat_bubble
-                </span>
-                <span className="font-medium text-[15px] text-[#1a1a1a] dark:text-zinc-300">
-                  Contactar
-                </span>
-              </a>
-            ) : (
-              <span
-                aria-disabled="true"
-                title="WhatsApp no configurado"
-                className="flex items-center gap-4 px-4 py-3.5 rounded-2xl text-[#ccc] dark:text-zinc-600 cursor-not-allowed"
-              >
-                <span
-                  className="material-symbols-outlined text-[21px]"
-                  style={{ fontVariationSettings: "'wght' 300" }}
-                >
-                  chat_bubble
-                </span>
-                <span className="font-medium text-[15px]">Contactar</span>
-              </span>
-            )}
-          </div>
-
-          {/* Sidebar Footer */}
-          <div className="p-5 border-t border-black/[0.06] dark:border-zinc-800 bg-white dark:bg-zinc-950 shrink-0">
-            <div className="flex items-center gap-3">
-              <Image src="/logomundomedics.png" alt="Mundo Medics Logo" width={96} height={32} className="h-8 w-auto object-contain" />
-              <div className="flex flex-col">
-                <span className="text-[13px] font-semibold text-[#1a1a1a] dark:text-zinc-100 leading-tight">Mundo Medics</span>
-                <span className="text-[11px] text-[#777] dark:text-zinc-500">Catálogo Digital</span>
-              </div>
-            </div>
+              search
+            </span>
+            <label htmlFor="catalog-search-mobile-field" className="sr-only">
+              Buscar productos
+            </label>
+            <input
+              ref={searchInputRef}
+              id="catalog-search-mobile-field"
+              type="search"
+              value={searchValue}
+              onChange={handleSearchChange}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') closeMobileSearch();
+              }}
+              placeholder="Buscar prendas, colores, categorías…"
+              autoComplete="off"
+              enterKeyHint="search"
+              className="h-11 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-subtle focus:border-ink-subtle [&::-webkit-search-cancel-button]:appearance-none"
+            />
           </div>
         </div>
       )}
-    </>
+    </header>
   );
 }

@@ -1,12 +1,20 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { ReorderGroup, ReorderItem } from '@/components/admin/Reorder';
 import { supabase } from '@/utils/supabase/client';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
 
 const MAX_FEATURED = 10;
+
+interface FeaturedProduct {
+  id: string;
+  name: string;
+  category: string | null;
+  image_url: string | null;
+  is_featured: boolean | null;
+  order_index: number | null;
+}
 
 /**
  * Fase 18 — Selección múltiple en Destacados.
@@ -20,8 +28,8 @@ const MAX_FEATURED = 10;
  * todo de una vez. La cuenta de seleccionados y el límite se ven en todo momento.
  */
 export default function AdminFeaturedPage() {
-  const [products, setProducts] = useState<any[]>([]);
-  const [featuredProducts, setFeaturedProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<FeaturedProduct[]>([]);
+  const [featuredProducts, setFeaturedProducts] = useState<FeaturedProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
@@ -33,27 +41,31 @@ export default function AdminFeaturedPage() {
     body: string;
   } | null>(null);
 
-  const fetchData = async () => {
-    setLoading(true);
+  const loadFeaturedData = async () => {
     const { data } = await supabase
       .from('products')
       .select('id, name, category, image_url, is_featured, order_index')
       .order('created_at', { ascending: false });
 
-    if (data) {
-      setProducts(data);
-      const featured = data
-        .filter((p) => p.is_featured)
-        .sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
-      setFeaturedProducts(featured);
-    }
-    setLoading(false);
+    const rows = (data || []) as FeaturedProduct[];
+    const featured = rows
+      .filter((p) => p.is_featured)
+      .sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
+    return { rows, featured };
   };
 
-  /* Fase 11: el efecto va después de `fetchData`. */
   useEffect(() => {
-    fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    (async () => {
+      const { rows, featured } = await loadFeaturedData();
+      if (cancelled) return;
+      setProducts(rows);
+      setFeaturedProducts(featured);
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const featuredIds = useMemo(
@@ -65,7 +77,7 @@ export default function AdminFeaturedPage() {
    * Marca/desmarca un producto destacado. Una sola acción: si ya está, se
    * quita; si no, se añade. Respeta el límite máximo.
    */
-  const toggleProduct = (product: any) => {
+  const toggleProduct = (product: FeaturedProduct) => {
     if (!product) return;
 
     if (featuredIds.has(product.id)) {
@@ -85,39 +97,66 @@ export default function AdminFeaturedPage() {
     setFeaturedProducts([...featuredProducts, { ...product, is_featured: true }]);
   };
 
+  /** Desplaza un destacado hacia arriba o abajo de forma accesible con dedo y ratón. */
+  const moveFeatured = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= featuredProducts.length) return;
+    setFeaturedProducts((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return next;
+    });
+  };
+
   const handleSave = async () => {
     setSaving(true);
 
-    // 1. Quitar el destacado a todos.
-    const { error: clearError } = await supabase
-      .from('products')
-      .update({ is_featured: false })
-      .neq('id', '00000000-0000-0000-0000-000000000000');
+    // Fase 1: usar RPC atómica que hace clear+update en una sola transacción
+    const productIds = featuredProducts.map((p) => p.id);
+    const { error: rpcError } = await supabase.rpc('save_featured_products', {
+      p_product_ids: productIds,
+    });
 
-    if (clearError) {
-      console.error('Error al limpiar destacados:', clearError);
-      setDialog({ variant: 'error', title: 'No se pudo guardar', body: 'Revisa tu conexión e inténtalo de nuevo.' });
-      setSaving(false);
-      return;
-    }
+    if (rpcError) {
+      // Fallback: si la RPC aún no está aplicada, usar el método anterior
+      console.warn('[featured] RPC save_featured_products no disponible; usando método directo:', rpcError.message);
 
-    // 2. Marcar los seleccionados en su orden.
-    const results = await Promise.all(
-      featuredProducts.map((p, index) =>
-        supabase.from('products').update({ is_featured: true, order_index: index }).eq('id', p.id)
-      )
-    );
+      // 1. Quitar el destacado a todos.
+      const { error: clearError } = await supabase
+        .from('products')
+        .update({ is_featured: false })
+        .neq('id', '00000000-0000-0000-0000-000000000000');
 
-    const failed = results.find((r) => r.error);
-    if (failed?.error) {
-      console.error('Error al guardar destacados:', failed.error);
-      setDialog({ variant: 'error', title: 'Guardado incompleto', body: 'Algunos destacados no se guardaron. Vuelve a intentarlo.' });
-      setSaving(false);
-      return;
+      if (clearError) {
+        console.error('Error al limpiar destacados:', clearError);
+        setDialog({ variant: 'error', title: 'No se pudo guardar', body: 'Revisa tu conexión e inténtalo de nuevo.' });
+        setSaving(false);
+        return;
+      }
+
+      // 2. Marcar los seleccionados en su orden.
+      const results = await Promise.all(
+        featuredProducts.map((p, index) =>
+          supabase.from('products').update({ is_featured: true, order_index: index }).eq('id', p.id)
+        )
+      );
+
+      const failed = results.find((r) => r.error);
+      if (failed?.error) {
+        console.error('Error al guardar destacados:', failed.error);
+        setDialog({ variant: 'error', title: 'Guardado incompleto', body: 'Algunos destacados no se guardaron. Vuelve a intentarlo.' });
+        setSaving(false);
+        return;
+      }
+    } else if (rpcError === null && productIds.length === 0) {
+      // RPC exitosa con lista vacía — OK
     }
 
     await revalidateCatalog();
-    await fetchData();
+    const refreshed = await loadFeaturedData();
+    setProducts(refreshed.rows);
+    setFeaturedProducts(refreshed.featured);
 
     setSaving(false);
     setDialog({
@@ -289,30 +328,51 @@ export default function AdminFeaturedPage() {
         {/* Seleccionados, en su orden */}
         <div className="bg-white rounded-3xl p-5 border border-black/5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
           <h2 className="mb-1 font-semibold text-[#1a1a1a]">Destacados</h2>
-          <p className="mb-4 text-xs text-[#888]">Arrastra para cambiar el orden en que aparecen.</p>
+          <p className="mb-4 text-xs text-[#888]">Usa las flechas para cambiar el orden en que aparecen.</p>
 
           {featuredProducts.length === 0 ? (
             <p className="py-10 text-center text-sm text-[#888]">
               Aún no has destacado ningún producto.
             </p>
           ) : (
-            <ReorderGroup values={featuredProducts} onReorder={setFeaturedProducts} className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2">
               {featuredProducts.map((product, index) => (
-                <ReorderItem
+                <div
                   key={product.id}
-                  value={product}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-black/5 bg-[#fcfcfb] p-3"
+                  className="flex items-center justify-between gap-2 rounded-2xl border border-black/5 bg-[#fcfcfb] p-3"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                    {/* Controles táctiles subir / bajar */}
+                    <div className="flex shrink-0 flex-col items-center">
+                      <button
+                        type="button"
+                        onClick={() => moveFeatured(index, -1)}
+                        disabled={index === 0}
+                        aria-label={`Subir ${product.name}`}
+                        className="flex size-8 items-center justify-center rounded-lg text-[#777] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a] disabled:opacity-25 disabled:hover:bg-transparent"
+                      >
+                        <span className="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_upward</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveFeatured(index, 1)}
+                        disabled={index === featuredProducts.length - 1}
+                        aria-label={`Bajar ${product.name}`}
+                        className="flex size-8 items-center justify-center rounded-lg text-[#777] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a] disabled:opacity-25 disabled:hover:bg-transparent"
+                      >
+                        <span className="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_downward</span>
+                      </button>
+                    </div>
+
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[11px] font-bold text-white">
                       {index + 1}
                     </span>
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
                       {product.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" />
                       ) : (
-                        <span className="material-symbols-outlined text-[14px] text-[#aaa]">image</span>
+                        <span className="material-symbols-outlined text-[14px] text-[#aaa]" aria-hidden="true">image</span>
                       )}
                     </div>
                     <span className="truncate text-sm font-medium text-[#1a1a1a]">{product.name}</span>
@@ -322,13 +382,13 @@ export default function AdminFeaturedPage() {
                     type="button"
                     onClick={() => toggleProduct(product)}
                     aria-label={`Quitar ${product.name} de destacados`}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#aaa] transition-colors hover:bg-[#f4f2f0] hover:text-[#c62828] active:scale-90"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#888] transition-colors hover:bg-[#f4f2f0] hover:text-[#c62828] active:scale-90"
                   >
-                    <span className="material-symbols-outlined text-[17px]">close</span>
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
                   </button>
-                </ReorderItem>
+                </div>
               ))}
-            </ReorderGroup>
+            </div>
           )}
         </div>
       </div>

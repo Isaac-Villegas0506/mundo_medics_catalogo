@@ -24,7 +24,7 @@ export function Skeleton({
 /** Barra superior de la tienda. */
 export function SkeletonTopBar() {
   return (
-    <div className="sticky top-0 z-10 h-14 bg-[#f8f8f6]/95 dark:bg-zinc-950/95 border-b border-black/[0.06] dark:border-white/10">
+    <div className="sticky top-0 z-10 h-14 border-b border-black/[0.06] bg-canvas/95 dark:border-white/10 dark:bg-zinc-950/95">
       <div className="flex h-full items-center justify-between px-4 max-w-[1200px] mx-auto">
         <Skeleton className="h-9 w-9 rounded-full" />
         <Skeleton className="h-4 w-28 rounded-md" />
@@ -92,7 +92,7 @@ export function SkeletonChips({ count = 5 }: { count?: number }) {
 /** Fila de la tabla de productos del panel. */
 export function SkeletonAdminRow() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[auto_3fr_1.5fr_1fr_1.5fr_1fr] gap-4 p-4 md:p-5 items-center border-b border-[#ece9e2] last:border-none">
+    <div className="grid grid-cols-1 items-center gap-4 border-b border-line p-4 last:border-none md:grid-cols-[auto_3fr_1.5fr_1fr_1.5fr_1fr] md:p-5">
       <Skeleton className="hidden md:block h-5 w-5 rounded" />
       <div className="flex items-center gap-4">
         <Skeleton className="h-12 w-12 rounded-xl shrink-0" />
@@ -122,11 +122,6 @@ export function SkeletonAdminList({ count = 6 }: { count?: number }) {
       ))}
     </div>
   );
-}
-
-/** Tarjeta genérica del panel (para el inicio del dashboard). */
-export function SkeletonAdminCard({ className = '' }: { className?: string }) {
-  return <Skeleton className={`rounded-3xl ${className}`} />;
 }
 
 /* ── Piezas del detalle de producto ───────────────────────────────────────── */

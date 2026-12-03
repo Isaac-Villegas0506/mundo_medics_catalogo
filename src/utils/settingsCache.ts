@@ -1,4 +1,5 @@
 export type StoreSettings = Record<string, string>;
+export type SettingsFetcher = () => Promise<{ key: string; value: string }[] | null>;
 
 const TTL_MS = 5 * 60 * 1000; // 5 minutos
 
@@ -15,10 +16,26 @@ export function invalidateSettingsCache() {
 }
 
 /**
+ * Precarga la caché desde datos ya obtenidos en SSR (evita una consulta REST
+ * duplicada durante la hidratación de la portada o ficha de producto).
+ */
+export function seedSettingsCache(data: StoreSettings | null | undefined) {
+  if (!data || Object.keys(data).length === 0) return;
+  if (cached && Date.now() - cached.at < TTL_MS) return;
+  cached = { data, at: Date.now() };
+}
+
+/**
  * Devuelve la configuración de la tienda. Reutiliza el resultado durante 5 min
  * y deduplica llamadas simultáneas para no repetir la consulta.
+ *
+ * Fase 2: lee mediante REST directo (`fetchPublicSettings`) cargado bajo demanda
+ * en lugar de arrastrar el SDK completo de Supabase al bundle inicial.
  */
-export async function getStoreSettings(force = false): Promise<StoreSettings> {
+export async function getStoreSettings(
+  force = false,
+  fetcher?: SettingsFetcher
+): Promise<StoreSettings> {
   const now = Date.now();
 
   if (!force && cached && now - cached.at < TTL_MS) {
@@ -29,17 +46,16 @@ export async function getStoreSettings(force = false): Promise<StoreSettings> {
   }
 
   inFlight = (async () => {
-    // Fase 6: import dinámico para no arrastrar el cliente de Supabase
-    // (auth + realtime) al bundle inicial de las páginas públicas.
-    const { supabase } = await import('@/utils/supabase/client');
-    // Fase 7 (1.9): sólo las columnas necesarias; `id` y `created_at` no se usan.
-    const { data, error } = await supabase.from('settings').select('key, value');
-    if (error || !data) {
+    const load =
+      fetcher ??
+      (await import('@/utils/supabase/publicRest')).fetchPublicSettings;
+    const data = await load();
+    if (!data) {
       // Si falla, devolvemos lo último bueno que tengamos (o vacío).
       return cached?.data ?? {};
     }
     const map = data.reduce<StoreSettings>(
-      (acc, curr: { key: string; value: string }) => ({ ...acc, [curr.key]: curr.value }),
+      (acc, curr) => ({ ...acc, [curr.key]: curr.value }),
       {}
     );
     cached = { data: map, at: Date.now() };

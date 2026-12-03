@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useModalDialog } from '@/hooks/useModalDialog';
 
 interface ImageLightboxProps {
   isOpen: boolean;
@@ -16,20 +17,22 @@ const MIN_SCALE = 1;
 const MAX_SCALE = 4;
 
 /**
- * Visor de imagen a pantalla completa con zoom (Fase 8 / petición del dueño).
+ * Visor de imagen a pantalla completa con zoom (Fase 8 / Fase 4).
  *
- * Se implementa con Pointer Events nativos, sin librerías de gestos:
- *   - Un toque/clic sobre la foto hace zoom en ese punto (y otro lo deshace).
+ * Controles con Pointer Events nativos:
+ *   - Doble toque o doble clic: acerca/aleja en ese punto (sin conflicto con onDoubleClick).
  *   - Rueda del ratón: zoom progresivo.
  *   - Dos dedos: pellizcar para acercar/alejar.
- *   - Con zoom activo, arrastrar desplaza la imagen.
- *   - Sin zoom, deslizar cambia de foto (no interfiere con el arrastre).
- *   - Escape cierra.
- *
- * El desplazamiento se limita para que la imagen no se pierda fuera de pantalla.
+ *   - Con zoom activo, arrastrar desplaza la imagen dentro de los límites.
+ *   - Sin zoom, deslizar horizontalmente cambia de foto.
+ *   - Escape cierra; flechas del teclado cambian de foto.
  */
-export default function ImageLightbox({
-  isOpen,
+export default function ImageLightbox(props: ImageLightboxProps) {
+  if (!props.isOpen || props.images.length === 0) return null;
+  return <ImageLightboxContent {...props} />;
+}
+
+function ImageLightboxContent({
   images,
   index,
   alt,
@@ -38,8 +41,10 @@ export default function ImageLightbox({
 }: ImageLightboxProps) {
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [isPanning, setIsPanning] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const lastPinchDist = useRef(0);
   const panStart = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
@@ -48,41 +53,39 @@ export default function ImageLightbox({
 
   const hasMany = images.length > 1;
   const isZoomed = scale > 1.01;
+  const safeIndex = index >= 0 && index < images.length ? index : 0;
 
-  /* Al cambiar de imagen o al cerrar, se reinicia el zoom. */
-  useEffect(() => {
-    setScale(1);
-    setOffset({ x: 0, y: 0 });
-  }, [index, isOpen]);
+  const { dialogProps } = useModalDialog({
+    isMounted: true,
+    onClose,
+    initialFocusRef: closeBtnRef,
+  });
 
-  /* Bloquea el scroll del documento mientras el visor está abierto. */
-  useEffect(() => {
-    if (!isOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [isOpen]);
+  const changeSlide = useCallback(
+    (nextIndex: number) => {
+      setScale(1);
+      setOffset({ x: 0, y: 0 });
+      setIsPanning(false);
+      onIndexChange(nextIndex);
+    },
+    [onIndexChange]
+  );
 
-  /* Escape cierra; flechas cambian de imagen. */
+  /* Flechas cambian de imagen; Escape lo gestiona el <dialog> nativo sin cerrar el modal padre. */
   useEffect(() => {
-    if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight' && hasMany) onIndexChange((index + 1) % images.length);
-      if (e.key === 'ArrowLeft' && hasMany) onIndexChange((index - 1 + images.length) % images.length);
+      if (e.key === 'ArrowRight' && hasMany) changeSlide((safeIndex + 1) % images.length);
+      if (e.key === 'ArrowLeft' && hasMany) changeSlide((safeIndex - 1 + images.length) % images.length);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, hasMany, index, images.length, onClose, onIndexChange]);
+  }, [hasMany, safeIndex, images.length, changeSlide]);
 
   /** Limita el desplazamiento para que la imagen no salga de la pantalla. */
   const clampOffset = useCallback(
     (x: number, y: number, nextScale: number) => {
       const el = containerRef.current;
       if (!el) return { x, y };
-      // Margen disponible: cuánto se ha "agrandado" la imagen.
       const maxX = (el.clientWidth * (nextScale - 1)) / 2;
       const maxY = (el.clientHeight * (nextScale - 1)) / 2;
       return {
@@ -110,7 +113,6 @@ export default function ImageLightbox({
         return;
       }
 
-      // Al acercar, se desplaza para mantener bajo el dedo el punto tocado.
       const next = clampOffset(-dx * (targetScale - 1), -dy * (targetScale - 1), targetScale);
       setScale(targetScale);
       setOffset(next);
@@ -119,19 +121,21 @@ export default function ImageLightbox({
   );
 
   const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
 
     if (pointers.current.size === 2) {
-      // Empieza el pellizco.
       const [a, b] = Array.from(pointers.current.values());
       lastPinchDist.current = Math.hypot(a.x - b.x, a.y - b.y);
       panStart.current = null;
       swipeStart.current = null;
+      setIsPanning(true);
     } else if (pointers.current.size === 1) {
       swipeStart.current = { x: e.clientX, y: e.clientY };
       if (isZoomed) {
         panStart.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };
+        setIsPanning(true);
       }
     }
   };
@@ -140,7 +144,6 @@ export default function ImageLightbox({
     if (!pointers.current.has(e.pointerId)) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    // Pellizco con dos dedos.
     if (pointers.current.size === 2) {
       const [a, b] = Array.from(pointers.current.values());
       const dist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -159,7 +162,6 @@ export default function ImageLightbox({
       return;
     }
 
-    // Arrastre con zoom activo.
     if (panStart.current && isZoomed) {
       const dx = e.clientX - panStart.current.x;
       const dy = e.clientY - panStart.current.y;
@@ -173,13 +175,27 @@ export default function ImageLightbox({
 
     if (pointers.current.size < 2) lastPinchDist.current = 0;
 
-    // Fin de arrastre.
     if (panStart.current) {
+      const dx = e.clientX - panStart.current.x;
+      const dy = e.clientY - panStart.current.y;
       panStart.current = null;
+      setIsPanning(false);
+
+      // Si apenas se movió con zoom activo, permite doble toque para restablecer zoom.
+      if (Math.hypot(dx, dy) < 12) {
+        const now = Date.now();
+        if (now - lastTapAt.current < 300) {
+          lastTapAt.current = 0;
+          zoomAtPoint(e.clientX, e.clientY, 1);
+          return;
+        }
+        lastTapAt.current = now;
+      }
       return;
     }
 
-    // Toque simple (no pellizco, no arrastre): alterna zoom / cambia de imagen.
+    setIsPanning(false);
+
     if (swipeStart.current) {
       const dx = e.clientX - swipeStart.current.x;
       const dy = e.clientY - swipeStart.current.y;
@@ -187,7 +203,6 @@ export default function ImageLightbox({
       swipeStart.current = null;
 
       if (moved < 12) {
-        // Doble toque para zoom
         const now = Date.now();
         if (now - lastTapAt.current < 300) {
           lastTapAt.current = 0;
@@ -198,18 +213,17 @@ export default function ImageLightbox({
         return;
       }
 
-      // Sin zoom: deslizar cambia de imagen.
       if (!isZoomed && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) && hasMany) {
-        if (dx < 0) onIndexChange((index + 1) % images.length);
-        else onIndexChange((index - 1 + images.length) % images.length);
+        if (dx < 0) changeSlide((safeIndex + 1) % images.length);
+        else changeSlide((safeIndex - 1 + images.length) % images.length);
       }
     }
   };
 
-  /* Rueda del ratón: zoom. Se registra manualmente para poder cancelar el scroll. */
+  /* Rueda del ratón: zoom. */
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || !isOpen) return;
+    if (!el) return;
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
@@ -220,111 +234,123 @@ export default function ImageLightbox({
 
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [isOpen, scale, zoomAtPoint]);
+  }, [scale, zoomAtPoint]);
 
   return (
-    <>
-      {isOpen && (
-        <div
-          className="mm-in fixed inset-0 z-[200] bg-black/95 flex items-center justify-center"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Vista ampliada de ${alt}`}
-          onClick={onClose}
-        >
-          {/* Controles superiores */}
-          <div
-            className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-4 pt-safe"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white">
-              {isZoomed ? `${scale.toFixed(1)}×` : 'Toca o pellizca para acercar'}
-            </span>
+    <dialog
+      {...dialogProps}
+      aria-label={`Vista ampliada de ${alt}`}
+      className="fixed inset-0 m-0 h-dvh w-screen max-w-none overflow-hidden border-0 bg-[#0b0b0c] p-0 text-white backdrop:bg-black"
+    >
+      <div className="flex h-full w-full flex-col">
+        {/* Barra superior: contexto y cierre, fuera del área de la foto. */}
+        <div className="shrink-0 border-b border-white/10 pt-safe">
+          <div className="flex h-16 items-center justify-between gap-3 px-4 md:h-[72px] md:px-6">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                Vista ampliada
+              </p>
+              <p className="mt-0.5 truncate text-sm font-medium text-white/90">{alt}</p>
+            </div>
             <button
+              ref={closeBtnRef}
+              type="button"
               onClick={onClose}
-              aria-label="Cerrar vista ampliada"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 active:scale-90"
+              aria-label="Cerrar visor"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/15 focus-visible:outline-white active:scale-95"
             >
-              <span className="material-symbols-outlined text-[22px]">close</span>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                close
+              </span>
             </button>
           </div>
+        </div>
 
-          {/* Lienzo con la imagen */}
+        {/* Lienzo: la foto es la única protagonista. */}
+        <div className="relative flex min-h-0 flex-1 bg-[#0b0b0c] p-3 md:p-8">
           <div
             ref={containerRef}
-            className="relative h-full w-full touch-none select-none overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
+            className={`relative h-full w-full touch-none select-none overflow-hidden bg-black/40 ${
+              isPanning ? 'cursor-grabbing' : isZoomed ? 'cursor-grab' : 'cursor-zoom-in'
+            }`}
+            onClick={onClose}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            onDoubleClick={(e) => {
-              e.preventDefault();
-              zoomAtPoint(e.clientX, e.clientY, isZoomed ? 1 : 2.5);
-            }}
-            style={{ cursor: isZoomed ? 'grab' : 'zoom-in' }}
+            style={{ touchAction: isZoomed ? 'none' : 'pan-y' }}
           >
             <div
-              className="absolute inset-0 flex items-center justify-center"
+              className={`absolute inset-0 flex items-center justify-center ${
+                isPanning ? '' : 'transition-transform duration-150 ease-out motion-reduce:transition-none'
+              }`}
               style={{
-                transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
-                transition: panStart.current ? 'none' : 'transform 0.18s ease-out',
-                willChange: 'transform',
+                transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
               }}
             >
               <Image
-                src={images[index]}
-                alt={alt}
+                src={images[safeIndex]}
+                alt={`${alt}, imagen ${safeIndex + 1} de ${images.length}`}
                 fill
                 sizes="100vw"
-                className="object-contain pointer-events-none"
+                quality={90}
                 draggable={false}
-                priority
+                onClick={(event) => event.stopPropagation()}
+                className="pointer-events-auto select-none object-contain"
               />
             </div>
           </div>
-
-          {/* Navegación entre imágenes (sólo sin zoom y si hay varias) */}
-          {hasMany && !isZoomed && (
-            <>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onIndexChange((index - 1 + images.length) % images.length);
-                }}
-                aria-label="Imagen anterior"
-                className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 active:scale-90"
-              >
-                <span className="material-symbols-outlined text-[22px]">chevron_left</span>
-              </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onIndexChange((index + 1) % images.length);
-                }}
-                aria-label="Imagen siguiente"
-                className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 active:scale-90"
-              >
-                <span className="material-symbols-outlined text-[22px]">chevron_right</span>
-              </button>
-
-              <div
-                className="absolute bottom-6 left-0 right-0 z-20 flex justify-center gap-1.5 pb-safe"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {images.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => onIndexChange(i)}
-                    aria-label={`Imagen ${i + 1}`}
-                    className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/40'}`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
         </div>
-      )}
-    </>
+
+        {/* Barra inferior: ayudas discretas y navegación sin tapar la imagen. */}
+        <div className="shrink-0 border-t border-white/10 pb-safe">
+          <div className="flex h-16 items-center justify-between gap-3 px-4 md:h-[72px] md:px-6">
+            <div className="flex min-w-0 items-center gap-2 text-[11px] text-white/45">
+              <span
+                className="material-symbols-outlined text-[18px]"
+                style={{ fontVariationSettings: "'wght' 300" }}
+                aria-hidden="true"
+              >
+                zoom_in
+              </span>
+              <span className="truncate">Pellizca para acercar</span>
+              {isZoomed && (
+                <span className="tabular-nums text-white/80">{scale.toFixed(1)}×</span>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {hasMany && (
+                <button
+                  type="button"
+                  onClick={() => changeSlide((safeIndex - 1 + images.length) % images.length)}
+                  aria-label="Imagen anterior"
+                  className="flex size-11 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white active:scale-95"
+                >
+                  <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                    chevron_left
+                  </span>
+                </button>
+              )}
+              <span className="min-w-12 text-center text-[11px] font-medium tabular-nums text-white/60">
+                {safeIndex + 1} / {images.length}
+              </span>
+              {hasMany && (
+                <button
+                  type="button"
+                  onClick={() => changeSlide((safeIndex + 1) % images.length)}
+                  aria-label="Imagen siguiente"
+                  className="flex size-11 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white active:scale-95"
+                >
+                  <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                    chevron_right
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
   );
 }

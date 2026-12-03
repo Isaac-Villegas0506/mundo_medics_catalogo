@@ -2,13 +2,15 @@ import type { MetadataRoute } from 'next';
 import { createPublicClient } from '@/utils/supabase/publicServer';
 
 /**
- * Fase 8 (12.2): sitemap dinámico.
+ * Fase 8 (12.2) / Fase 2: sitemap dinámico con revalidación horaria.
  *
  * Incluye las rutas públicas fijas y una entrada por producto publicado.
  * NO incluye /admin (es privada) ni /login.
  *
  * El catálogo no muestra precios, así que el sitemap no declara ninguno.
  */
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mundo-medics-catalogo.vercel.app').replace(/\/+$/, '');
 
@@ -32,6 +34,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const { data } = await supabase
       .from('products')
       .select('id, created_at')
+      // Fase 1: excluir productos ocultos del sitemap
+      .neq('status', 'Oculto')
       .order('created_at', { ascending: false })
       .limit(1000);
 

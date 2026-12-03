@@ -1,7 +1,15 @@
 import type { Metadata } from 'next';
 import CatalogClient from './CatalogClient';
-import { createPublicClient } from '@/utils/supabase/publicServer';
-import { CARD_FIELDS, PAGE_SIZE } from '@/utils/catalogConstants';
+import {
+  getCachedCategories,
+  getCachedSettings,
+  getCachedCatalogPageZero,
+} from '@/utils/catalogData';
+import {
+  sanitizeGenderFilter,
+  sanitizeSizeFilters,
+  sanitizeAvailabilityFilter,
+} from '@/utils/catalogConstants';
 import type { Product } from '@/types/product';
 
 export const metadata: Metadata = {
@@ -11,66 +19,64 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
-// Fase 5 (9.2): la portada se regenera cada 60 s. Es contenido público y
-// cambia poco, así que servimos HTML ya renderizado y revalidamos por tiempo.
+// Fase 5 (9.2): la portada se regenera cada 60 s. Las consultas internas además
+// están respaldadas por unstable_cache con tag 'catalog' (revalidado al guardar).
 export const revalidate = 60;
 
-async function getInitialData(category?: string) {
-  const supabase = createPublicClient();
-
-  let productsQuery = supabase
-    .from('products')
-    .select(CARD_FIELDS, { count: 'exact' })
-    /* Fase 18: los DESTACADOS van primero.
-       `order_index` es el orden que el dueño define en el panel de destacados,
-       así que los destacados salen en ese orden y por delante del resto.
-       Después se ordena por fecha para que el resto mantenga el criterio
-       anterior (lo más reciente primero). */
-    .order('is_featured', { ascending: false })
-    .order('order_index', { ascending: true })
-    .order('created_at', { ascending: false });
-
-  /* Fase 7 (11.2): el valor viene de `?category=`, que cualquiera puede
-     manipular. `.eq()` escapa el valor, pero se acota la longitud y se recortan
-     los espacios para evitar consultas absurdas. */
+async function getInitialData(
+  category?: string,
+  gender?: string,
+  sizes?: string,
+  available?: string
+) {
   const safeCategory = typeof category === 'string' ? category.trim().slice(0, 80) : '';
+  const targetCategory = safeCategory && safeCategory !== 'Todos' ? safeCategory : 'Todos';
+  const targetGender = sanitizeGenderFilter(gender);
+  const targetSizes = sanitizeSizeFilters(sizes);
+  const availableOnly = sanitizeAvailabilityFilter(available);
 
-  if (safeCategory && safeCategory !== 'Todos') {
-    productsQuery = productsQuery.eq('category', safeCategory);
-  }
-
-  // Las tres consultas van en paralelo (R1 de la Fase 3).
-  const [catResult, settingsResult, prodResult] = await Promise.all([
-    supabase.from('categories').select('id, name').order('order_index', { ascending: true }),
-    supabase.from('settings').select('key, value'),
-    productsQuery.range(0, PAGE_SIZE - 1),
+  // Las tres consultas van en paralelo y cacheadas por 60 s (con tag 'catalog').
+  // Si falla la consulta de productos, NO se cachea el error y se activa Retry UI.
+  const [catRes, settingsRes, prodRes] = await Promise.allSettled([
+    getCachedCategories(),
+    getCachedSettings(),
+    getCachedCatalogPageZero(targetCategory, targetGender, targetSizes, availableOnly),
   ]);
 
-  const settings = (settingsResult.data || []).reduce<Record<string, string>>(
-    (acc, curr: { key: string; value: string }) => ({ ...acc, [curr.key]: curr.value }),
-    {}
-  );
+  const categories = catRes.status === 'fulfilled' ? catRes.value : [];
+  const settings = settingsRes.status === 'fulfilled' ? settingsRes.value : {};
+  const prodOk = prodRes.status === 'fulfilled';
 
   return {
-    categories: (catResult.data || []) as { id: string; name: string }[],
+    categories,
     settings,
-    products: (prodResult.data || []) as unknown as Product[],
-    totalCount: prodResult.count ?? 0,
-    activeCategory: safeCategory && safeCategory !== 'Todos' ? safeCategory : 'Todos',
+    initialError: !prodOk,
+    products: (prodOk ? prodRes.value.products : []) as Product[],
+    totalCount: prodOk ? prodRes.value.totalCount : 0,
+    activeCategory: targetCategory,
+    activeGender: targetGender,
+    activeSizes: targetSizes,
+    availableOnly,
   };
 }
 
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{
+    category?: string;
+    gender?: string;
+    sizes?: string;
+    available?: string;
+  }>;
 }) {
-  /* Fase 13: se eliminó el <Suspense> con el texto "Cargando catálogo…".
-     Ese fallback tapaba al `loading.tsx` del segmento, así que al recargar el
-     usuario veía una frase centrada en vez del esqueleto con la estructura.
-     `loading.tsx` ya cubre la espera con el esqueleto completo de la grilla. */
-  const { category } = await searchParams;
-  const initial = await getInitialData(category);
+  const { category, gender, sizes, available } = await searchParams;
+  const initial = await getInitialData(category, gender, sizes, available);
 
-  return <CatalogClient initial={initial} />;
+  return (
+    <CatalogClient
+      key={`${initial.activeCategory}:${initial.activeGender}:${initial.activeSizes.join(',')}:${initial.availableOnly}`}
+      initial={initial}
+    />
+  );
 }

@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import type { Product } from '@/types/product';
 import ProductBadges from '@/components/ui/ProductBadges';
+import { normalizeColorVariants } from '@/utils/productColor';
 
 interface ProductCardProps {
   product: Product;
@@ -13,109 +14,174 @@ interface ProductCardProps {
   onClick: (product: Product) => void;
 }
 
-export default function ProductCard({ product, index, isFavorite, onToggleFavorite, onClick }: ProductCardProps) {
+/**
+ * Tarjeta editorial del catálogo.
+ *
+ * La foto ocupa todo el marco visible (sin doble contenedor ni relleno interno).
+ * El color tiene estado real: al elegir una muestra se actualiza la foto de la
+ * tarjeta y la etiqueta accesible, sin abrir el modal.
+ */
+export default function ProductCard({
+  product,
+  index,
+  isFavorite,
+  onToggleFavorite,
+  onClick,
+}: ProductCardProps) {
+  const variants = normalizeColorVariants(product);
+  const [colorIndex, setColorIndex] = useState(0);
+  const safeColorIndex = Math.min(colorIndex, Math.max(variants.length - 1, 0));
+  const selectedVariant = variants[safeColorIndex];
+  const displayImage = selectedVariant?.image || product.image_url;
+  const selectedColorLabel = selectedVariant?.name || product.color_name || '';
+  const isOutOfStock = product.status === 'Agotado';
+
   return (
-    <article
-      className="flex flex-col cursor-pointer group h-full transition-transform duration-200 ease-out active:scale-[0.98]"
-      onClick={() => onClick(product)}
-    >
-      {/* Image Card */}
-      <div className="relative w-full aspect-[3/4] bg-white dark:bg-zinc-800 rounded-[18px] overflow-hidden mb-3 border border-black/[0.07] dark:border-white/[0.07] shadow-[0_2px_10px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] transition-shadow duration-300 group-hover:shadow-[0_8px_28px_rgba(0,0,0,0.11)] dark:group-hover:shadow-[0_8px_28px_rgba(0,0,0,0.4)]">
-        {product.image_url ? (
-          <Image
-            alt={product.name}
-            /* Fase 21 (LCP): la animación de entrada quita el LCP.
-               `img-reveal` arranca en opacity:0 y anima 400 ms; el navegador no
-               cuenta un elemento como LCP hasta que es visible. PageSpeed
-               señaló como LCP «Chaqueta San Martín», que estaba en la 4.ª
-               posición y por tanto SÍ llevaba la animación + lazy.
-               Ahora las tarjetas que caben en la primera pantalla (4 en móvil =
-               2 filas de 2) van sin animación y sin lazy. */
-            className={index < 4 ? 'object-contain' : 'object-contain img-reveal'}
-            src={product.image_url}
-            fill
-            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-            /* Next.js 16 deprecó `priority` en favor de `preload` +
-               `fetchPriority` (ver docs de next/image). */
-            preload={index === 0}
-            fetchPriority={index === 0 ? 'high' : 'auto'}
-            /* Fase 21: eager hasta la 4.ª tarjeta (primera pantalla en móvil).
-               Antes sólo las 2 primeras, y el LCP real cayó en la 4.ª. */
-            loading={index < 4 ? 'eager' : 'lazy'}
-          />
-        ) : (
-          <div className="absolute inset-0 bg-[#eeecea] dark:bg-zinc-700 flex items-center justify-center">
-            <span className="text-[#c0c0bb] dark:text-zinc-500 text-xs font-light">Próximamente</span>
-          </div>
-        )}
+    <article className="group flex h-full min-w-0 flex-col">
+      <div className="relative mb-3 aspect-[3/4] w-full overflow-hidden rounded-2xl bg-surface-media ring-1 ring-black/[0.04] dark:bg-zinc-800 dark:ring-white/[0.05]">
+        <button
+          type="button"
+          onClick={() => onClick(product)}
+          aria-label={`Ver ${product.name}${selectedColorLabel ? `, color ${selectedColorLabel}` : ''}`}
+          className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden rounded-2xl focus-visible:outline-offset-[-4px]"
+        >
+          {displayImage ? (
+            <Image
+              key={displayImage}
+              alt={selectedColorLabel ? `${product.name} en ${selectedColorLabel}` : product.name}
+              src={displayImage}
+              fill
+              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+              preload={index === 0}
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              loading={index < 4 ? 'eager' : 'lazy'}
+              className={[
+                'mm-fade-in object-cover object-[center_32%] transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none',
+                '[@media(hover:hover)]:group-hover:scale-[1.025]',
+                isOutOfStock ? 'opacity-80' : '',
+              ].join(' ')}
+            />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center bg-surface-media text-xs font-medium text-ink-muted dark:bg-zinc-700 dark:text-zinc-400">
+              {product.status === 'Próximamente' ? 'Próximamente' : 'Sin imagen'}
+            </span>
+          )}
+        </button>
 
-        {/* Hover overlay sutil (CSS puro: antes era un motion.div por tarjeta) */}
-        <div className="absolute inset-0 bg-black/[0.04] dark:bg-white/[0.04] pointer-events-none opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-
-        {/* Badges on the image */}
         <ProductBadges
           tags={product.tags}
+          status={product.status}
           isFeatured={product.is_featured}
           size="sm"
+          max={2}
+          className="left-2 top-2"
         />
 
-        {/* Favorite button */}
         <button
-          onClick={(e) => onToggleFavorite(e, product.id)}
+          type="button"
+          onClick={(event) => onToggleFavorite(event, product.id)}
           aria-label={isFavorite ? 'Quitar de guardados' : 'Guardar producto'}
           aria-pressed={isFavorite}
-          className="absolute top-2.5 right-2.5 z-10 w-10 h-10 flex items-center justify-center bg-white/90 dark:bg-zinc-800/90 rounded-full transition-transform duration-150 shadow-sm hover:bg-white dark:hover:bg-zinc-700 active:scale-90"
+          className="absolute right-1 top-1 z-20 flex size-11 items-center justify-center rounded-full transition-transform active:scale-90"
         >
           <span
-            className={`material-symbols-outlined text-[18px] transition-colors ${isFavorite ? 'text-[#e57373]' : 'text-[#999] dark:text-zinc-400'}`}
-            style={{ fontVariationSettings: isFavorite ? "'FILL' 1, 'wght' 300" : "'FILL' 0, 'wght' 300" }}
+            className={[
+              'flex size-8 items-center justify-center rounded-full bg-surface/85 shadow-sm backdrop-blur-sm transition-colors dark:bg-zinc-900/80',
+              isFavorite ? 'text-heart' : 'text-ink-secondary dark:text-zinc-300',
+            ].join(' ')}
           >
-            favorite
+            <span
+              key={isFavorite ? 'on' : 'off'}
+              className={`material-symbols-outlined mm-in-pop text-[16px] ${isFavorite ? 'text-heart' : ''}`}
+              style={{ fontVariationSettings: isFavorite ? "'FILL' 1, 'wght' 400" : "'FILL' 0, 'wght' 300" }}
+              aria-hidden="true"
+            >
+              favorite
+            </span>
           </span>
         </button>
       </div>
 
-      {/* Text Content */}
-      <div className="flex flex-col flex-1 px-0.5">
-        <h3 className="font-semibold text-sm text-[#1a1a1a] dark:text-zinc-100 line-clamp-2 leading-snug tracking-[-0.01em]">
-          {product.name}
-        </h3>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-start gap-2">
+          <button
+            type="button"
+            onClick={() => onClick(product)}
+            className="min-w-0 flex-1 rounded-sm text-left focus-visible:outline-offset-2"
+          >
+            <h3 className="line-clamp-2 text-[13px] font-semibold leading-snug tracking-[-0.015em] text-ink [overflow-wrap:break-word] md:text-sm dark:text-zinc-100">
+              {product.name}
+            </h3>
+          </button>
+          <span
+            className="mt-0.5 max-w-[45%] shrink-0 truncate text-right text-[11px] font-medium leading-tight text-ink-muted dark:text-zinc-400"
+            aria-live="polite"
+          >
+            {selectedColorLabel}
+          </span>
+        </div>
 
-        {/* Colors */}
-        {product.color_hex_codes && product.color_hex_codes.length > 0 ? (
-          <div className="flex items-center gap-1 mt-2">
-            {product.color_hex_codes.slice(0, 4).map((hex, idx) => (
-              <div
-                key={idx}
-                className="w-3.5 h-3.5 rounded-full border border-black/[0.12] dark:border-white/[0.12] shadow-sm flex-shrink-0"
-                style={{ backgroundColor: hex }}
-              />
-            ))}
-            {product.color_hex_codes.length > 4 && (
-              <span className="text-[9px] text-[#777] dark:text-zinc-400 font-medium ml-0.5">+{product.color_hex_codes.length - 4}</span>
-            )}
-            {product.color_name && (
-              <span className="text-[10px] text-[#6b6b6b] dark:text-zinc-400 font-normal ml-1 truncate">{product.color_name}</span>
-            )}
-          </div>
-        ) : product.color_name ? (
-          <p className="text-[10px] text-[#6b6b6b] dark:text-zinc-400 mt-1 font-normal truncate">{product.color_name}</p>
-        ) : null}
+        {(variants.length > 0 || (product.sizes && product.sizes.length > 0)) && (
+ <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+ {variants.length > 1 && (
+ <div role="group" aria-label="Colores disponibles" className="flex items-center gap-0.5">
+ {variants.slice(0, 3).map((variant, idx) => {
+ const active = idx === safeColorIndex;
+ return (
+ <button
+ key={`${variant.hex}-${idx}`}
+ type="button"
+ onClick={() => setColorIndex(idx)}
+ aria-label={`Mostrar color ${variant.name}`}
+ aria-pressed={active}
+ title={variant.name}
+ className="group/color flex size-7 items-center justify-center rounded-full transition-colors hover:bg-surface-control dark:hover:bg-zinc-800"
+ >
+ <span
+ className={`block rounded-full border transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
+ active
+ ? 'border-transparent'
+ : 'border-black/[0.14] dark:border-white/[0.16]'
+ }`}
+ style={{
+ width: active ? 16 : 15,
+ height: active ? 16 : 15,
+ backgroundColor: variant.hex,
+ boxShadow: active ? '0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-ink)' : undefined,
+ }}
+ />
+ </button>
+ );
+ })}
+ {variants.length > 3 && (
+ <span className="ml-0.5 text-[10px] font-medium tabular-nums text-ink-subtle">
+ +{variants.length - 3}
+ </span>
+ )}
+ </div>
+ )}
 
-        {/* Sizes */}
-        {product.sizes && product.sizes.length > 0 && (
-          <div className="flex items-center gap-1 mt-2 flex-wrap">
-            {product.sizes.slice(0, 4).map((size, idx) => (
-              <span key={idx} className="text-[10px] font-medium px-2 py-0.5 bg-[#f2f1ef] dark:bg-zinc-800 text-[#555] dark:text-zinc-300 rounded-[5px] border border-black/[0.06] dark:border-white/[0.06]">
-                {size}
-              </span>
-            ))}
-            {product.sizes.length > 4 && (
-              <span className="text-[9px] font-medium text-[#777] dark:text-zinc-400">+{product.sizes.length - 4}</span>
-            )}
-          </div>
-        )}
-      </div>
+ {product.sizes && product.sizes.length > 0 && (
+ <div
+ role="group"
+ aria-label="Tallas disponibles"
+ className="inline-flex h-6 min-w-0 items-stretch divide-x divide-line/80 overflow-hidden rounded-md border border-line/90 bg-surface text-[10px] font-medium leading-none text-ink-muted dark:divide-white/10 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400"
+ >
+ {product.sizes.slice(0, 2).map((size, idx) => (
+ <span key={idx} className="flex items-center px-1.5">
+ {size}
+ </span>
+ ))}
+ {product.sizes.length > 2 && (
+ <span className="flex items-center px-1.5 tabular-nums text-ink-subtle">
+ +{product.sizes.length - 2}
+ </span>
+ )}
+ </div>
+ )}
+ </div>
+)}
+</div>
     </article>
   );
 }

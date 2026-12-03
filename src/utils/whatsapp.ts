@@ -40,3 +40,37 @@ export function buildWhatsappUrl(rawNumber: string | null | undefined, message: 
   if (!number) return '';
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
+
+export interface ProductWhatsappMessageInput {
+  id: string;
+  name: string;
+  isSet?: boolean;
+  selectedSize?: string | null;
+  selectedColorLabel?: string | null;
+  siteUrl?: string;
+}
+
+/** Construye el mensaje de consulta de un producto o set listo para WhatsApp. */
+export function buildProductWhatsappMessage({
+  id,
+  name,
+  isSet = false,
+  selectedSize,
+  selectedColorLabel,
+  siteUrl,
+}: ProductWhatsappMessageInput): string {
+  const baseUrl = (siteUrl ?? process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/+$/, '');
+  let msg = `Hola, estoy interesado en el ${isSet ? 'set completo' : 'producto'}: *${name}*`;
+
+  if (!isSet) {
+    if (selectedSize) {
+      msg += `\n\u2022 Talla: ${selectedSize}`;
+    }
+    if (selectedColorLabel) {
+      msg += `\n\u2022 Color: ${selectedColorLabel}`;
+    }
+  }
+
+  msg += `\n\n\uD83D\uDC49 Ver producto: ${baseUrl}/product?id=${id}&ref=wa2`;
+  return msg;
+}

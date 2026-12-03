@@ -7,31 +7,30 @@ export const metadata: Metadata = {
 };
 
 /**
- * 404 con la identidad del sitio. Fase 7 (11.5/11.8): un producto inexistente
- * o una URL inválida devuelve 404 real (antes devolvía 200).
+ * 404 con identidad visual unificada (Fase 7 / Fase 3).
  */
 export default function NotFound() {
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[#f8f8f6] px-5 text-center">
-      <span className="material-symbols-outlined text-[56px] text-[#ddd] mb-4" aria-hidden="true">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-canvas px-5 text-center">
+      <span className="material-symbols-outlined mb-4 text-[56px] text-line-strong" aria-hidden="true">
         search_off
       </span>
-      <h1 className="text-2xl font-semibold tracking-tight text-[#1a1a1a] mb-2">
+      <h1 className="mb-2 text-2xl font-semibold tracking-tight text-ink">
         No encontramos esta página
       </h1>
-      <p className="text-[#888] mb-8 max-w-sm text-sm leading-relaxed">
+      <p className="mb-8 max-w-sm text-sm leading-relaxed text-ink-muted">
         El producto que buscas ya no existe, fue ocultado, o el enlace está mal escrito.
       </p>
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <Link
           href="/"
-          className="px-6 py-3 bg-[#1a1a1a] text-white rounded-xl font-semibold text-sm hover:bg-[#333] transition-colors active:scale-[0.98]"
+          className="rounded-xl bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink-secondary active:scale-[0.98]"
         >
           Volver al catálogo
         </Link>
         <Link
           href="/categories"
-          className="px-6 py-3 bg-white border border-black/10 text-[#1a1a1a] rounded-xl font-semibold text-sm hover:bg-[#f0f0ee] transition-colors active:scale-[0.98]"
+          className="rounded-xl border border-black/10 bg-surface px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted active:scale-[0.98]"
         >
           Ver colecciones
         </Link>

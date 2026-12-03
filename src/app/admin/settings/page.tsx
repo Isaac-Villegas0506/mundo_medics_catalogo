@@ -9,19 +9,21 @@ import { invalidateSettingsCache } from '@/utils/settingsCache';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
 
+const INITIAL_SETTINGS = {
+  whatsapp_number: '',
+  instagram_url: '',
+  tiktok_url: '',
+  facebook_url: '',
+  show_instagram: 'true',
+  show_tiktok: 'true',
+  show_facebook: 'true',
+  map_iframe_url: '',
+  map_photo_url: '',
+  map_directions_url: '',
+};
+
 export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState({
-    whatsapp_number: '',
-    instagram_url: '',
-    tiktok_url: '',
-    facebook_url: '',
-    show_instagram: 'true',
-    show_tiktok: 'true',
-    show_facebook: 'true',
-    map_iframe_url: '',
-    map_photo_url: '',
-    map_directions_url: '',
-  });
+  const [settings, setSettings] = useState(INITIAL_SETTINGS);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -33,43 +35,42 @@ export default function AdminSettingsPage() {
     body: string;
   } | null>(null);
 
-  const fetchSettings = async (showSpinner = true) => {
-    /* Fase 11: `isLoading` arranca en true, así que el primer render no necesita
-       volver a activarlo (evita setState síncrono dentro del efecto). */
-    if (showSpinner) setIsLoading(true);
-    try {
-      const { data, error } = await supabase.from('settings').select('*');
-      if (!error && data) {
-        const loadedSettings = { ...settings };
-        data.forEach(item => {
-          if (item.key in loadedSettings) {
-            loadedSettings[item.key as keyof typeof settings] = item.value;
-          }
-        });
-        setSettings(loadedSettings);
-      }
-    } catch {
-      console.log('Settings table might not exist yet.');
-    }
-    setIsLoading(false);
-  };
-
-  /* Fase 11: efecto después de la función que usa (evita el error de acceso
-     antes de la declaración). */
   useEffect(() => {
-    fetchSettings(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase.from('settings').select('*');
+        if (!cancelled && !error && data) {
+          const loadedSettings = { ...INITIAL_SETTINGS };
+          data.forEach((item) => {
+            if (item.key in loadedSettings) {
+              loadedSettings[item.key as keyof typeof INITIAL_SETTINGS] = item.value;
+            }
+          });
+          setSettings(loadedSettings);
+        }
+      } catch {
+        console.log('Settings table might not exist yet.');
+      }
+      if (!cancelled) setIsLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleChange = (key: string, value: string) => {
-    let finalValue = value;
+    // Fase 1: NO sanear el map_iframe_url al escribir para no destruir el input;
+    // se valida y normaliza al perder el foco (onBlur) y al guardar.
+    setSettings(prev => ({ ...prev, [key]: value }));
+  };
 
-    // Si el usuario pega el HTML del iframe, extraemos y validamos solo el enlace.
-    if (key === 'map_iframe_url') {
-      finalValue = sanitizeMapEmbedUrl(value);
+  const handleMapBlur = () => {
+    const raw = settings.map_iframe_url || '';
+    if (raw.trim()) {
+      const sanitized = sanitizeMapEmbedUrl(raw);
+      setSettings(prev => ({ ...prev, map_iframe_url: sanitized }));
     }
-
-    setSettings(prev => ({ ...prev, [key]: finalValue }));
   };
 
   const handleSave = async () => {
@@ -77,7 +78,12 @@ export default function AdminSettingsPage() {
     setSaveMessage('');
 
     try {
-      const updates = Object.entries(settings).map(([key, value]) => ({ key, value }));
+      // Fase 1: normalizar map_iframe_url antes de guardar (segunda línea de defensa)
+      const toSave = { ...settings };
+      if (toSave.map_iframe_url) {
+        toSave.map_iframe_url = sanitizeMapEmbedUrl(toSave.map_iframe_url);
+      }
+      const updates = Object.entries(toSave).map(([key, value]) => ({ key, value }));
       const { error } = await supabase.from('settings').upsert(updates, { onConflict: 'key' });
 
       if (error) throw error;
@@ -94,7 +100,7 @@ export default function AdminSettingsPage() {
 
       /* Fase 17: modal de éxito en vez de un texto que desaparecía solo. */
       setDialog({ variant: 'success', title: 'Configuración guardada', body: 'Los cambios ya están visibles en la tienda pública.' });
-    } catch (e) {
+    } catch {
       setDialog({
         variant: 'error',
         title: 'No se pudo guardar',
@@ -135,8 +141,8 @@ export default function AdminSettingsPage() {
   return (
     <main className="flex-1 p-4 md:p-8 w-full max-w-4xl mx-auto flex flex-col gap-6 pb-[100px] md:pb-8">
       
-      {/* Header Sticky */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-5 bg-white/50 backdrop-blur-md p-4 md:px-6 md:py-4 rounded-3xl sticky top-[80px] z-30 shadow-sm border border-black/5">
+      {/* Header — estático en móvil para no robar altura útil; sticky en escritorio bajo la barra */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/95 p-4 md:px-6 md:py-4 rounded-3xl md:sticky md:top-[72px] z-30 shadow-sm border border-black/5">
         <div>
           <h2 className="text-[20px] font-semibold tracking-tight text-[#1a1a1a]">
             Ajustes Generales
@@ -271,6 +277,7 @@ export default function AdminSettingsPage() {
                   rows={3}
                   value={settings.map_iframe_url}
                   onChange={e => handleChange('map_iframe_url', e.target.value)}
+                  onBlur={handleMapBlur}
                   className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white resize-none"
                   placeholder='Copia aquí solo el enlace (src="https://...") del iframe'
                 />

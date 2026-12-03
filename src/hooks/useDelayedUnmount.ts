@@ -20,30 +20,20 @@ import { useEffect, useState } from 'react';
  *   <div className={isLeaving ? 'mm-out-sheet' : 'mm-in-sheet'} />
  */
 export function useDelayedUnmount(open: boolean, durationMs = 220) {
-  const [shouldRender, setShouldRender] = useState(open);
-  const [isLeaving, setIsLeaving] = useState(false);
+  const [keepingMounted, setKeepingMounted] = useState(open);
 
   useEffect(() => {
     if (open) {
-      // Al abrir se monta inmediatamente y se cancela cualquier salida.
-      setShouldRender(true);
-      setIsLeaving(false);
-      return;
+      const id = setTimeout(() => setKeepingMounted(true), 0);
+      return () => clearTimeout(id);
     }
 
-    // Al cerrar: si nunca estuvo montado, no hay nada que animar.
-    if (!shouldRender) return;
-
-    setIsLeaving(true);
-    const timer = setTimeout(() => {
-      setShouldRender(false);
-      setIsLeaving(false);
-    }, durationMs);
-
+    const timer = setTimeout(() => setKeepingMounted(false), durationMs);
     return () => clearTimeout(timer);
-    // `shouldRender` se omite a propósito: sólo interesa reaccionar a `open`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, durationMs]);
 
-  return { shouldRender, isLeaving };
+  return {
+    shouldRender: open || keepingMounted,
+    isLeaving: !open && keepingMounted,
+  };
 }

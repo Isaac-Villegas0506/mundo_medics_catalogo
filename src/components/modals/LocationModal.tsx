@@ -1,7 +1,10 @@
-import React from 'react';
+'use client';
+
+import React, { useRef } from 'react';
 import Image from 'next/image';
 import { sanitizeMapEmbedUrl } from '@/utils/mapUrl';
 import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
+import { useModalDialog } from '@/hooks/useModalDialog';
 
 interface LocationModalProps {
   isOpen: boolean;
@@ -9,100 +12,121 @@ interface LocationModalProps {
   settings: Record<string, string>;
 }
 
+/**
+ * Modal de ubicación de tienda sobre `<dialog>` nativo (Fase 5).
+ */
 export default function LocationModal({ isOpen, onClose, settings }: LocationModalProps) {
-  const iframeUrl = sanitizeMapEmbedUrl(settings.map_iframe_url || '');
-  /* Fase 10: reemplaza a <AnimatePresence>. Mantiene el nodo montado durante
-     la animación de salida (0.24 s) y luego lo desmonta. */
-  const { shouldRender, isLeaving } = useDelayedUnmount(isOpen, 240);
+  const { shouldRender, isLeaving } = useDelayedUnmount(isOpen, 230);
 
   if (!shouldRender) return null;
+  return <LocationDialogContent closing={isLeaving} onClose={onClose} settings={settings} />;
+}
+
+function LocationDialogContent({
+  closing,
+  onClose,
+  settings,
+}: {
+  closing: boolean;
+  onClose: () => void;
+  settings: Record<string, string>;
+}) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const iframeUrl = sanitizeMapEmbedUrl(settings.map_iframe_url || '');
+
+  const { dialogProps } = useModalDialog({
+    isMounted: true,
+    onClose,
+    initialFocusRef: closeBtnRef,
+  });
 
   return (
-    <>
+    <dialog
+      {...dialogProps}
+      aria-labelledby="location-modal-title"
+      className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
+    >
       <div
         onClick={onClose}
-        className={`fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] ${isLeaving ? 'mm-out' : 'mm-in'}`}
-      />
-      <div className="fixed inset-0 pointer-events-none z-[101] flex items-center justify-center p-4">
-            <div
-              className={`bg-white w-[90vw] max-w-[420px] rounded-[24px] shadow-xl pointer-events-auto overflow-hidden flex flex-col max-h-[90dvh] ${isLeaving ? 'mm-out-pop' : 'mm-in-pop'}`}
+        className={`flex h-full w-full items-center justify-center bg-black/45 p-4 backdrop-blur-sm ${
+          closing ? 'mm-out' : 'mm-in'
+        }`}
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className={`flex max-h-[90dvh] w-[90vw] max-w-[420px] flex-col overflow-hidden rounded-[24px] bg-surface shadow-xl ${
+            closing ? 'mm-out-pop' : 'mm-in-pop'
+          }`}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-black/5 p-4">
+            <h3 id="location-modal-title" className="text-lg font-semibold text-ink">
+              Visítanos en Tienda
+            </h3>
+            <button
+              ref={closeBtnRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar ubicación"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-ink-secondary transition-colors hover:bg-surface-hover active:scale-90"
             >
-              {/* Header */}
-              <div className="flex justify-between items-center p-4 border-b border-black/5">
-                <h3 className="font-semibold text-lg text-[#1a1a1a]">Visítanos en Tienda</h3>
-                <button
-                  onClick={onClose}
-                  className="w-11 h-11 flex items-center justify-center bg-[#f4f2f0] hover:bg-[#eceae6] rounded-full text-[#555] transition-colors"
-                >
-                  <span className="material-symbols-outlined text-[20px]">close</span>
-                </button>
-              </div>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+          </div>
 
-              <div className="overflow-y-auto no-scrollbar p-5 flex flex-col gap-5">
-                {/* Image Placeholder */}
-                <div className="w-full h-48 bg-[#f4f2f0] rounded-2xl overflow-hidden relative">
-                  <Image
-                    src={settings.map_photo_url || "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?q=80&w=800&auto=format&fit=crop"}
-                    alt="Mundo Medic's Local"
-                    fill
-                    sizes="(max-width: 768px) 100vw, 480px"
-                    className="object-cover"
-                  />
-                  <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1 rounded-lg shadow-sm text-xs font-semibold text-[#1a1a1a]">
-                    Mundo Medic's
-                  </div>
-                </div>
-
-                {/* Info */}
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm font-medium text-[#1a1a1a] flex items-start gap-2">
-                    <span className="material-symbols-outlined text-[18px] text-[#555]">location_on</span>
-                    <span>Chiclayo, Perú</span>
-                  </p>
-                  <p className="text-xs text-[#888] pl-6">
-                    Encuentra nuestro local principal con los mejores productos médicos.
-                  </p>
-                </div>
-
-                {/* Map */}
-                <div className="w-full h-64 rounded-2xl overflow-hidden border border-black/5 bg-[#f4f2f0]">
-                  {iframeUrl ? (
-                    <iframe 
-                      src={iframeUrl} 
-                      width="100%" 
-                      height="100%" 
-                      style={{ border: 0 }} 
-                      allowFullScreen 
-                      loading="lazy" 
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
-                  ) : (
-                    <iframe 
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.9961485695762!2d-79.84318188922221!3d-6.770321293198234!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x904cef0053e4ce5b%3A0xaf17958120503f79!2sMundo%20Medic&#39;s!5e0!3m2!1ses-419!2spe!4v1781481821993!5m2!1ses-419!2spe" 
-                      width="100%" 
-                      height="100%" 
-                      style={{ border: 0 }} 
-                      allowFullScreen 
-                      loading="lazy" 
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
-                  )}
-                </div>
-              </div>
-
-              {/* Action */}
-              <div className="p-4 border-t border-black/5 bg-[#f8f8f6]">
-                <a 
-                  href={settings.map_directions_url || "https://maps.app.goo.gl/ay9nCUgq9SYtcxGA7"} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 bg-[#1a1a1a] text-white py-3.5 rounded-xl font-semibold hover:bg-[#333] transition-colors shadow-md"
-                >
-                  Ver ruta en Google Maps
-                </a>
+          <div className="no-scrollbar flex flex-col gap-5 overflow-y-auto p-5">
+            <div className="relative h-48 w-full overflow-hidden rounded-2xl bg-surface-muted">
+              <Image
+                src={settings.map_photo_url || "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?q=80&w=800&auto=format&fit=crop"}
+                alt="Mundo Medic's Local"
+                fill
+                sizes="(max-width: 768px) 100vw, 480px"
+                className="object-cover"
+              />
+              <div className="absolute bottom-3 left-3 rounded-lg bg-surface/90 px-3 py-1 text-xs font-semibold text-ink shadow-sm backdrop-blur-md">
+                Mundo Medic&apos;s
               </div>
             </div>
+
+            <div className="flex flex-col gap-1">
+              <p className="flex items-start gap-2 text-sm font-medium text-ink">
+                <span className="material-symbols-outlined text-[18px] text-ink-secondary" aria-hidden="true">location_on</span>
+                <span>Chiclayo, Perú</span>
+              </p>
+              <p className="pl-6 text-xs text-ink-muted">
+                Encuentra nuestro local principal con los mejores productos médicos.
+              </p>
+            </div>
+
+            <div className="h-64 w-full overflow-hidden rounded-2xl border border-black/5 bg-surface-muted">
+              <iframe
+                title="Mapa de ubicación de Mundo Medics"
+                src={
+                  iframeUrl ||
+                  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.9961485695762!2d-79.84318188922221!3d-6.770321293198234!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x904cef0053e4ce5b%3A0xaf17958120503f79!2sMundo%20Medic&#39;s!5e0!3m2!1ses-419!2spe!4v1781481821993!5m2!1ses-419!2spe"
+                }
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
           </div>
-    </>
+
+          <div className="border-t border-black/5 bg-canvas p-4">
+            <a
+              href={settings.map_directions_url || "https://maps.app.goo.gl/ay9nCUgq9SYtcxGA7"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink py-3.5 font-semibold text-white shadow-md transition-colors hover:bg-ink-secondary active:scale-[0.98]"
+            >
+              Ver ruta en Google Maps
+            </a>
+          </div>
+        </div>
+      </div>
+    </dialog>
   );
 }

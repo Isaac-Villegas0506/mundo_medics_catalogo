@@ -1,0 +1,270 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import type { Product } from '@/types/product';
+import type { useSwipeGallery } from '@/hooks/useSwipeGallery';
+
+/**
+ * Toma el color medio de los bordes de la foto para que el lienzo del modal
+ * continúe el fondo de la imagen sin columnas visibles. Es una lectura local
+ * del bitmap ya cargado; si el navegador la bloquea, se conserva el fondo base.
+ */
+function sampleEdgeColor(image: HTMLImageElement): string | null {
+  try {
+    const size = 16;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return null;
+
+    context.drawImage(image, 0, 0, size, size);
+    const { data } = context.getImageData(0, 0, size, size);
+    let red = 0;
+    let green = 0;
+    let blue = 0;
+    let count = 0;
+
+    const addPixel = (x: number, y: number) => {
+      const offset = (y * size + x) * 4;
+      if (data[offset + 3] < 200) return;
+      red += data[offset];
+      green += data[offset + 1];
+      blue += data[offset + 2];
+      count += 1;
+    };
+
+    for (let index = 0; index < size; index += 1) {
+      addPixel(index, 0);
+      addPixel(index, size - 1);
+      addPixel(0, index);
+      addPixel(size - 1, index);
+    }
+
+    if (count === 0) return null;
+    return `rgb(${Math.round(red / count)} ${Math.round(green / count)} ${Math.round(blue / count)})`;
+  } catch {
+    return null;
+  }
+}
+
+interface ProductGalleryProps {
+  images: string[];
+  currentIndex: number;
+  productName: string;
+  status?: Product['status'];
+  onZoom: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onSelectImage: (index: number) => void;
+  swipeHandlers: ReturnType<typeof useSwipeGallery>;
+  variant: 'modal' | 'detail';
+  imageMotionStyle?: React.CSSProperties;
+  children?: React.ReactNode;
+}
+
+/**
+ * Galería compartida de producto.
+ *
+ * La fotografía ocupa el marco completo: no hay marco interno, borde de imagen
+ * ni relleno decorativo. En móvil se recorre deslizando; las miniaturas viven
+ * debajo de la imagen y siguen la selección aunque cambie el color.
+ */
+export default function ProductGallery({
+  images,
+  currentIndex,
+  productName,
+  status,
+  onZoom,
+  onPrev,
+  onNext,
+  onSelectImage,
+  swipeHandlers,
+  variant,
+  imageMotionStyle,
+  children,
+}: ProductGalleryProps) {
+  const isModal = variant === 'modal';
+  const hasMultiple = images.length > 1;
+ const activeImage = images[currentIndex];
+ const [stageTint, setStageTint] = useState<{ src: string; color: string } | null>(null);
+ const stageColor = stageTint?.src === activeImage ? stageTint.color : null;
+  const thumbnailRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const previousIndexRef = useRef(currentIndex);
+
+   useEffect(() => {
+if (previousIndexRef.current === currentIndex) return;
+previousIndexRef.current = currentIndex;
+
+const activeThumb = thumbnailRefs.current[currentIndex];
+if (!activeThumb) return;
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+activeThumb.scrollIntoView({
+behavior: reduceMotion ? 'auto' : 'smooth',
+block: 'nearest',
+inline: 'center',
+});
+  }, [currentIndex]);
+
+  /* En escritorio la imagen ocupa todo el alto disponible menos la tira de
+miniaturas, para que la foto nunca quede recortada por el pie. */
+  const stageClassName = isModal
+? 'mm-modal-stage relative aspect-[3/4] max-h-[54dvh] w-full shrink-0 touch-pan-y overflow-hidden bg-surface-subtle md:aspect-auto md:h-full md:max-h-none md:min-h-0 md:flex-1 md:flex-basis-[calc(100%-64px)]'
+: 'relative aspect-[3/4] w-full touch-pan-y overflow-hidden bg-surface-media md:aspect-auto md:min-h-0 md:flex-basis-[calc(100%-64px)] md:grow md:shrink-0';
+
+  const thumbnails = hasMultiple ? (
+<div className="shrink-0 border-t border-line/70 bg-surface px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900 md:px-4 md:py-3">
+<div
+className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 md:gap-2"
+role="group"
+aria-label="Miniaturas del producto"
+>
+{images.map((image, index) => {
+  const active = index === currentIndex;
+  return (
+    <button
+      key={`thumb-${index}-${image}`}
+      ref={(node) => {
+        thumbnailRefs.current[index] = node;
+      }}
+      type="button"
+      onClick={() => onSelectImage(index)}
+      aria-label={`Ver imagen ${index + 1} de ${images.length}`}
+      aria-pressed={active}
+      className={[
+        'relative aspect-[3/4] w-11 shrink-0 overflow-hidden rounded-lg border-2 bg-surface-media transition-[border-color,box-shadow] duration-200 md:w-[46px]',
+        active
+          ? 'border-ink dark:border-zinc-100'
+          : 'border-transparent ring-1 ring-line hover:border-line-strong dark:ring-white/10 dark:hover:border-white/25',
+      ].join(' ')}
+    >
+      <Image
+        src={image}
+        alt=""
+        fill
+        sizes="56px"
+        quality={70}
+        className="object-cover"
+      />
+    </button>
+  );
+})}
+</div>
+</div>
+  ) : null;
+
+  const stage = (
+<div
+role="group"
+aria-roledescription="carrusel"
+aria-label={productName}
+className={stageClassName}
+ style={isModal && stageColor ? { backgroundColor: stageColor } : undefined}
+{...swipeHandlers}
+>
+{images.length > 0 ? (
+<>
+  <button
+    type="button"
+    style={isModal ? imageMotionStyle : undefined}
+    className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden focus-visible:outline-offset-[-4px]"
+    onClick={onZoom}
+    aria-label={`Ampliar imagen de ${productName}`}
+  >
+    <Image
+      key={`main-${currentIndex}-${images[currentIndex]}`}
+      alt={isModal ? `${productName} - Imagen ${currentIndex + 1}` : productName}
+      className="mm-fade-in pointer-events-none object-contain"
+      src={images[currentIndex]}
+      fill
+      preload
+      fetchPriority="high"
+      quality={90}
+ onLoad={
+ isModal
+ ? (event) => {
+ const color = sampleEdgeColor(event.currentTarget);
+ if (color) setStageTint({ src: images[currentIndex], color });
+ }
+ : undefined
+ }
+      sizes="(max-width: 768px) 100vw, 50vw"
+    />
+  </button>
+
+  {hasMultiple && (
+    <>
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onPrev();
+        }}
+        aria-label="Imagen anterior"
+        className="absolute left-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-white/75 text-ink shadow-sm backdrop-blur-md transition-colors hover:bg-white active:scale-90 md:flex dark:border-white/10 dark:bg-zinc-900/75 dark:text-zinc-100 dark:hover:bg-zinc-800"
+      >
+        <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">
+          chevron_left
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onNext();
+        }}
+        aria-label="Imagen siguiente"
+        className="absolute right-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-white/75 text-ink shadow-sm backdrop-blur-md transition-colors hover:bg-white active:scale-90 md:flex dark:border-white/10 dark:bg-zinc-900/75 dark:text-zinc-100 dark:hover:bg-zinc-800"
+      >
+        <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">
+          chevron_right
+        </span>
+      </button>
+    </>
+  )}
+
+  <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex items-center gap-1.5 rounded-full bg-surface/80 px-2.5 py-1 text-[10px] font-medium text-ink-secondary shadow-sm backdrop-blur-md dark:bg-zinc-900/80 dark:text-zinc-300">
+    <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">
+      zoom_in
+    </span>
+    <span className="hidden md:inline">Ampliar</span>
+  </div>
+
+  {hasMultiple && (
+    <div
+      className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-full bg-surface/80 px-2.5 py-1 text-[10px] font-semibold tabular-nums text-ink-secondary shadow-sm backdrop-blur-md dark:bg-zinc-900/80 dark:text-zinc-300"
+      aria-live="polite"
+    >
+      {currentIndex + 1} / {images.length}
+    </div>
+  )}
+</>
+) : (
+<span className={isModal ? 'text-sm text-ink-muted' : 'text-sm text-ink-muted'}>
+  {status === 'Próximamente' ? 'Próximamente' : 'Sin imagen'}
+</span>
+)}
+
+{children}
+</div>
+  );
+
+  if (!isModal) {
+return (
+<div className="relative bg-surface md:fixed md:bottom-0 md:left-0 md:top-0 md:z-0 md:flex md:h-[100dvh] md:w-1/2 md:flex-col md:border-r md:border-line/70 dark:border-zinc-800 dark:bg-zinc-900">
+{stage}
+{thumbnails}
+</div>
+);
+  }
+
+  return (
+<div className="relative z-0 flex w-full shrink-0 flex-col bg-surface md:h-full md:min-h-0 md:w-[45%] md:shrink-0 md:border-r md:border-line/70 md:grow-0 dark:bg-zinc-900">
+{stage}
+{thumbnails}
+</div>
+  );
+}

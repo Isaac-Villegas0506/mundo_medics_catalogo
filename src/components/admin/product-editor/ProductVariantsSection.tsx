@@ -1,0 +1,230 @@
+'use client';
+
+import React, { useState } from 'react';
+import Image from 'next/image';
+import { AVAILABLE_SIZES, type ColorVariant } from './types';
+
+interface ProductVariantsSectionProps {
+  sizes: string[];
+  colorVariants: ColorVariant[];
+  uploadingColorHex: string | null;
+  onToggleSize: (size: string) => void;
+  onAddColorVariant: (hex: string, name: string) => boolean;
+  onRemoveColorVariant: (hex: string) => void;
+  onRenameColorVariant: (hex: string, name: string) => void;
+  onUploadColorImage: (hex: string, file: File) => void;
+  onRemoveColorImage: (hex: string) => void;
+}
+
+/** Sección de tallas y variantes de color (tono + nombre + foto por color). */
+export default function ProductVariantsSection({
+  sizes,
+  colorVariants,
+  uploadingColorHex,
+  onToggleSize,
+  onAddColorVariant,
+  onRemoveColorVariant,
+  onRenameColorVariant,
+  onUploadColorImage,
+  onRemoveColorImage,
+}: ProductVariantsSectionProps) {
+  const [newColorHex, setNewColorHex] = useState('#000000');
+  const [newColorName, setNewColorName] = useState('');
+
+  const handleAdd = () => {
+    const added = onAddColorVariant(newColorHex, newColorName);
+    if (added) {
+      setNewColorName('');
+      setNewColorHex('#000000');
+    }
+  };
+
+  return (
+    <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+      <h3 className="mb-5 font-semibold text-[#1a1a1a]">Variantes</h3>
+
+      <div className="flex flex-col gap-6">
+        <div>
+          <label className="mb-3 block text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
+            Tallas Disponibles
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {AVAILABLE_SIZES.map((size) => {
+              const active = sizes.includes(size);
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => onToggleSize(size)}
+                  aria-pressed={active}
+                  className={`h-10 w-12 rounded-xl text-sm font-semibold transition-all ${
+                    active
+                      ? 'bg-[#1a1a1a] text-white shadow-sm'
+                      : 'bg-[#f4f2f0] text-[#555] hover:bg-[#eceae6]'
+                  }`}
+                >
+                  {size}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
+            Variantes de color
+          </label>
+          <p className="mb-3 text-[11px] leading-relaxed text-[#999]">
+            Añade un tono, ponle nombre y sube la foto de la prenda en ese color.
+          </p>
+
+          {colorVariants.length > 0 && (
+            <div className="mb-4 flex flex-col gap-2">
+              {colorVariants.map((v) => {
+                const isUploading = uploadingColorHex === v.hex;
+                return (
+                  <div
+                    key={v.hex}
+                    className="flex items-center gap-2.5 rounded-2xl border border-[#ece9e2] bg-white p-2.5"
+                  >
+                    <span
+                      className="size-9 shrink-0 rounded-full border border-black/10 shadow-sm"
+                      style={{ background: v.hex }}
+                      title={v.hex}
+                    />
+
+                    {v.image ? (
+                      <div className="relative shrink-0">
+                        <div className="relative size-9 overflow-hidden rounded-lg border border-black/5 bg-[#f4f2f0]">
+                          <Image src={v.image} alt={`Color ${v.name}`} fill sizes="36px" className="object-cover" />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveColorImage(v.hex)}
+                          aria-label={`Quitar la foto de ${v.name}`}
+                          className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-black text-white shadow-sm"
+                        >
+                          <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                            close
+                          </span>
+                        </button>
+                      </div>
+                    ) : (
+                      <label
+                        className={`flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#f4f2f0] px-2 text-[11px] font-medium text-[#666] transition-colors hover:bg-[#eceae6] ${
+                          isUploading ? 'pointer-events-none opacity-60' : ''
+                        }`}
+                        title="Añadir foto de este color"
+                      >
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          disabled={isUploading}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) onUploadColorImage(v.hex, file);
+                            e.target.value = '';
+                          }}
+                        />
+                        {isUploading ? (
+                          <span className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-[#bbb] border-t-[#555]" />
+                        ) : (
+                          <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                            add_photo_alternate
+                          </span>
+                        )}
+                        {isUploading ? 'Subiendo' : 'Foto'}
+                      </label>
+                    )}
+
+                    <input
+                      type="text"
+                      value={v.name}
+                      onChange={(e) => onRenameColorVariant(v.hex, e.target.value)}
+                      placeholder="Nombre del color"
+                      className="min-w-0 flex-1 rounded-lg border border-transparent bg-[#f8f8f6] px-2.5 py-2 text-[13px] text-[#1a1a1a] outline-none transition-colors focus:border-black/10 focus:bg-white"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => onRemoveColorVariant(v.hex)}
+                      aria-label={`Quitar ${v.name || v.hex}`}
+                      className="flex size-8 shrink-0 items-center justify-center rounded-full text-[#bbb] transition-colors hover:bg-[#fdf3f3] hover:text-[#c62828]"
+                    >
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                        delete
+                      </span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {colorVariants.length === 0 && (
+            <p className="mb-3 rounded-xl bg-[#f8f8f6] px-3 py-2.5 text-[12px] text-[#999]">
+              Aún no hay variantes. Añade la primera abajo.
+            </p>
+          )}
+
+          <div className="rounded-2xl border border-dashed border-[#ddd8d0] bg-[#fcfcfb] p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-black/10 shadow-sm">
+                <div className="absolute inset-0" style={{ backgroundColor: newColorHex }} />
+                <input
+                  type="color"
+                  value={newColorHex}
+                  onChange={(e) => setNewColorHex(e.target.value)}
+                  aria-label="Elegir tono"
+                  className="absolute inset-[-10px] size-16 cursor-pointer border-none opacity-0 outline-none"
+                  title="Elegir tono"
+                />
+              </div>
+
+              <input
+                type="text"
+                value={newColorHex}
+                onChange={(e) => setNewColorHex(e.target.value)}
+                maxLength={7}
+                aria-label="Código hexadecimal"
+                className="w-[92px] shrink-0 rounded-xl bg-white px-3 py-2.5 font-mono text-[13px] uppercase text-[#1a1a1a] outline-none ring-1 ring-[#ece9e2] transition-colors focus:ring-[#1a1a1a]"
+                placeholder="#000000"
+              />
+
+              <input
+                type="text"
+                value={newColorName}
+                onChange={(e) => setNewColorName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAdd();
+                  }
+                }}
+                placeholder="Nombre · ej. Rojo vino"
+                aria-label="Nombre del color"
+                className="min-w-[140px] flex-1 rounded-xl bg-white px-3 py-2.5 text-[13px] text-[#1a1a1a] outline-none ring-1 ring-[#ece9e2] transition-colors focus:ring-[#1a1a1a]"
+              />
+
+              <button
+                type="button"
+                onClick={handleAdd}
+                className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1a1a1a] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#333] active:scale-95"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  add
+                </span>
+                Añadir
+              </button>
+            </div>
+
+            <p className="mt-2 text-[10px] text-[#aaa]">
+              Después de añadirla podrás subir la foto de ese color.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

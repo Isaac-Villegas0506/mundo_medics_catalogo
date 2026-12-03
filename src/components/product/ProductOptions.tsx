@@ -1,0 +1,150 @@
+'use client';
+
+import React from 'react';
+import type { ColorVariant } from '@/utils/productColor';
+
+interface ProductOptionsProps {
+  variants: ColorVariant[];
+  safeColorIndex: number;
+  selectedColorLabel: string;
+  onSelectColor: (index: number) => void;
+  sizes?: string[];
+  selectedSize: string | null;
+  onSelectSize: (size: string) => void;
+  onOpenSizeGuide: () => void;
+  variant: 'modal' | 'detail';
+}
+
+/**
+ * Selectores compartidos de color y talla para modal rápido y ficha de producto (Fase 6).
+ */
+export default function ProductOptions({
+  variants,
+  safeColorIndex,
+  selectedColorLabel,
+  onSelectColor,
+  sizes,
+  selectedSize,
+  onSelectSize,
+  onOpenSizeGuide,
+  variant,
+}: ProductOptionsProps) {
+  const isModal = variant === 'modal';
+
+  return (
+    <>
+      {variants.length > 1 && (
+ <div className={isModal ? 'mb-5' : 'mb-7'}>
+ <span
+ className={`block text-xs font-semibold text-ink-muted ${
+ isModal ? 'mb-1.5 dark:text-zinc-400' : 'mb-2'
+ }`}
+ >
+ Color:{' '}
+ <span
+ className={
+ isModal
+ ? 'ml-1 font-normal text-ink dark:text-zinc-200'
+ : 'font-normal text-ink'
+ }
+ >
+ {selectedColorLabel || '—'}
+ </span>
+ </span>
+ <div role="group" aria-label="Colores disponibles" className="flex flex-wrap gap-1">
+ {variants.map((v, i) => {
+ const hasOwnImage = Boolean(v.image);
+ const isActive = i === safeColorIndex;
+
+ return (
+ <button
+ key={`${v.hex}-${i}`}
+ type="button"
+ onClick={() => onSelectColor(i)}
+ aria-label={
+ isModal && hasOwnImage ? `${v.name} (con foto propia)` : `Color ${v.name}`
+ }
+ aria-pressed={isActive}
+ title={v.name}
+ className="group/color relative flex size-11 items-center justify-center rounded-full transition-colors hover:bg-surface-control dark:hover:bg-zinc-800"
+ >
+ <span
+ className={`block rounded-full border transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
+ isActive
+ ? 'border-transparent'
+ : 'border-black/[0.16] dark:border-white/[0.18]'
+ }`}
+ style={{
+ width: isActive ? 22 : 20,
+ height: isActive ? 22 : 20,
+ backgroundColor: v.hex,
+ boxShadow: isActive
+ ? '0 0 0 3px var(--color-surface), 0 0 0 4px var(--color-ink)'
+ : undefined,
+ }}
+ />
+ {isModal && hasOwnImage && (
+ <span
+ className="absolute bottom-1 right-1 flex size-4 items-center justify-center rounded-full bg-surface shadow-sm dark:bg-zinc-900"
+ aria-hidden="true"
+ >
+ <span className="material-symbols-outlined text-[10px] text-ink dark:text-zinc-200">image</span>
+ </span>
+ )}
+ </button>
+ );
+ })}
+ </div>
+ </div>
+)}
+{sizes && sizes.length > 0 && (
+        <div className={isModal ? undefined : 'mb-7'}>
+          <div className={`flex items-center justify-between ${isModal ? 'mb-2.5' : 'mb-3'}`}>
+            <span
+              className={`block text-xs font-semibold text-ink-muted ${
+                isModal ? 'dark:text-zinc-400' : ''
+              }`}
+            >
+              Talla
+            </span>
+            <button
+              type="button"
+              onClick={onOpenSizeGuide}
+              className={`text-xs font-medium text-ink-muted underline underline-offset-2 transition-colors hover:text-ink ${
+                isModal ? 'dark:text-zinc-400 dark:hover:text-zinc-100' : ''
+              }`}
+            >
+              Guía de tallas
+            </button>
+          </div>
+
+          <div className={`flex flex-wrap ${isModal ? 'gap-2' : 'gap-2.5'}`}>
+            {sizes.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => onSelectSize(s)}
+                aria-pressed={s === selectedSize}
+                className={
+                  isModal
+                    ? `mm-tap h-11 min-w-[44px] rounded-xl px-3 text-sm font-semibold transition-colors ${
+                        s === selectedSize
+                          ? 'bg-ink text-white dark:bg-white dark:text-zinc-900'
+                          : 'bg-surface-control text-ink-secondary hover:bg-surface-hover dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
+                      }`
+                    : `min-w-[44px] rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors active:scale-95 md:py-3 ${
+                        s === selectedSize
+                          ? 'bg-ink text-white shadow-sm'
+                          : 'bg-surface-muted text-ink-secondary hover:bg-surface-hover'
+                      }`
+                }
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

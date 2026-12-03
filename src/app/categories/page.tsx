@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
-import { createPublicClient } from '@/utils/supabase/publicServer';
 import TopAppBar from '@/components/navigation/TopAppBar';
 import BottomNav from '@/components/navigation/BottomNav';
 import CategoryCard from '@/components/ui/CategoryCard';
+import InquiryPanel from '@/components/ui/InquiryPanel';
+import { getCachedCategoriesWithImages, getCachedSettings } from '@/utils/catalogData';
+import SettingsHydrator from '@/components/SettingsHydrator';
 
 export const metadata: Metadata = {
   title: 'Colecciones | Mundo Medics',
@@ -11,74 +13,39 @@ export const metadata: Metadata = {
   alternates: { canonical: '/categories' },
 };
 
-/**
- * Fase 12 — Optimización de Categorías.
- *
- * ANTES: era un Client Component. El HTML inicial llegaba vacío, el navegador
- * tenía que descargar e hidratar React, y sólo entonces se lanzaban DOS
- * consultas SECUENCIALES (categorías → productos por sus imágenes). El resultado
- * era una pantalla en blanco durante todo ese tiempo.
- *
- * AHORA: es un Server Component. Las dos consultas se hacen en paralelo en el
- * servidor y el HTML llega con las colecciones ya pintadas. El navegador no
- * necesita JavaScript para verlas, y con `revalidate` se sirven cacheadas.
- */
 export const revalidate = 60;
 
-interface CategoryCard {
-  id: string;
-  name: string;
-  icon: string | null;
-  featured_product_id: string | null;
-  image_url: string | null;
-}
-
-async function getCategories(): Promise<CategoryCard[]> {
-  const supabase = createPublicClient();
-
-  // Sólo las columnas que usa la pantalla.
-  const { data: categories, error } = await supabase
-    .from('categories')
-    .select('id, name, icon, featured_product_id')
-    .order('order_index', { ascending: true });
-
-  if (error || !categories) return [];
-
-  const featuredIds = categories
-    .map((c) => c.featured_product_id)
-    .filter((id): id is string => Boolean(id));
-
-  if (featuredIds.length === 0) {
-    return categories.map((c) => ({ ...c, image_url: null }));
-  }
-
-  // Una sola consulta extra, no una por categoría.
-  const { data: products } = await supabase
-    .from('products')
-    .select('id, image_url')
-    .in('id', featuredIds);
-
-  const imageById = new Map((products || []).map((p) => [p.id, p.image_url]));
-
-  return categories.map((c) => ({
-    ...c,
-    image_url: c.featured_product_id ? (imageById.get(c.featured_product_id) ?? null) : null,
-  }));
-}
-
 export default async function CategoriesPage() {
-  const categories = await getCategories();
+  const [categoriesRes, settingsRes] = await Promise.allSettled([
+    getCachedCategoriesWithImages(),
+    getCachedSettings(),
+  ]);
+
+  const categories = categoriesRes.status === 'fulfilled' ? categoriesRes.value : [];
+  const settings = settingsRes.status === 'fulfilled' ? settingsRes.value : {};
 
   return (
-    <div className="bg-[#f8f8f6] text-[#1a1a1a] pb-nav min-h-screen font-sans antialiased">
+    <div className="min-h-screen bg-canvas font-sans text-ink antialiased pb-nav">
+      <SettingsHydrator settings={settings} />
       <TopAppBar />
 
-      <main className="pt-6 px-5 max-w-[1200px] mx-auto pb-8">
-        <h1 className="text-[26px] font-semibold tracking-tight mb-6 text-[#1a1a1a]">Colecciones</h1>
+      <main className="mx-auto max-w-[1200px] px-5 pb-8 pt-6">
+        <header className="mb-6 md:mb-8">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+            Explora
+          </p>
+          <h1 className="mt-2 text-balance text-[26px] font-semibold leading-tight tracking-[-0.035em] text-ink md:text-[36px]">
+            Colecciones
+          </h1>
+          <p className="mt-2.5 max-w-[46ch] text-pretty text-[13px] font-normal leading-relaxed text-ink-secondary md:text-sm">
+            Indumentaria médica organizada por tipo de prenda. Entra en una
+            colección y guarda tus favoritas para consultarlas juntas.
+          </p>
+        </header>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
           {categories.length === 0 ? (
-            <div className="col-span-2 md:col-span-3 lg:col-span-4 text-center py-20 text-[#888]">
+            <div className="col-span-2 py-20 text-center text-ink-muted md:col-span-3 lg:col-span-4">
               No hay categorías disponibles.
             </div>
           ) : (
@@ -90,6 +57,7 @@ export default async function CategoriesPage() {
       </main>
 
       <BottomNav />
+      <InquiryPanel />
     </div>
   );
 }

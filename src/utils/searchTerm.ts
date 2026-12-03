@@ -15,11 +15,11 @@
  * incorrectos en lugar de "sin resultados".
  */
 export function sanitizeSearchTerm(raw: string): string {
+  if (!raw) return '';
   return raw
+    .slice(0, 80)
     .trim()
-    // Colapsa espacios múltiples: "  a   b  " → "a b"
     .replace(/\s+/g, ' ')
-    // Quita los caracteres con significado en la sintaxis de PostgREST/LIKE.
-    .replace(/[,()%*.:\\'"]/g, '')
+    .replace(/[,()%*.:'\"]/g, '')
     .trim();
 }
