@@ -6,6 +6,7 @@ import { useWhatsappNumber } from '@/hooks/useWhatsappNumber';
 import { useSwipeGallery } from '@/hooks/useSwipeGallery';
 import { getSelectedColor, getVariantAt, normalizeColorVariants } from '@/utils/productColor';
 import { buildProductWhatsappMessage, buildWhatsappUrl } from '@/utils/whatsapp';
+import { locationLabels } from '@/utils/embroidery';
 import {
   addToInquiry,
   getInquiryServerSnapshot,
@@ -25,6 +26,10 @@ import {
 interface UseProductDetailsOptions {
   product: Product;
   initialIncludedProducts?: IncludedProductSummary[];
+  /** Ubicaciones de bordado elegidas por el cliente (ids). */
+  embroideryLocations?: string[];
+  /** Precio del bordado por prenda, leído de settings. */
+  embroideryPrice?: number;
 }
 
 /**
@@ -32,7 +37,12 @@ interface UseProductDetailsOptions {
  * Centraliza variantes de color, galería prioritaria con swipe, tallas,
  * carga de productos incluidos en sets, favoritos, lista de consulta y WhatsApp.
  */
-export function useProductDetails({ product, initialIncludedProducts }: UseProductDetailsOptions) {
+export function useProductDetails({
+  product,
+  initialIncludedProducts,
+  embroideryLocations,
+  embroideryPrice,
+}: UseProductDetailsOptions) {
   const whatsappNumber = useWhatsappNumber();
   const [selectedSize, setSelectedSize] = useState<string | null>(product.sizes?.[0] || null);
   const [selectedColorIndex, setSelectedColorIndex] = useState<number>(0);
@@ -95,17 +105,37 @@ export function useProductDetails({ product, initialIncludedProducts }: UseProdu
     [variants]
   );
 
-  // Galería combinada dando prioridad al inicio a la foto propia del color activo.
+  /* Galería combinada dando prioridad al inicio a la foto propia del color
+     activo.
+
+     El filtro anterior solo comparaba contra `image_url`, así que una URL
+     repetida DENTRO de `gallery` (o la foto de la variante repetida en otra
+     posición) sobrevivía y la imagen se pintaba dos veces. Ahora se deduplica
+     el arreglo final completo, conservando el orden: la portada sigue primera. */
   const galleryImages = useMemo(() => {
     const base: string[] = [];
     if (product.image_url) base.push(product.image_url);
     if (Array.isArray(product.gallery)) {
-      base.push(...product.gallery.filter((img) => img !== product.image_url));
+      base.push(...product.gallery.filter(Boolean));
     }
     const variantImage = selectedVariant?.image;
-    if (!variantImage) return base;
-    return [variantImage, ...base.filter((img) => img !== variantImage)];
-  }, [product.image_url, product.gallery, selectedVariant?.image]);
+    const ordered = variantImage ? [variantImage, ...base] : base;
+    const deduped = Array.from(new Set(ordered.filter(Boolean)));
+
+    /* Las referencias de bordado se añaden AL FINAL y nunca se mezclan al
+       inicio: la portada sigue siendo la foto real del producto. */
+    const refs = Array.isArray(product.embroidery_reference_images)
+      ? product.embroidery_reference_images.filter(Boolean)
+      : [];
+    return refs.length > 0
+      ? [...deduped, ...refs.filter((r) => !deduped.includes(r))]
+      : deduped;
+  }, [
+    product.image_url,
+    product.gallery,
+    product.embroidery_reference_images,
+    selectedVariant?.image,
+  ]);
 
   const effectiveImageIndex = currentImageIndex < galleryImages.length ? currentImageIndex : 0;
 
@@ -162,9 +192,22 @@ export function useProductDetails({ product, initialIncludedProducts }: UseProdu
       color_name: selectedColorLabel,
       size: selectedSize || undefined,
       image_url: product.image_url,
+      embroidery_locations: embroideryLocations?.length
+        ? locationLabels(embroideryLocations)
+        : undefined,
+      embroidery_price: embroideryLocations?.length ? embroideryPrice : undefined,
     });
     return true;
-  }, [inInquiry, product.id, product.name, product.image_url, selectedColorLabel, selectedSize]);
+  }, [
+    inInquiry,
+    product.id,
+    product.name,
+    product.image_url,
+    selectedColorLabel,
+    selectedSize,
+    embroideryLocations,
+    embroideryPrice,
+  ]);
 
   // URL de WhatsApp lista para el botón principal.
   const whatsappUrl = useMemo(() => {
@@ -174,9 +217,22 @@ export function useProductDetails({ product, initialIncludedProducts }: UseProdu
       isSet: product.is_set,
       selectedSize,
       selectedColorLabel,
+      embroideryLocations: embroideryLocations?.length
+        ? locationLabels(embroideryLocations)
+        : undefined,
+      embroideryPrice: embroideryLocations?.length ? embroideryPrice : undefined,
     });
     return buildWhatsappUrl(whatsappNumber, message);
-  }, [whatsappNumber, product.id, product.name, product.is_set, selectedSize, selectedColorLabel]);
+  }, [
+    whatsappNumber,
+    product.id,
+    product.name,
+    product.is_set,
+    selectedSize,
+    selectedColorLabel,
+    embroideryLocations,
+    embroideryPrice,
+  ]);
 
   return {
     selectedSize,

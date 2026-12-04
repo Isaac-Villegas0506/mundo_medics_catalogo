@@ -20,6 +20,9 @@ const INITIAL_SETTINGS = {
   map_iframe_url: '',
   map_photo_url: '',
   map_directions_url: '',
+  embroidery_price: '5.00',
+  banner_enabled: 'false',
+  banner_text: '',
 };
 
 export default function AdminSettingsPage() {
@@ -184,6 +187,65 @@ export default function AdminSettingsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          {/* Bordado personalizado */}
+          <div className="w-full bg-white rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+            <div>
+              <h3 className="font-semibold text-lg text-[#1a1a1a]">Bordado personalizado</h3>
+              <p className="mt-1 text-xs text-[#6b6b6b]">
+                Se cobra una vez por prenda, sin importar cuántas ubicaciones elija el
+                cliente. Cambiar este valor actualiza la ficha y el mensaje de WhatsApp.
+              </p>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">
+                Precio por prenda (S/)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.50"
+                value={settings.embroidery_price}
+                onChange={e => handleChange('embroidery_price', e.target.value)}
+                className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                placeholder="5.00"
+              />
+            </div>
+          </div>
+
+          {/* Banner superior */}
+          <div className="w-full bg-white rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-semibold text-lg text-[#1a1a1a]">Banner superior</h3>
+                <p className="mt-1 text-xs text-[#6b6b6b]">
+                  Franja informativa encima de la cabecera. Si se deja vacía, no se
+                  muestra aunque esté activada.
+                </p>
+              </div>
+              <label className="flex shrink-0 items-center gap-2 cursor-pointer">
+                <span className="text-xs font-medium text-[#555]">Mostrar</span>
+                <input
+                  type="checkbox"
+                  checked={settings.banner_enabled === 'true'}
+                  onChange={e => handleChange('banner_enabled', e.target.checked ? 'true' : 'false')}
+                  className="w-4 h-4 text-[#1a1a1a] rounded focus:ring-[#1a1a1a] border-gray-300"
+                />
+              </label>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">
+                Texto del banner
+              </label>
+              <input
+                type="text"
+                value={settings.banner_text}
+                onChange={e => handleChange('banner_text', e.target.value)}
+                className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                placeholder="Ej. Atención por WhatsApp de lunes a sábado"
+              />
+            </div>
+          </div>
+
           {/* Contacto */}
           <div className="w-full bg-white rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
             <h3 className="font-semibold text-lg text-[#1a1a1a] mb-2">Contacto General</h3>

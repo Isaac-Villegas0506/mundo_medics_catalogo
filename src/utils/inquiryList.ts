@@ -46,6 +46,10 @@ export interface InquiryItem {
   color_name?: string;
   size?: string;
   image_url?: string | null;
+  /** Ubicaciones de bordado elegidas (ids de `EMBROIDERY_LOCATIONS`). */
+  embroidery_locations?: string[];
+  /** Cargo del bordado para esta prenda, ya calculado. */
+  embroidery_price?: number;
 }
 
 /** Parsea un JSON serializado de lista de consulta tolerando entradas corruptas. */
@@ -120,14 +124,35 @@ export function buildInquiryMessage(items: InquiryItem[]): string {
     if (item.color_name) detalles.push(`Color: ${item.color_name}`);
     if (item.size) detalles.push(`Talla: ${item.size}`);
     const sufijo = detalles.length > 0 ? ` (${detalles.join(' · ')})` : '';
-    return `${i + 1}. ${item.name}${sufijo}`;
+
+    /* El bordado se detalla en su propia línea: el dueño necesita saber qué
+       ubicaciones pidió el cliente y cuánto suma, sin abrir la ficha. */
+    const bordado =
+      item.embroidery_locations && item.embroidery_locations.length > 0
+        ? `\n   Bordado: ${item.embroidery_locations.join(', ')} (+S/ ${(item.embroidery_price ?? 0).toFixed(2)})`
+        : '';
+
+    return `${i + 1}. ${item.name}${sufijo}${bordado}`;
   });
+
+  const conBordado = items.filter(
+    (x) => x.embroidery_locations && x.embroidery_locations.length > 0
+  );
+  const totalBordado = conBordado.reduce((sum, x) => sum + (x.embroidery_price ?? 0), 0);
+
+  const resumen =
+    totalBordado > 0
+      ? `\nBordado personalizado en ${conBordado.length} prenda${conBordado.length === 1 ? '' : 's'}: +S/ ${totalBordado.toFixed(2)}`
+      : '';
 
   return [
     '¡Hola! Quisiera consultar por estos productos:',
     '',
     ...lineas,
+    resumen,
     '',
     `Son ${items.length} producto${items.length === 1 ? '' : 's'}. ¿Me confirmas disponibilidad y precio?`,
-  ].join('\n');
+  ]
+    .filter((line) => line !== '')
+    .join('\n');
 }

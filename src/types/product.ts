@@ -26,6 +26,16 @@ export interface Product {
   customization_options?: string[];
   is_set?: boolean;
   included_products?: string[];
+  /** Público objetivo. Clasificación real, no etiqueta decorativa. */
+  audience?: 'Hombre' | 'Mujer' | 'Unisex' | null;
+  /** ¿El producto admite bordado personalizado? */
+  embroidery_enabled?: boolean;
+  /** Imágenes de referencia del bordado. Nunca sustituyen a la galería. */
+  embroidery_reference_images?: string[];
+  /** Universidad asociada (opcional: los productos generales no tienen). */
+  university_id?: string | null;
+  /** Carreras asociadas (puede ser ninguna, una o varias). */
+  career_ids?: string[];
 }
 
 /** Resumen mínimo de un producto incluido dentro de un set. */

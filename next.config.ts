@@ -21,8 +21,11 @@ const nextConfig: NextConfig = {
     root: process.cwd(),
   },
   images: {
-    // Fase 2: servir AVIF (con fallback WebP) y ampliar TTL de caché optimizada.
-    formats: ["image/avif", "image/webp"],
+    /* El orden importa: Next sirve el primer formato que el navegador acepte.
+       AVIF comprime mejor pero suaviza el detalle fino (el hilo del bordado),
+       así que WebP va primero. AVIF queda como respaldo para navegadores que
+       no acepten WebP. */
+    formats: ["image/webp", "image/avif"],
     // Calidad alta para el logo (lineas finas) y la foto principal del producto.
     qualities: [75, 90],
     minimumCacheTTL: 2678400,

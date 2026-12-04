@@ -22,6 +22,16 @@ export interface ProductFormData {
   customization_options: string[];
   is_set: boolean;
   included_products: string[];
+  /** Público objetivo: clasificación real, no etiqueta. */
+  audience: '' | 'Hombre' | 'Mujer' | 'Unisex';
+  /** ¿Admite bordado personalizado? */
+  embroidery_enabled: boolean;
+  /** Imágenes de referencia del bordado (separadas de la galería). */
+  embroidery_reference_images: string[];
+  /** Universidad asociada (vacío = producto general). */
+  university_id: string;
+  /** Carreras asociadas. */
+  career_ids: string[];
 }
 
 export interface AdminCategoryOption {
@@ -62,3 +72,6 @@ export const AVAILABLE_CUSTOMIZATIONS = [
 ] as const;
 
 export const STATUS_OPTIONS = ['Disponible', 'Agotado', 'Próximamente', 'Oculto'] as const;
+
+/** Público objetivo. Se guarda en `products.audience`. */
+export const AUDIENCE_OPTIONS = ['Hombre', 'Mujer', 'Unisex'] as const;

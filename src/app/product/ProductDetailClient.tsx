@@ -6,12 +6,14 @@ import type { IncludedProductSummary, Product } from '@/types/product';
 import ProductBadges, { AvailabilityNotice, CustomizationLabel } from '@/components/ui/ProductBadges';
 import ProductGallery from '@/components/product/ProductGallery';
 import ProductOptions from '@/components/product/ProductOptions';
+import EmbroiderySelector from '@/components/product/EmbroiderySelector';
 import ProductIncludedSet from '@/components/product/ProductIncludedSet';
 import WhatsappIcon from '@/components/product/WhatsappIcon';
 import InquiryPanel from '@/components/ui/InquiryPanel';
 import SizeGuideModal from '@/components/modals/SizeGuideModal';
 import { useBackToCatalog } from '@/hooks/useBackToCatalog';
 import { useProductDetails } from '@/hooks/useProductDetails';
+import { useEmbroideryPrice } from '@/hooks/useEmbroideryPrice';
 import { seedSettingsCache, type StoreSettings } from '@/utils/settingsCache';
 import { callPublicRpc } from '@/utils/supabase/publicRest';
 
@@ -40,6 +42,12 @@ export default function ProductDetailClient({
     return null;
   });
 
+  /* Bordado: el precio viene de `settings.embroidery_price` y la selección es
+     local a esta ficha. Se cobra UNA vez por prenda, no por ubicación.
+     Se declara ANTES de useProductDetails porque el hook lo consume. */
+  const embroideryPrice = useEmbroideryPrice();
+  const [embroideryLocations, setEmbroideryLocations] = useState<string[]>([]);
+
   const {
     selectedSize,
     setSelectedSize,
@@ -63,7 +71,7 @@ export default function ProductDetailClient({
     setIsLightboxOpen,
     isSizeGuideOpen,
     setIsSizeGuideOpen,
-  } = useProductDetails({ product, initialIncludedProducts });
+  } = useProductDetails({ product, initialIncludedProducts, embroideryLocations, embroideryPrice });
 
   /* Registrar vista de producto via REST keepalive tras idle sin arrastrar el SDK de Supabase. */
   useEffect(() => {
@@ -138,6 +146,7 @@ export default function ProductDetailClient({
         currentIndex={currentImageIndex}
         productName={product.name}
         status={product.status}
+        embroideryImages={product.embroidery_reference_images || []}
         onZoom={() => setIsLightboxOpen(true)}
         onPrev={goPrevImage}
         onNext={goNextImage}
@@ -193,6 +202,17 @@ export default function ProductDetailClient({
             onSelectSize={setSelectedSize}
             onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
           />
+
+          {/* Bordado personalizado: solo si el producto lo admite. */}
+          {product.embroidery_enabled && (
+            <div className="mb-6">
+              <EmbroiderySelector
+                selected={embroideryLocations}
+                onChange={setEmbroideryLocations}
+                unitPrice={embroideryPrice}
+              />
+            </div>
+          )}
 
           {product.care_instructions && (
             <div className="mb-6 flex items-start gap-3 rounded-2xl border border-line bg-surface-subtle p-4 md:p-5">

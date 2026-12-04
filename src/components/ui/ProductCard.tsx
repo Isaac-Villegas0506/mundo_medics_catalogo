@@ -96,6 +96,7 @@ function CatalogProductCard({
               src={displayImage}
               fill
               sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+              quality={90}
               preload={index === 0}
               fetchPriority={index === 0 ? 'high' : 'auto'}
               loading={index < 4 ? 'eager' : 'lazy'}
@@ -279,6 +280,7 @@ function CompactProductCard({
               src={displayImage}
               fill
               sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+              quality={90}
               preload={index === 0}
               fetchPriority={index === 0 ? 'high' : 'auto'}
               loading={index < 4 ? 'eager' : 'lazy'}

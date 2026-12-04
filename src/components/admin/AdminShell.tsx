@@ -11,6 +11,7 @@ const navLinks = [
   { icon: 'dashboard', label: 'Dashboard', href: '/admin' },
   { icon: 'inventory_2', label: 'Productos', href: '/admin/products' },
   { icon: 'category', label: 'Categorías', href: '/admin/categories' },
+  { icon: 'school', label: 'Universidades', href: '/admin/universities' },
   { icon: 'star', label: 'Destacados', href: '/admin/featured' },
   { icon: 'settings', label: 'Ajustes', href: '/admin/settings' },
 ];

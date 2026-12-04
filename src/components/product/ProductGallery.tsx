@@ -62,6 +62,12 @@ interface ProductGalleryProps {
   variant: 'modal' | 'detail';
   imageMotionStyle?: React.CSSProperties;
   children?: React.ReactNode;
+  /**
+   * Imágenes de REFERENCIA de bordado. Se muestran con marco dorado y la
+   * etiqueta «BORDADO PERSONALIZADO» para que el cliente no las confunda con
+   * el producto tal cual se entrega. Nunca se mezclan con la galería normal.
+   */
+  embroideryImages?: string[];
 }
 
 /**
@@ -84,11 +90,12 @@ export default function ProductGallery({
   variant,
   imageMotionStyle,
   children,
+  embroideryImages = [],
 }: ProductGalleryProps) {
   const isModal = variant === 'modal';
   const hasMultiple = images.length > 1;
  const activeImage = images[currentIndex];
- const [stageTint, setStageTint] = useState<{ src: string; color: string } | null>(null);
+ const isEmbroidery = Boolean(activeImage) && embroideryImages.includes(activeImage); const [stageTint, setStageTint] = useState<{ src: string; color: string } | null>(null);
  const stageColor = stageTint?.src === activeImage ? stageTint.color : null;
   const thumbnailRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const previousIndexRef = useRef(currentIndex);
@@ -192,6 +199,20 @@ className={stageClassName}
  }
       sizes="(max-width: 768px) 100vw, 50vw"
     />
+
+    {/* Marco de referencia de bordado: solo cuando la imagen activa es una
+        referencia. No se usa CSS para ocultar nada, es una distinción real. */}
+    {isEmbroidery && (
+      <>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] ring-2 ring-inset ring-[#c9a227]"
+        />
+        <span className="pointer-events-none absolute left-3 top-3 z-20 rounded-md bg-[#c9a227] px-2.5 py-1 text-[10px] font-bold tracking-[0.06em] text-white shadow-sm">
+          BORDADO PERSONALIZADO
+        </span>
+      </>
+    )}
   </button>
 
   {hasMultiple && (

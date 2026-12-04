@@ -13,7 +13,10 @@ import ProductSetSection from '@/components/admin/product-editor/ProductSetSecti
 import ProductBasicInfoSection from '@/components/admin/product-editor/ProductBasicInfoSection';
 import ProductMediaSection from '@/components/admin/product-editor/ProductMediaSection';
 import ProductVariantsSection from '@/components/admin/product-editor/ProductVariantsSection';
+import ProductEmbroiderySection from '@/components/admin/product-editor/ProductEmbroiderySection';
+import ProductClassificationSection from '@/components/admin/product-editor/ProductClassificationSection';
 import ProductSidebarSection from '@/components/admin/product-editor/ProductSidebarSection';
+import { useEmbroideryPrice } from '@/hooks/useEmbroideryPrice';
 import type {
   AdminCategoryOption,
   AdminProductSummary,
@@ -40,6 +43,11 @@ const INITIAL_FORM_DATA: ProductFormData = {
   customization_options: [],
   is_set: false,
   included_products: [],
+  audience: '',
+  embroidery_enabled: false,
+  embroidery_reference_images: [],
+  university_id: '',
+  career_ids: [],
 };
 
 export default function ProductEditorPage() {
@@ -53,27 +61,37 @@ export default function ProductEditorPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [successDialog, setSuccessDialog] = useState(false);
   const [categories, setCategories] = useState<AdminCategoryOption[]>([]);
+  const [universities, setUniversities] = useState<{ id: string; name: string; short_name: string | null }[]>([]);
+  const [careers, setCareers] = useState<{ id: string; name: string; university_id: string | null }[]>([]);
   const [allProducts, setAllProducts] = useState<AdminProductSummary[]>([]);
   const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([]);
+  const [embroideryUploadingFiles, setEmbroideryUploadingFiles] = useState<UploadingFile[]>([]);
   const [uploadingColorHex, setUploadingColorHex] = useState<string | null>(null);
   const [formData, setFormData] = useState<ProductFormData>(INITIAL_FORM_DATA);
+  const embroideryPrice = useEmbroideryPrice();
 
   useEffect(() => {
     let cancelled = false;
     const creatingNew = productId === 'new';
 
     (async () => {
-      const [catRes, prodListRes, productRes] = await Promise.all([
+      const [catRes, prodListRes, productRes, uniRes, careerRes] = await Promise.all([
         supabase.from('categories').select('id, name').order('order_index'),
         supabase.from('products').select('id, name, image_url, color_name'),
         creatingNew
           ? Promise.resolve(null)
           : supabase.from('products').select('*').eq('id', productId).single(),
+        supabase.from('universities').select('id, name, short_name').order('order_index'),
+        supabase.from('careers').select('id, name, university_id').order('order_index'),
       ]);
 
       if (cancelled) return;
       if (catRes.data) setCategories(catRes.data as AdminCategoryOption[]);
       if (prodListRes.data) setAllProducts(prodListRes.data as AdminProductSummary[]);
+      /* Universidades y carreras pueden no existir si la migración 011 aún no
+         se aplicó. En ese caso el formulario sigue funcionando sin ellas. */
+      if (uniRes.data) setUniversities(uniRes.data);
+      if (careerRes.data) setCareers(careerRes.data);
 
       if (productRes) {
         if (productRes.error || !productRes.data) {
@@ -101,6 +119,11 @@ export default function ProductEditorPage() {
           customization_options: data.customization_options || [],
           is_set: data.is_set || false,
           included_products: data.included_products || [],
+          audience: (data.audience as ProductFormData['audience']) || '',
+          embroidery_enabled: data.embroidery_enabled || false,
+          embroidery_reference_images: data.embroidery_reference_images || [],
+          university_id: data.university_id || '',
+          career_ids: data.career_ids || [],
         });
         setLoading(false);
       }
@@ -116,7 +139,7 @@ export default function ProductEditorPage() {
   };
 
   const toggleArrayField = (
-    field: 'sizes' | 'tags' | 'customization_options',
+    field: 'sizes' | 'tags' | 'customization_options' | 'career_ids',
     item: string
   ) => {
     setFormData((prev) => {
@@ -261,6 +284,73 @@ export default function ProductEditorPage() {
     e.target.value = '';
   };
 
+  /**
+   * Subida de imágenes de REFERENCIA de bordado.
+   *
+   * Va a un estado y a un campo distintos de la galería: una referencia nunca
+   * se convierte en portada ni reemplaza una foto del producto.
+   */
+  const handleEmbroideryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const selected = Array.from(files);
+    for (const file of selected) {
+      const validationError = validateImageFile(file);
+      if (validationError) {
+        setFormError(validationError);
+        e.target.value = '';
+        return;
+      }
+    }
+
+    const newFiles: UploadingFile[] = selected.map((file) => ({
+      id: Math.random().toString(36).substring(2, 15),
+      file,
+      progress: 0,
+      url: URL.createObjectURL(file),
+    }));
+
+    setEmbroideryUploadingFiles((prev) => [...prev, ...newFiles]);
+
+    const uploadedUrls: string[] = [];
+    for (const item of newFiles) {
+      const interval = setInterval(() => {
+        setEmbroideryUploadingFiles((prev) =>
+          prev.map((f) =>
+            f.id === item.id ? { ...f, progress: Math.min(f.progress + (Math.random() * 15 + 5), 90) } : f
+          )
+        );
+      }, 300);
+
+      try {
+        const secureUrl = await uploadToImageKit(item.file);
+        uploadedUrls.push(secureUrl);
+      } catch (err) {
+        console.error('Error uploading embroidery reference:', err);
+        setFormError(
+          `No se pudo subir "${item.file.name}". ${err instanceof Error ? err.message : 'Inténtalo de nuevo.'}`
+        );
+      }
+
+      clearInterval(interval);
+      setEmbroideryUploadingFiles((prev) =>
+        prev.map((f) => (f.id === item.id ? { ...f, progress: 100 } : f))
+      );
+      await new Promise((r) => setTimeout(r, 300));
+      setEmbroideryUploadingFiles((prev) => prev.filter((f) => f.id !== item.id));
+      URL.revokeObjectURL(item.url);
+    }
+
+    if (uploadedUrls.length > 0) {
+      setFormData((prev) => ({
+        ...prev,
+        embroidery_reference_images: [...prev.embroidery_reference_images, ...uploadedUrls],
+      }));
+    }
+    e.target.value = '';
+  };
+
   const handleSave = async () => {
     setSaving(true);
     setFormError(null);
@@ -296,13 +386,20 @@ export default function ProductEditorPage() {
       if (v.image) colorImages[v.hex] = v.image;
     }
 
+    /* La galería se deduplica ANTES de persistir: si la misma URL entra dos
+       veces, `image_url` y `gallery` acaban describiendo la misma foto dos
+       veces y la galería pública la pinta duplicada. El orden se conserva,
+       así que la portada sigue siendo la primera foto. */
+    const galeriaLimpia = Array.from(new Set(formData.gallery.filter(Boolean)));
+
     const payload = {
       ...formData,
+      gallery: galeriaLimpia,
       color_name: nombreColor,
       color_variants: variantesLimpias,
       color_hex_codes: hexCodes,
       color_images: colorImages,
-      image_url: formData.gallery.length > 0 ? formData.gallery[0] : null,
+      image_url: galeriaLimpia.length > 0 ? galeriaLimpia[0] : null,
     };
 
     const { data: inserted, error } = isNew
@@ -411,6 +508,27 @@ export default function ProductEditorPage() {
             onRenameColorVariant={renameColorVariant}
             onUploadColorImage={uploadColorImage}
             onRemoveColorImage={removeColorImage}
+          />
+
+          <ProductEmbroiderySection
+            enabled={formData.embroidery_enabled}
+            onToggle={(next) => handleChange('embroidery_enabled', next)}
+            referenceImages={formData.embroidery_reference_images}
+            onUpdateImages={(next) => handleChange('embroidery_reference_images', next)}
+            uploadingFiles={embroideryUploadingFiles}
+            onUpload={handleEmbroideryUpload}
+            unitPrice={embroideryPrice}
+          />
+
+          <ProductClassificationSection
+            audience={formData.audience}
+            onAudienceChange={(next) => handleChange('audience', next)}
+            universityId={formData.university_id}
+            onUniversityChange={(next) => handleChange('university_id', next)}
+            careerIds={formData.career_ids}
+            onToggleCareer={(id) => toggleArrayField('career_ids', id)}
+            universities={universities}
+            careers={careers}
           />
         </div>
 

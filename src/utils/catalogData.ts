@@ -111,7 +111,9 @@ export const getCachedCatalogPageZero = unstable_cache(
     safeCategory: string,
     safeGender: GenderFilter = 'Todos',
     safeSizes: SizeFilter[] = [],
-    availableOnly = false
+    availableOnly = false,
+    universityId: string | null = null,
+    careerId: string | null = null
   ): Promise<{ products: Product[]; totalCount: number }> => {
     const supabase = createPublicClient();
 
@@ -133,6 +135,18 @@ export const getCachedCatalogPageZero = unstable_cache(
 
     if (safeSizes.length > 0) {
       productsQuery = productsQuery.overlaps('sizes', safeSizes);
+    }
+
+    /* Filtro por universidad. Los productos generales (university_id null) NO
+       se excluyen del catálogo: solo dejan de aparecer cuando el cliente filtra
+       explícitamente por una universidad. */
+    if (universityId) {
+      productsQuery = productsQuery.eq('university_id', universityId);
+    }
+
+    /* Filtro por carrera: `career_ids` es un arreglo, así que se usa `contains`. */
+    if (careerId) {
+      productsQuery = productsQuery.contains('career_ids', [careerId]);
     }
 
     if (availableOnly) {

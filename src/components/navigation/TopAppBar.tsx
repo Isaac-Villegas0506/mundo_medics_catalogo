@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import TopBanner from '@/components/navigation/TopBanner';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -65,7 +66,12 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line/80 bg-canvas/85 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70 dark:border-white/10 dark:bg-zinc-950/80">
+    <>
+      {/* Banner informativo: en el flujo, encima de la cabecera. No es fixed,
+          así que no tapa contenido ni provoca saltos de layout. */}
+      <TopBanner />
+
+      <header className="sticky top-0 z-50 border-b border-line/80 bg-canvas/85 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70 dark:border-white/10 dark:bg-zinc-950/80">
       <div className="mx-auto grid h-[72px] max-w-[1240px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:h-[84px] md:px-6">
         {/* Navegación de escritorio */}
         <nav aria-label="Navegación principal" className="hidden items-center gap-7 md:flex">
@@ -208,5 +214,6 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
         </div>
       )}
     </header>
+    </>
   );
 }

@@ -48,6 +48,10 @@ export interface ProductWhatsappMessageInput {
   selectedSize?: string | null;
   selectedColorLabel?: string | null;
   siteUrl?: string;
+  /** Ubicaciones de bordado elegidas, ya en texto legible. */
+  embroideryLocations?: string[];
+  /** Cargo del bordado para esta prenda. */
+  embroideryPrice?: number;
 }
 
 /** Construye el mensaje de consulta de un producto o set listo para WhatsApp. */
@@ -58,6 +62,8 @@ export function buildProductWhatsappMessage({
   selectedSize,
   selectedColorLabel,
   siteUrl,
+  embroideryLocations,
+  embroideryPrice,
 }: ProductWhatsappMessageInput): string {
   const baseUrl = (siteUrl ?? process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/+$/, '');
   let msg = `Hola, estoy interesado en el ${isSet ? 'set completo' : 'producto'}: *${name}*`;
@@ -68,6 +74,15 @@ export function buildProductWhatsappMessage({
     }
     if (selectedColorLabel) {
       msg += `\n\u2022 Color: ${selectedColorLabel}`;
+    }
+  }
+
+  /* El bordado se cobra una vez por prenda: se listan las ubicaciones y se
+     muestra el cargo, sin multiplicarlo por zona. */
+  if (embroideryLocations && embroideryLocations.length > 0) {
+    msg += `\n\u2022 Bordado personalizado: ${embroideryLocations.join(', ')}`;
+    if (embroideryPrice && embroideryPrice > 0) {
+      msg += ` (+S/ ${embroideryPrice.toFixed(2)})`;
     }
   }
 
