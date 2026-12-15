@@ -34,36 +34,41 @@ interface CategoryCard {
 }
 
 async function getCategories(): Promise<CategoryCard[]> {
-  const supabase = createPublicClient();
+  try {
+    const supabase = createPublicClient();
 
-  // Sólo las columnas que usa la pantalla.
-  const { data: categories, error } = await supabase
-    .from('categories')
-    .select('id, name, icon, featured_product_id')
-    .order('order_index', { ascending: true });
+    // Sólo las columnas que usa la pantalla.
+    const { data: categories, error } = await supabase
+      .from('categories')
+      .select('id, name, icon, featured_product_id')
+      .order('order_index', { ascending: true });
 
-  if (error || !categories) return [];
+    if (error || !categories) return [];
 
-  const featuredIds = categories
-    .map((c) => c.featured_product_id)
-    .filter((id): id is string => Boolean(id));
+    const featuredIds = categories
+      .map((c) => c.featured_product_id)
+      .filter((id): id is string => Boolean(id));
 
-  if (featuredIds.length === 0) {
-    return categories.map((c) => ({ ...c, image_url: null }));
+    if (featuredIds.length === 0) {
+      return categories.map((c) => ({ ...c, image_url: null }));
+    }
+
+    // Una sola consulta extra, no una por categoría.
+    const { data: products } = await supabase
+      .from('products')
+      .select('id, image_url')
+      .in('id', featuredIds);
+
+    const imageById = new Map((products || []).map((p) => [p.id, p.image_url]));
+
+    return categories.map((c) => ({
+      ...c,
+      image_url: c.featured_product_id ? (imageById.get(c.featured_product_id) ?? null) : null,
+    }));
+  } catch {
+    // Sin configuración de Supabase o sin red: lista vacía, sin romper el build.
+    return [];
   }
-
-  // Una sola consulta extra, no una por categoría.
-  const { data: products } = await supabase
-    .from('products')
-    .select('id, image_url')
-    .in('id', featuredIds);
-
-  const imageById = new Map((products || []).map((p) => [p.id, p.image_url]));
-
-  return categories.map((c) => ({
-    ...c,
-    image_url: c.featured_product_id ? (imageById.get(c.featured_product_id) ?? null) : null,
-  }));
 }
 
 export default async function CategoriesPage() {

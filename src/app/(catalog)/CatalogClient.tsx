@@ -36,6 +36,8 @@ export interface CatalogInitialData {
   products: Product[];
   totalCount: number;
   activeCategory: string;
+  /** true si la carga inicial del servidor falló o faltó configuración. */
+  loadError?: boolean;
 }
 
 /**
@@ -55,7 +57,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   const [totalCount, setTotalCount] = useState(initial.totalCount);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState(Boolean(initial.loadError));
   const [reloadKey, setReloadKey] = useState(0);
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);

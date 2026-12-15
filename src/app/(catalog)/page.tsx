@@ -16,7 +16,25 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 async function getInitialData(category?: string) {
-  const supabase = createPublicClient();
+  const safeCategory = typeof category === 'string' ? category.trim().slice(0, 80) : '';
+
+  const empty = {
+    categories: [] as { id: string; name: string }[],
+    settings: {} as Record<string, string>,
+    products: [] as Product[],
+    totalCount: 0,
+    activeCategory: safeCategory && safeCategory !== 'Todos' ? safeCategory : 'Todos',
+    loadError: true,
+  };
+
+  let supabase;
+  try {
+    supabase = createPublicClient();
+  } catch {
+    // Sin configuración de Supabase (por ejemplo, un build local sin .env):
+    // la página se renderiza en modo error, no se inventan datos.
+    return empty;
+  }
 
   let productsQuery = supabase
     .from('products')
@@ -33,31 +51,38 @@ async function getInitialData(category?: string) {
   /* Fase 7 (11.2): el valor viene de `?category=`, que cualquiera puede
      manipular. `.eq()` escapa el valor, pero se acota la longitud y se recortan
      los espacios para evitar consultas absurdas. */
-  const safeCategory = typeof category === 'string' ? category.trim().slice(0, 80) : '';
-
   if (safeCategory && safeCategory !== 'Todos') {
     productsQuery = productsQuery.eq('category', safeCategory);
   }
 
-  // Las tres consultas van en paralelo (R1 de la Fase 3).
-  const [catResult, settingsResult, prodResult] = await Promise.all([
-    supabase.from('categories').select('id, name').order('order_index', { ascending: true }),
-    supabase.from('settings').select('key, value'),
-    productsQuery.range(0, PAGE_SIZE - 1),
-  ]);
+  try {
+    // Las tres consultas van en paralelo (R1 de la Fase 3).
+    const [catResult, settingsResult, prodResult] = await Promise.all([
+      supabase.from('categories').select('id, name').order('order_index', { ascending: true }),
+      supabase.from('settings').select('key, value'),
+      productsQuery.range(0, PAGE_SIZE - 1),
+    ]);
 
-  const settings = (settingsResult.data || []).reduce<Record<string, string>>(
-    (acc, curr: { key: string; value: string }) => ({ ...acc, [curr.key]: curr.value }),
-    {}
-  );
+    // Si falla la consulta de productos, la tienda muestra el estado de error
+    // con «Reintentar» en lugar de un catálogo vacío que parece real.
+    const loadError = Boolean(prodResult.error);
 
-  return {
-    categories: (catResult.data || []) as { id: string; name: string }[],
-    settings,
-    products: (prodResult.data || []) as unknown as Product[],
-    totalCount: prodResult.count ?? 0,
-    activeCategory: safeCategory && safeCategory !== 'Todos' ? safeCategory : 'Todos',
-  };
+    const settings = (settingsResult.data || []).reduce<Record<string, string>>(
+      (acc, curr: { key: string; value: string }) => ({ ...acc, [curr.key]: curr.value }),
+      {}
+    );
+
+    return {
+      categories: (catResult.data || []) as { id: string; name: string }[],
+      settings,
+      products: loadError ? [] : ((prodResult.data || []) as unknown as Product[]),
+      totalCount: loadError ? 0 : (prodResult.count ?? 0),
+      activeCategory: safeCategory && safeCategory !== 'Todos' ? safeCategory : 'Todos',
+      loadError,
+    };
+  } catch {
+    return empty;
+  }
 }
 
 export default async function CatalogPage({

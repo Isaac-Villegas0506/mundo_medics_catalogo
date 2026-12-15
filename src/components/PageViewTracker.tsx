@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { supabase } from '@/utils/supabase/client';
 
 /**
  * Fase 33 — Registro de visitas a la tienda pública.
@@ -32,12 +31,17 @@ export default function PageViewTracker() {
       // Sin sessionStorage se registra igualmente: mejor contar de más que nada.
     }
 
-    // `void` porque no hay nada que hacer con el resultado; si falla el registro
-    // (red, RLS) no debe afectar a la experiencia del visitante.
-    void supabase.rpc('log_page_view', { p_path: pathname }).then(
-      () => {},
-      () => {}
-    );
+    // Import diferido: la portada NO debe cargar Supabase en su paquete inicial
+    // (Fase 5/6). Si falla el registro (red, RLS, entorno sin configurar) no
+    // debe afectar a la experiencia del visitante.
+    void (async () => {
+      try {
+        const { supabase } = await import('@/utils/supabase/client');
+        await supabase.rpc('log_page_view', { p_path: pathname });
+      } catch {
+        /* silencioso: una métrica nunca rompe la tienda */
+      }
+    })();
   }, [pathname]);
 
   return null;
