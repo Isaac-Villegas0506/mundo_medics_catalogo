@@ -8,23 +8,30 @@ interface CatalogFiltersProps {
   categories: { id: string; name: string }[];
   activeCategory: string;
   activeGender: GenderFilter;
+  universities?: { id: string; name: string; short_name: string | null; logo_url?: string | null }[];
+  activeUniversity?: string;
   advancedCount: number;
   onCategoryChange: (category: string) => void;
   onGenderChange: (gender: GenderFilter) => void;
+  onUniversityChange?: (universityId: string) => void;
   onOpenAdvanced: () => void;
 }
 
 /**
- * Barra única de filtros: categorías y género comparten el mismo lenguaje visual
- * y los filtros avanzados viven detrás de una acción explícita.
+ * Barra única de filtros: categorías, público objetivo y universidades comparten
+ * el mismo lenguaje visual y los filtros avanzados viven detrás de una acción
+ * explícita.
  */
 export default function CatalogFilters({
   categories,
   activeCategory,
   activeGender,
+  universities = [],
+  activeUniversity = '',
   advancedCount,
   onCategoryChange,
   onGenderChange,
+  onUniversityChange,
   onOpenAdvanced,
 }: CatalogFiltersProps) {
   return (
@@ -100,6 +107,42 @@ export default function CatalogFilters({
           )}
         </button>
       </div>
+
+      {universities.length > 0 && onUniversityChange && (
+        <div className="mt-1.5 flex items-center gap-2">
+          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+            Universidad
+          </span>
+          <div className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
+            <FilterChip
+              size="sm"
+              active={!activeUniversity}
+              onClick={() => onUniversityChange('')}
+            >
+              Todas
+            </FilterChip>
+            {universities.map((uni) => (
+              <FilterChip
+                key={uni.id}
+                size="sm"
+                active={activeUniversity === uni.id}
+                onClick={() => onUniversityChange(uni.id)}
+              >
+                {uni.logo_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={uni.logo_url}
+                    alt=""
+                    className="size-4 shrink-0 rounded-sm object-contain"
+                    loading="lazy"
+                  />
+                )}
+                {uni.short_name || uni.name}
+              </FilterChip>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

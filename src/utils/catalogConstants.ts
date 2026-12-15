@@ -7,7 +7,7 @@
 
 /** Columnas que pinta una tarjeta de producto. */
 export const CARD_FIELDS =
-  'id, name, category, image_url, color_name, color_hex_codes, color_variants, sizes, tags, is_featured, is_set, status';
+  'id, name, category, image_url, color_name, color_hex_codes, color_variants, sizes, tags, is_featured, is_set, status, audience, university_id';
 
 /** Tamaño de página del catálogo. */
 export const PAGE_SIZE = 16;
@@ -24,8 +24,12 @@ export function isPubliclyVisible(status?: string | null): boolean {
   return !status || status !== HIDDEN_STATUS;
 }
 
-/** Opciones de filtro por género disponibles en la portada del catálogo. */
-export const GENDER_FILTERS = ['Todos', 'Varón', 'Mujer', 'Unisex'] as const;
+/**
+ * Opciones de filtro por público objetivo disponibles en la portada.
+ * Es una CLASIFICACIÓN real (columna `products.audience`), no una etiqueta:
+ * las etiquetas decorativas ya no incluyen Varón/Mujer/Unisex.
+ */
+export const GENDER_FILTERS = ['Todos', 'Hombre', 'Mujer', 'Unisex'] as const;
 export type GenderFilter = (typeof GENDER_FILTERS)[number];
 
 /** Normaliza el parámetro ?gender= de la URL tolerando mayúsculas, alias y valores inválidos. */
@@ -37,7 +41,7 @@ export function sanitizeGenderFilter(raw?: string | null): GenderFilter {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
-  if (normalized === 'varon' || normalized === 'hombre') return 'Varón';
+  if (normalized === 'varon' || normalized === 'hombre') return 'Hombre';
   if (normalized === 'mujer' || normalized === 'dama') return 'Mujer';
   if (normalized === 'unisex') return 'Unisex';
   return 'Todos';
@@ -71,6 +75,7 @@ export function sanitizeAvailabilityFilter(raw?: string | string[] | null): bool
 export interface CatalogFilterOptions {
   sizes?: readonly string[];
   availableOnly?: boolean;
+  universityId?: string | null;
 }
 
 /** Construye la ruta de catálogo combinando los filtros activos sin parámetros vacíos. */
@@ -85,6 +90,7 @@ export function buildCatalogHref(
   const sizes = sanitizeSizeFilters(options.sizes?.join(',') ?? null);
   if (sizes.length > 0) params.set('sizes', sizes.join(','));
   if (options.availableOnly) params.set('available', '1');
+  if (options.universityId) params.set('university', options.universityId);
   const qs = params.toString();
   return qs ? `/?${qs}` : '/';
 }

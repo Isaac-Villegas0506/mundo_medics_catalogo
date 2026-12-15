@@ -32,7 +32,7 @@ const INITIAL_FORM_DATA: ProductFormData = {
   category: '',
   status: 'Disponible',
   action_text: 'Consultar',
-  sizes: ['S', 'M', 'L', 'XL'],
+  sizes: [],
   color_name: '',
   color_hex_codes: [],
   color_images: {},
@@ -361,6 +361,20 @@ export default function ProductEditorPage() {
       return;
     }
 
+    /* Tallas: no se preseleccionan; el administrador debe elegir al menos una. */
+    if (!formData.sizes || formData.sizes.length === 0) {
+      setFormError('Elige al menos una talla disponible antes de guardar el producto.');
+      setSaving(false);
+      return;
+    }
+
+    /* Público objetivo: clasificación obligatoria (ya no es una etiqueta). */
+    if (!formData.audience) {
+      setFormError('Indica para quién es el producto: Hombre, Mujer o Unisex.');
+      setSaving(false);
+      return;
+    }
+
     const variantesLimpias = formData.color_variants
       .filter((v) => v.hex && v.name.trim())
       .map((v) => ({ hex: v.hex, name: v.name.trim(), image: v.image || '' }));
@@ -392,8 +406,16 @@ export default function ProductEditorPage() {
        así que la portada sigue siendo la primera foto. */
     const galeriaLimpia = Array.from(new Set(formData.gallery.filter(Boolean)));
 
+    /* El público objetivo ya no es una etiqueta: si un producto antiguo aún
+       trae «Varón»/«Mujer»/«Unisex» en `tags`, se limpia al guardar. */
+    const ETIQUETAS_GENERO = ['Varón', 'Hombre', 'Mujer', 'Unisex'];
+    const etiquetasLimpias = (formData.tags || []).filter(
+      (t) => !ETIQUETAS_GENERO.includes(t)
+    );
+
     const payload = {
       ...formData,
+      tags: etiquetasLimpias,
       gallery: galeriaLimpia,
       color_name: nombreColor,
       color_variants: variantesLimpias,

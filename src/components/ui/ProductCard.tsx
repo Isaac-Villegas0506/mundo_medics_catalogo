@@ -20,16 +20,16 @@ interface ProductCardProps {
   variant?: 'catalog' | 'compact';
 }
 
-/** Etiquetas que ya se representan con la píldora de género. */
-const GENDER_TAGS = ['Varón', 'Mujer', 'Unisex'] as const;
+/** Etiquetas antiguas de género que ya no se pintan como badge. */
+const LEGACY_GENDER_TAGS = ['Varón', 'Hombre', 'Mujer', 'Unisex'] as const;
 
 /**
- * Colores de género originales del catálogo: rosa para Mujer, azul para Varón.
- * Se mantienen tal cual, solo cambia la forma (píldora discreta).
+ * Colores de género originales del catálogo: rosa para Mujer, azul para Hombre.
+ * El valor sale de `product.audience` (clasificación real), no de `tags`.
  */
 const GENDER_STYLES: Record<string, string> = {
   Mujer: 'bg-rose-soft text-rose border-rose/20',
-  Varón: 'bg-sky-soft text-sky border-sky/20',
+  Hombre: 'bg-sky-soft text-sky border-sky/20',
   Unisex: 'bg-surface-muted text-ink-secondary border-line',
 };
 
@@ -66,13 +66,13 @@ function CatalogProductCard({
   const selectedColorLabel = selectedVariant?.name || product.color_name || '';
   const isOutOfStock = product.status === 'Agotado';
 
-  const gender = GENDER_TAGS.find((tag) => product.tags?.includes(tag));
-  /* 'Disponible' no es una etiqueta de diseño: se filtra para que no se pinte
-     como badge gris sobre la foto. El estado real (Agotado/Próximamente) lo
-     sigue aportando ProductBadges. */
-  const visibleTags = (product.tags || []).filter(
-    (tag) => tag !== 'Disponible' && !(GENDER_TAGS as readonly string[]).includes(tag)
+  /* El público objetivo es una clasificación (`audience`), no una etiqueta.
+     Se cae a las etiquetas antiguas solo si el producto aún no tiene audience. */
+  const legacyGender = (product.tags || []).find((tag) =>
+    (LEGACY_GENDER_TAGS as readonly string[]).includes(tag)
   );
+  const gender =
+    product.audience || (legacyGender === 'Varón' ? 'Hombre' : legacyGender) || null;
 
   const sizes = product.sizes || [];
   const shownSizes = sizes.slice(0, MAX_SIZES);
@@ -113,7 +113,7 @@ function CatalogProductCard({
           )}
         </button>
 
-        {gender && (
+        {gender && GENDER_STYLES[gender] && (
           <span
             className={`pointer-events-none absolute left-2 top-2 z-20 rounded-full border px-2 py-[3px] text-[10px] font-semibold leading-none ${GENDER_STYLES[gender]}`}
           >
@@ -298,7 +298,9 @@ function CompactProductCard({
         </button>
 
         <ProductBadges
-          tags={product.tags}
+          tags={(product.tags || []).filter(
+            (tag) => !(LEGACY_GENDER_TAGS as readonly string[]).includes(tag)
+          )}
           status={product.status}
           isFeatured={product.is_featured}
           size="sm"

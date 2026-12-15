@@ -52,12 +52,14 @@ const LocationModal = dynamic(() => import('@/components/modals/LocationModal'),
 export interface CatalogInitialData {
   categories: { id: string; name: string }[];
   settings: Record<string, string>;
+  universities: { id: string; name: string; short_name: string | null; logo_url?: string | null }[];
   products: Product[];
   totalCount: number;
   activeCategory: string;
   activeGender: GenderFilter;
   activeSizes: SizeFilter[];
   availableOnly: boolean;
+  activeUniversity: string;
   /** Fase 1: true si Supabase falló durante el SSR (mostrar botón Reintentar). */
   initialError?: boolean;
 }
@@ -74,9 +76,13 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   const [activeGender, setActiveGender] = useState<GenderFilter>(initial.activeGender || 'Todos');
   const [activeSizes, setActiveSizes] = useState<SizeFilter[]>(initial.activeSizes || []);
   const [availableOnly, setAvailableOnly] = useState(initial.availableOnly ?? false);
+  const [activeUniversity, setActiveUniversity] = useState(initial.activeUniversity || '');
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const filtersSheet = useDelayedUnmount(isFiltersOpen, 230);
   const [categories] = useState<{ id: string; name: string }[]>(initial.categories);
+  const [universities] = useState<
+    { id: string; name: string; short_name: string | null; logo_url?: string | null }[]
+  >(initial.universities || []);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResetKey, setSearchResetKey] = useState(0);
 
@@ -118,7 +124,8 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     nextCategory: string,
     nextGender: GenderFilter,
     nextSizes: SizeFilter[] = activeSizes,
-    nextAvailableOnly: boolean = availableOnly
+    nextAvailableOnly: boolean = availableOnly,
+    nextUniversity: string = activeUniversity
   ) => {
     window.history.replaceState(
       null,
@@ -126,6 +133,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       buildCatalogHref(nextCategory, nextGender, {
         sizes: nextSizes,
         availableOnly: nextAvailableOnly,
+        universityId: nextUniversity,
       })
     );
   };
@@ -140,6 +148,11 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     syncCatalogUrl(activeCategory, gender);
   };
 
+  const changeUniversity = (universityId: string) => {
+    setActiveUniversity(universityId);
+    syncCatalogUrl(activeCategory, activeGender, activeSizes, availableOnly, universityId);
+  };
+
   const applyAdvancedFilters = (values: AdvancedFilterValues) => {
     setActiveSizes(values.sizes);
     setAvailableOnly(values.availableOnly);
@@ -152,9 +165,10 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     setActiveGender('Todos');
     setActiveSizes([]);
     setAvailableOnly(false);
+    setActiveUniversity('');
     setSearchQuery('');
     setSearchResetKey((k) => k + 1);
-    syncCatalogUrl('Todos', 'Todos', [], false);
+    syncCatalogUrl('Todos', 'Todos', [], false, '');
   };
 
   const toggleFavorite = (e: React.MouseEvent, productId: string) => {
@@ -199,8 +213,11 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         query = query.eq('category', activeCategory);
       }
       if (activeGender !== 'Todos') {
-        query = query.contains('tags', [activeGender]);
-    }
+        query = query.eq('audience', activeGender);
+      }
+      if (activeUniversity) {
+        query = query.eq('university_id', activeUniversity);
+      }
     if (activeSizes.length > 0) {
       query = query.overlaps('sizes', activeSizes);
     }
@@ -213,7 +230,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       }
       return query.range(from, from + PAGE_SIZE - 1);
     },
-    [activeCategory, activeGender, activeSizes, availableOnly, searchQuery]
+    [activeCategory, activeGender, activeSizes, availableOnly, activeUniversity, searchQuery]
   );
 
   // Primera página. Se salta la carga inicial: esos datos ya vienen del servidor.
@@ -289,6 +306,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     activeGender !== 'Todos' ||
     activeSizes.length > 0 ||
     availableOnly ||
+    Boolean(activeUniversity) ||
     searchQuery.trim().length > 0;
 
   return (
@@ -304,9 +322,12 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         categories={categories}
         activeCategory={activeCategory}
         activeGender={activeGender}
+        universities={universities}
+        activeUniversity={activeUniversity}
         advancedCount={activeSizes.length + (availableOnly ? 1 : 0)}
         onCategoryChange={changeCategory}
         onGenderChange={changeGender}
+        onUniversityChange={changeUniversity}
         onOpenAdvanced={() => setIsFiltersOpen(true)}
       />
 

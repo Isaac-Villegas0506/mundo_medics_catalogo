@@ -49,6 +49,18 @@ function sampleEdgeColor(image: HTMLImageElement): string | null {
   }
 }
 
+/** Clave de comparación de URL: sin query ni hash (misma foto, otra transformación). */
+function imageKey(url: string): string {
+  return url.split('#')[0].split('?')[0].trim();
+}
+
+/** ¿La imagen activa es una referencia de bordado? Compara por URL normalizada. */
+function isEmbroideryReference(activeImage: string | undefined, references: string[]): boolean {
+  if (!activeImage || references.length === 0) return false;
+  const key = imageKey(activeImage);
+  return references.some((ref) => imageKey(ref) === key);
+}
+
 interface ProductGalleryProps {
   images: string[];
   currentIndex: number;
@@ -95,7 +107,8 @@ export default function ProductGallery({
   const isModal = variant === 'modal';
   const hasMultiple = images.length > 1;
  const activeImage = images[currentIndex];
- const isEmbroidery = Boolean(activeImage) && embroideryImages.includes(activeImage); const [stageTint, setStageTint] = useState<{ src: string; color: string } | null>(null);
+ const isEmbroidery = isEmbroideryReference(activeImage, embroideryImages);
+ const [stageTint, setStageTint] = useState<{ src: string; color: string } | null>(null);
  const stageColor = stageTint?.src === activeImage ? stageTint.color : null;
   const thumbnailRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const previousIndexRef = useRef(currentIndex);
@@ -118,8 +131,8 @@ inline: 'center',
   /* En escritorio la imagen ocupa todo el alto disponible menos la tira de
 miniaturas, para que la foto nunca quede recortada por el pie. */
   const stageClassName = isModal
-? 'mm-modal-stage relative aspect-[3/4] max-h-[54dvh] w-full shrink-0 touch-pan-y overflow-hidden bg-surface-subtle md:aspect-auto md:h-full md:max-h-none md:min-h-0 md:flex-1 md:flex-basis-[calc(100%-64px)]'
-: 'relative aspect-[3/4] w-full touch-pan-y overflow-hidden bg-surface-media md:aspect-auto md:min-h-0 md:flex-basis-[calc(100%-64px)] md:grow md:shrink-0';
+? 'mm-modal-stage relative aspect-[3/4] max-h-[54dvh] w-full shrink-0 touch-pan-y overflow-hidden bg-surface-subtle md:aspect-auto md:h-full md:max-h-none md:min-h-0 md:flex-1 md:flex-basis-[calc(100%-112px)]'
+: 'relative aspect-[3/4] w-full touch-pan-y overflow-hidden bg-surface-media md:aspect-auto md:min-h-0 md:flex-basis-[calc(100%-112px)] md:grow md:shrink-0';
 
   const thumbnails = hasMultiple ? (
 <div className="shrink-0 border-t border-line/70 bg-surface px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900 md:px-4 md:py-3">
@@ -141,7 +154,7 @@ aria-label="Miniaturas del producto"
       aria-label={`Ver imagen ${index + 1} de ${images.length}`}
       aria-pressed={active}
       className={[
-        'relative aspect-[3/4] w-11 shrink-0 overflow-hidden rounded-lg border-2 bg-surface-media transition-[border-color,box-shadow] duration-200 md:w-[46px]',
+        'relative aspect-[3/4] w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-surface-media transition-[border-color,box-shadow] duration-200 md:w-16',
         active
           ? 'border-ink dark:border-zinc-100'
           : 'border-transparent ring-1 ring-line hover:border-line-strong dark:ring-white/10 dark:hover:border-white/25',
@@ -151,7 +164,7 @@ aria-label="Miniaturas del producto"
         src={image}
         alt=""
         fill
-        sizes="56px"
+        sizes="72px"
         quality={70}
         className="object-cover"
       />
@@ -206,9 +219,9 @@ className={stageClassName}
       <>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] ring-2 ring-inset ring-[#c9a227]"
+          className="pointer-events-none absolute inset-0 z-10 ring-2 ring-inset ring-[#c9a227]"
         />
-        <span className="pointer-events-none absolute left-3 top-3 z-20 rounded-md bg-[#c9a227] px-2.5 py-1 text-[10px] font-bold tracking-[0.06em] text-white shadow-sm">
+        <span className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-md bg-[#c9a227] px-2.5 py-1 text-[10px] font-bold tracking-[0.06em] text-white shadow-sm">
           BORDADO PERSONALIZADO
         </span>
       </>

@@ -53,14 +53,16 @@ export interface UploadingFile {
   url: string;
 }
 
+/**
+ * Etiquetas decorativas del producto. El público objetivo (Hombre/Mujer/Unisex)
+ * NO es una etiqueta: es una clasificación real en `products.audience` y se
+ * elige en la sección «Clasificación».
+ */
 export const AVAILABLE_TAGS = [
   'Nuevo',
   'Tendencia',
   'Oferta',
   'Destacado',
-  'Varón',
-  'Mujer',
-  'Unisex',
 ] as const;
 
 export const AVAILABLE_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Única'] as const;

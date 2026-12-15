@@ -130,7 +130,10 @@ function ModalContent({
 
   const {
     selectedSize,
-    setSelectedSize,
+    selectSize,
+    sizeMissing,
+    sizeError,
+    setSizeError,
     variants,
     safeColorIndex,
     selectedColorLabel,
@@ -224,6 +227,7 @@ function ModalContent({
                 currentIndex={currentImageIndex}
                 productName={product.name}
                 status={product.status}
+                embroideryImages={product.embroidery_reference_images || []}
                 onZoom={() => setIsLightboxOpen(true)}
                 onPrev={goPrevImage}
                 onNext={goNextImage}
@@ -307,8 +311,9 @@ function ModalContent({
                     onSelectColor={selectColor}
                     sizes={product.sizes}
                     selectedSize={selectedSize}
-                    onSelectSize={setSelectedSize}
+                    onSelectSize={selectSize}
                     onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+                    sizeError={sizeError}
                   />
 
                   {product.embroidery_enabled && (
@@ -390,6 +395,16 @@ function ModalContent({
                   <WhatsappIcon className="h-4 w-4" />
                   <span className="truncate">Consultar</span>
                 </a>
+              ) : sizeMissing ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSizeError('Elige una talla disponible para consultar este producto.');
+                  }}
+                  className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-surface-skeleton px-2 text-[13px] font-semibold text-ink-muted md:text-sm"
+                >
+                  Consultar
+                </button>
               ) : (
                 <span className="flex h-12 min-w-0 flex-1 cursor-not-allowed items-center justify-center rounded-2xl bg-surface-skeleton px-2 text-[13px] font-semibold text-ink-muted md:text-sm">
                   Consultar

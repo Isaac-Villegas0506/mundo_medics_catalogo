@@ -50,7 +50,10 @@ export default function ProductDetailClient({
 
   const {
     selectedSize,
-    setSelectedSize,
+    selectSize,
+    sizeMissing,
+    sizeError,
+    setSizeError,
     variants,
     safeColorIndex,
     selectedColorLabel,
@@ -199,8 +202,9 @@ export default function ProductDetailClient({
             onSelectColor={selectColor}
             sizes={product.sizes}
             selectedSize={selectedSize}
-            onSelectSize={setSelectedSize}
+            onSelectSize={selectSize}
             onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+            sizeError={sizeError}
           />
 
           {/* Bordado personalizado: solo si el producto lo admite. */}
@@ -246,6 +250,16 @@ export default function ProductDetailClient({
                 <WhatsappIcon className="h-5 w-5" />
                 <span className="truncate">{product.action_text || 'Consultar'}</span>
               </a>
+            ) : sizeMissing ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setSizeError('Elige una talla disponible para consultar este producto.')
+                }
+                className="flex min-w-0 flex-1 items-center justify-center truncate rounded-2xl bg-surface-skeleton py-3.5 text-base font-semibold text-ink-muted md:py-4"
+              >
+                {product.action_text || 'Consultar'}
+              </button>
             ) : (
               <span className="flex min-w-0 flex-1 cursor-not-allowed items-center justify-center truncate rounded-2xl bg-surface-skeleton py-3.5 text-base font-semibold text-ink-muted md:py-4">
                 {product.action_text || 'Consultar'}

@@ -88,6 +88,31 @@ export const getCachedCategoriesWithImages = unstable_cache(
   { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'categories'] }
 );
 
+export const getCachedUniversities = unstable_cache(
+  async (): Promise<
+    { id: string; name: string; short_name: string | null; logo_url: string | null }[]
+  > => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('universities')
+      .select('id, name, short_name, logo_url')
+      .eq('is_active', true)
+      .order('order_index', { ascending: true });
+
+    if (error) {
+      throw new Error(`universities query failed: ${error.message}`);
+    }
+    return (data || []) as {
+      id: string;
+      name: string;
+      short_name: string | null;
+      logo_url: string | null;
+    }[];
+  },
+  ['catalog-universities'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'universities'] }
+);
+
 export const getCachedSettings = unstable_cache(
   async (): Promise<Record<string, string>> => {
     const supabase = createPublicClient();
@@ -130,7 +155,7 @@ export const getCachedCatalogPageZero = unstable_cache(
     }
 
     if (safeGender && safeGender !== 'Todos') {
-      productsQuery = productsQuery.contains('tags', [safeGender]);
+      productsQuery = productsQuery.eq('audience', safeGender);
     }
 
     if (safeSizes.length > 0) {

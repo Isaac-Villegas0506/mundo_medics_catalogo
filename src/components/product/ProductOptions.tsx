@@ -14,6 +14,8 @@ interface ProductOptionsProps {
   onSelectSize: (size: string) => void;
   onOpenSizeGuide: () => void;
   variant: 'modal' | 'detail';
+  /** Mensaje de error cuando falta elegir talla. */
+  sizeError?: string | null;
 }
 
 /**
@@ -29,6 +31,7 @@ export default function ProductOptions({
   onSelectSize,
   onOpenSizeGuide,
   variant,
+  sizeError,
 }: ProductOptionsProps) {
   const isModal = variant === 'modal';
 
@@ -144,6 +147,20 @@ export default function ProductOptions({
               </button>
             ))}
           </div>
+
+          {sizeError && (
+            <p
+              role="alert"
+              className={`mt-2 flex items-start gap-1.5 text-xs font-medium text-danger ${
+                isModal ? '' : 'text-[13px]'
+              }`}
+            >
+              <span className="material-symbols-outlined mt-px text-[15px] shrink-0" aria-hidden="true">
+                error
+              </span>
+              <span>{sizeError}</span>
+            </p>
+          )}
         </div>
       )}
     </>

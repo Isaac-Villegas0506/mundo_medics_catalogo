@@ -59,22 +59,16 @@ export default function ProductClassificationSection({
         producto general puede quedarse sin universidad.
       </p>
 
-      {/* Público objetivo */}
+      {/* Público objetivo: clasificación obligatoria, no una etiqueta */}
       <fieldset className="mb-5">
         <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
-          Público objetivo
+          Público objetivo <span className="text-[#c62828]">*</span>
         </legend>
+        <p className="mb-2.5 text-[11px] text-[#6b6b6b]">
+          ¿Para quién es la prenda? Es una clasificación del producto, no una
+          etiqueta: el cliente la usa para filtrar en el catálogo.
+        </p>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => onAudienceChange('')}
-            aria-pressed={audience === ''}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-              audience === '' ? 'bg-[#1a1a1a] text-white' : 'bg-[#f4f2f0] text-[#555] hover:bg-[#eceae6]'
-            }`}
-          >
-            Sin especificar
-          </button>
           {AUDIENCE_OPTIONS.map((option) => (
             <button
               key={option}
@@ -91,6 +85,11 @@ export default function ProductClassificationSection({
             </button>
           ))}
         </div>
+        {!audience && (
+          <p className="mt-2 text-[11px] font-medium text-[#c62828]">
+            Elige Hombre, Mujer o Unisex antes de guardar.
+          </p>
+        )}
       </fieldset>
 
       {/* Universidad */}

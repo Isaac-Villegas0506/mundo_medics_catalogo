@@ -23,6 +23,15 @@ import {
   toggleFavoriteStorage,
 } from '@/utils/favorites';
 
+/**
+ * Clave de comparación de una URL de imagen: sin query ni hash, para que la
+ * misma foto servida con distintos parámetros de transformación (ImageKit)
+ * cuente como una sola imagen.
+ */
+export function normalizeImageKey(url: string): string {
+  return url.split('#')[0].split('?')[0].trim();
+}
+
 interface UseProductDetailsOptions {
   product: Product;
   initialIncludedProducts?: IncludedProductSummary[];
@@ -44,7 +53,12 @@ export function useProductDetails({
   embroideryPrice,
 }: UseProductDetailsOptions) {
   const whatsappNumber = useWhatsappNumber();
-  const [selectedSize, setSelectedSize] = useState<string | null>(product.sizes?.[0] || null);
+  /* La talla NO se preselecciona: el cliente debe elegirla. Si no lo hace, el
+     aviso de talla pendiente se muestra al intentar consultar. */
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  /* Aviso de talla pendiente: se activa cuando el cliente intenta consultar
+     sin haber elegido talla. Se limpia en cuanto elige una. */
+  const [sizeError, setSizeError] = useState<string | null>(null);
   const [selectedColorIndex, setSelectedColorIndex] = useState<number>(0);
   const [currentImageIndex, setCurrentImageIndex] = useState<number>(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -105,13 +119,27 @@ export function useProductDetails({
     [variants]
   );
 
+  /* ¿El producto obliga a elegir talla? Solo si tiene tallas declaradas. */
+  const requiresSize = (product.sizes?.length ?? 0) > 0;
+  const sizeMissing = requiresSize && !selectedSize;
+
+  /** Elige talla y limpia el aviso de talla pendiente. */
+  const selectSize = useCallback((size: string) => {
+    setSelectedSize(size);
+    setSizeError(null);
+  }, []);
+
   /* Galería combinada dando prioridad al inicio a la foto propia del color
      activo.
 
      El filtro anterior solo comparaba contra `image_url`, así que una URL
      repetida DENTRO de `gallery` (o la foto de la variante repetida en otra
      posición) sobrevivía y la imagen se pintaba dos veces. Ahora se deduplica
-     el arreglo final completo, conservando el orden: la portada sigue primera. */
+     el arreglo final completo, conservando el orden: la portada sigue primera.
+
+     La comparación se hace sobre la URL normalizada (sin query ni hash): la
+     misma foto servida con distintos parámetros de transformación de ImageKit
+     es la misma imagen y no debe pintarse dos veces. */
   const galleryImages = useMemo(() => {
     const base: string[] = [];
     if (product.image_url) base.push(product.image_url);
@@ -120,16 +148,26 @@ export function useProductDetails({
     }
     const variantImage = selectedVariant?.image;
     const ordered = variantImage ? [variantImage, ...base] : base;
-    const deduped = Array.from(new Set(ordered.filter(Boolean)));
+
+    const seen = new Set<string>();
+    const deduped: string[] = [];
+    for (const url of ordered) {
+      if (!url) continue;
+      const key = normalizeImageKey(url);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(url);
+    }
 
     /* Las referencias de bordado se añaden AL FINAL y nunca se mezclan al
-       inicio: la portada sigue siendo la foto real del producto. */
+       inicio: la portada sigue siendo la foto real del producto. Si la
+       referencia es la misma foto que ya está en la galería (misma URL
+       normalizada), no se repite. */
     const refs = Array.isArray(product.embroidery_reference_images)
       ? product.embroidery_reference_images.filter(Boolean)
       : [];
-    return refs.length > 0
-      ? [...deduped, ...refs.filter((r) => !deduped.includes(r))]
-      : deduped;
+    const uniqueRefs = refs.filter((r) => !seen.has(normalizeImageKey(r)));
+    return uniqueRefs.length > 0 ? [...deduped, ...uniqueRefs] : deduped;
   }, [
     product.image_url,
     product.gallery,
@@ -186,6 +224,10 @@ export function useProductDetails({
       removeFromInquiry(product.id);
       return false;
     }
+    if (sizeMissing) {
+      setSizeError('Elige una talla disponible antes de añadir el producto.');
+      return false;
+    }
     addToInquiry({
       id: product.id,
       name: product.name,
@@ -205,12 +247,14 @@ export function useProductDetails({
     product.image_url,
     selectedColorLabel,
     selectedSize,
+    sizeMissing,
     embroideryLocations,
     embroideryPrice,
   ]);
 
   // URL de WhatsApp lista para el botón principal.
   const whatsappUrl = useMemo(() => {
+    if (sizeMissing) return '';
     const message = buildProductWhatsappMessage({
       id: product.id,
       name: product.name,
@@ -229,6 +273,7 @@ export function useProductDetails({
     product.name,
     product.is_set,
     selectedSize,
+    sizeMissing,
     selectedColorLabel,
     embroideryLocations,
     embroideryPrice,
@@ -237,6 +282,12 @@ export function useProductDetails({
   return {
     selectedSize,
     setSelectedSize,
+    selectSize,
+    requiresSize,
+    sizeMissing,
+    sizeError,
+    setSizeError,
+    clearSizeError: () => setSizeError(null),
     variants,
     safeColorIndex,
     selectedVariant,

@@ -102,10 +102,15 @@ export default function ProductBadges({
   const statusMeta = status ? STATUS_STYLES[status] : undefined;
   const visibleTags: string[] = [];
 
+  /* El público objetivo (Hombre/Mujer/Unisex) es una clasificación, no un
+     badge: si un producto antiguo aún lo trae en `tags`, no se pinta aquí. */
+  const LEGACY_GENDER_TAGS = ['Varón', 'Hombre', 'Mujer', 'Unisex'];
+
   if (tags && tags.length > 0) {
     const remainingSlots = Math.max(max - (statusMeta ? 1 : 0), 0);
     for (const t of tags) {
       if (t === 'Destacado') continue;
+      if (LEGACY_GENDER_TAGS.includes(t)) continue;
       if (visibleTags.length >= remainingSlots) break;
       visibleTags.push(t);
     }
