@@ -17,6 +17,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   images: {
+    /* Las imágenes de ImageKit se piden directo a su CDN con calidad 90
+       (o el original para el visor) para no recomprimirlas dos veces.
+       Ver src/utils/imageLoader.ts. */
+    loader: "custom",
+    loaderFile: "./src/utils/imageLoader.ts",
+    // Next 16 solo permite las calidades de esta lista.
+    qualities: [75, 90, 95, 100],
     remotePatterns: [
       {
         protocol: "https",

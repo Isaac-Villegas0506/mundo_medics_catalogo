@@ -245,6 +245,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
               className="object-contain pointer-events-none"
               src={allImages[currentImageIndex]}
               fill
+              quality={95}
               sizes="(max-width: 768px) 100vw, 50vw"
               preload
               fetchPriority="high"

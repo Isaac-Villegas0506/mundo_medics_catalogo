@@ -276,10 +276,13 @@ export default function ImageLightbox({
                 src={images[index]}
                 alt={alt}
                 fill
+                /* Calidad 100: el cargador entrega el archivo original de
+                   ImageKit para que el zoom se vea nítido. */
+                quality={100}
                 sizes="100vw"
                 className="object-contain pointer-events-none"
                 draggable={false}
-                priority
+                preload
               />
             </div>
           </div>

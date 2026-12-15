@@ -34,6 +34,7 @@ export default function ProductCard({ product, index, isFavorite, onToggleFavori
             className={index < 4 ? 'object-contain' : 'object-contain img-reveal'}
             src={product.image_url}
             fill
+            quality={90}
             sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
             /* Next.js 16 deprecó `priority` en favor de `preload` +
                `fetchPriority` (ver docs de next/image). */

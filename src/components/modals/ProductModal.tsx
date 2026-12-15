@@ -497,6 +497,7 @@ function ModalContent({
                       className="object-contain transition-all duration-500 img-reveal pointer-events-none"
                       src={galleryWithColor[currentImageIndex]}
                       fill
+                      quality={95}
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />
                     {/* Indicador de que la foto se puede ampliar.
