@@ -51,7 +51,7 @@ export default function CategoryCard({ category, index }: CategoryCardProps) {
       prefetch
       onClick={handleClick}
       aria-busy={isLoading}
-      className="group relative aspect-[3/4] w-full min-w-0 overflow-hidden rounded-[20px] border border-line/70 bg-surface-media shadow-[0_2px_10px_rgba(26,26,26,0.04)] transition-transform duration-200 active:scale-[0.97] md:aspect-[4/5] dark:border-white/10 dark:bg-zinc-800 dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)]"
+      className="group relative aspect-[3/4] w-full min-w-0 overflow-hidden rounded-[20px] border border-line bg-surface-media transition-transform duration-150 ease-out active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:aspect-[4/5] dark:border-white/10 dark:bg-zinc-800"
     >
       {category.image_url ? (
         <Image
@@ -71,8 +71,8 @@ export default function CategoryCard({ category, index }: CategoryCardProps) {
       )}
 
       {/* Placa inferior translúcida: nombre legible sin degradados */}
-      <div className="absolute inset-x-2 bottom-2 z-10 flex items-center justify-between gap-2 rounded-(--radius) border border-white/55 bg-surface/88 px-3 py-2 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/85">
-        <span className="min-w-0 truncate text-[12.5px] font-semibold leading-tight tracking-[-0.01em] text-ink dark:text-zinc-100">
+      <div className="absolute inset-x-2 bottom-2 z-10 flex min-h-11 items-center justify-between gap-2 rounded-xl border border-white/70 bg-surface/95 px-3 py-2 dark:border-white/10 dark:bg-zinc-900/95">
+        <span className="min-w-0 truncate text-sm font-semibold leading-tight text-ink dark:text-zinc-100">
           {category.name}
         </span>
         <span

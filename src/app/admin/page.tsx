@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { supabase } from '@/utils/supabase/client';
 import { getLimaToday, getLimaLastDays } from '@/utils/limaDate';
 import { ACTION_LABEL, ENTITY_LABEL } from '@/utils/activityLog';
+import { AdminPageHeader } from '@/components/admin/ui';
 
 /**
  * Fase 33 — Dashboard del administrador.
@@ -173,34 +174,30 @@ export default function AdminPage() {
 
   return (
     <main className="flex-1 p-4 md:p-8 w-full max-w-7xl mx-auto flex flex-col gap-5 md:gap-7 pb-[100px] md:pb-8">
-      {/* Cabecera */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-[24px] md:text-[30px] font-semibold tracking-tight text-[#1a1a1a] leading-tight">
-            Resumen de la tienda
-          </h2>
-          <p className="text-[#6b6b6b] text-[13px] md:text-sm mt-1">
-            Estadísticas reales del catálogo de Mundo Medics.
-          </p>
-        </div>
-        <div className="flex gap-2.5">
-          <Link
-            href="/admin/products/new"
-            className="flex-1 sm:flex-none bg-[#1a1a1a] text-white font-semibold text-sm px-5 py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-[#333] transition-colors active:scale-95"
-          >
-            <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>add</span>
-            Nuevo producto
-          </Link>
-          <Link
-            href="/"
-            target="_blank"
-            className="flex-1 sm:flex-none bg-white border border-[#e5e2dc] text-[#1a1a1a] font-semibold text-sm px-5 py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-[#f8f8f6] transition-colors active:scale-95"
-          >
-            <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>storefront</span>
-            Ver tienda
-          </Link>
-        </div>
-      </div>
+      {/* Cabecera — mismo sistema de diseño que el resto del panel */}
+      <AdminPageHeader
+        title="Resumen de la tienda"
+        subtitle="Estadísticas reales del catálogo."
+        actions={
+          <>
+            <Link
+              href="/admin/products/new"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-[#1a1a1a] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#333] active:scale-[0.98]"
+            >
+              <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>add</span>
+              Nuevo producto
+            </Link>
+            <Link
+              href="/"
+              target="_blank"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#1a1a1a] ring-1 ring-[#ece9e2] transition-all hover:bg-[#f8f8f6] active:scale-[0.98]"
+            >
+              <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>storefront</span>
+              Ver tienda
+            </Link>
+          </>
+        }
+      />
 
       {/* Tarjetas de métricas — 2 columnas en móvil, 4 en escritorio */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">

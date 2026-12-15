@@ -7,6 +7,7 @@ import { supabase } from '@/utils/supabase/client';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
 import { logActivity } from '@/utils/activityLog';
+import { AdminPageHeader } from '@/components/admin/ui';
 
 /**
  * Fase 33 — Administración de productos.
@@ -179,30 +180,22 @@ export default function AdminProductsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 p-4 pb-[100px] md:gap-6 md:p-8 md:pb-8">
-      {/* Cabecera */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-[24px] font-semibold leading-tight tracking-tight text-[#1a1a1a] md:text-[30px]">
-            Productos
-          </h2>
-          <p className="mt-1 text-[13px] text-[#6b6b6b] md:text-sm">
-            {counts.total} en total · <span className="text-[#2e7d32]">{counts.activos} activos</span>
-            {counts.inactivos > 0 && (
-              <> · <span className="text-[#8a5a00]">{counts.inactivos} ocultos</span></>
-            )}
-          </p>
-        </div>
-
-        <Link
-          href="/admin/products/new"
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#1a1a1a] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#333] active:scale-95"
-        >
-          <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>
-            add
-          </span>
-          Nuevo producto
-        </Link>
-      </div>
+      {/* Cabecera — mismo sistema de diseño que el resto del panel */}
+      <AdminPageHeader
+        title="Productos"
+        subtitle={`${counts.total} en total · ${counts.activos} activos${counts.inactivos > 0 ? ` · ${counts.inactivos} ocultos` : ''}`}
+        actions={
+          <Link
+            href="/admin/products/new"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1a1a1a] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#333] active:scale-[0.98]"
+          >
+            <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>
+              add
+            </span>
+            Nuevo producto
+          </Link>
+        }
+      />
 
       {/* Buscador y filtros */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">

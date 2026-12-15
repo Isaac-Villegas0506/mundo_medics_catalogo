@@ -8,6 +8,7 @@ import { uploadToImageKit } from '@/utils/imageUploadClient';
 import { invalidateSettingsCache } from '@/utils/settingsCache';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
+import { AdminPageHeader, AdminButton, AdminInput } from '@/components/admin/ui';
 
 const INITIAL_SETTINGS = {
   whatsapp_number: '',
@@ -143,28 +144,16 @@ export default function AdminSettingsPage() {
 
   return (
     <main className="flex-1 p-4 md:p-8 w-full max-w-4xl mx-auto flex flex-col gap-6 pb-[100px] md:pb-8">
-      
-      {/* Header — estático en móvil para no robar altura útil; sticky en escritorio bajo la barra */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/95 p-4 md:px-6 md:py-4 rounded-3xl md:sticky md:top-[72px] z-30 shadow-sm border border-black/5">
-        <div>
-          <h2 className="text-[20px] font-semibold tracking-tight text-[#1a1a1a]">
-            Ajustes Generales
-          </h2>
-          <p className="text-[11px] text-[#aaa] uppercase tracking-wider mt-1">
-            Información, redes y mapa
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="bg-[#1a1a1a] text-white font-semibold text-sm px-6 py-2.5 rounded-xl hover:bg-[#333] transition-colors shadow-md disabled:opacity-50"
-          >
-            {isSaving ? 'Guardando...' : 'Guardar Cambios'}
-          </button>
-        </div>
-      </div>
-      
+      <AdminPageHeader
+        title="Ajustes generales"
+        subtitle="Información de contacto, bordado, banner, redes y mapa."
+        actions={
+          <AdminButton onClick={handleSave} disabled={isSaving}>
+            {isSaving ? 'Guardando...' : 'Guardar cambios'}
+          </AdminButton>
+        }
+      />
+
       {/* Fase 17: los avisos de validación siguen inline (son de campo);
           el resultado de guardar se muestra en un modal cerrable. */}
       {saveMessage && (
@@ -177,7 +166,7 @@ export default function AdminSettingsPage() {
         /* Fase 13: esqueleto de los paneles de ajustes. */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start" aria-hidden="true">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="w-full bg-white rounded-3xl p-6 border border-black/5">
+            <div key={i} className="w-full bg-white rounded-2xl p-6 border border-black/5">
               <div className="h-5 w-36 rounded skeleton-shimmer mb-5" />
               <div className="h-11 w-full rounded-xl skeleton-shimmer mb-3" />
               <div className="h-11 w-full rounded-xl skeleton-shimmer mb-3" />
@@ -188,7 +177,7 @@ export default function AdminSettingsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           {/* Bordado personalizado */}
-          <div className="w-full bg-white rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
             <div>
               <h3 className="font-semibold text-lg text-[#1a1a1a]">Bordado personalizado</h3>
               <p className="mt-1 text-xs text-[#6b6b6b]">
@@ -213,7 +202,7 @@ export default function AdminSettingsPage() {
           </div>
 
           {/* Banner superior */}
-          <div className="w-full bg-white rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-semibold text-lg text-[#1a1a1a]">Banner superior</h3>
@@ -247,7 +236,7 @@ export default function AdminSettingsPage() {
           </div>
 
           {/* Contacto */}
-          <div className="w-full bg-white rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
             <h3 className="font-semibold text-lg text-[#1a1a1a] mb-2">Contacto General</h3>
             <div>
               <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">Número de WhatsApp</label>
@@ -262,7 +251,7 @@ export default function AdminSettingsPage() {
           </div>
 
           {/* Redes Sociales */}
-          <div className="w-full bg-white rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
             <h3 className="font-semibold text-lg text-[#1a1a1a] mb-2">Redes Sociales</h3>
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -330,7 +319,7 @@ export default function AdminSettingsPage() {
           </div>
 
           {/* Ubicación y Mapa */}
-          <div className="w-full md:col-span-2 bg-white rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+          <div className="w-full md:col-span-2 bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
             <h3 className="font-semibold text-lg text-[#1a1a1a] mb-2">Ubicación y Mapa</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>

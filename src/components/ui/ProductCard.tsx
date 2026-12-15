@@ -82,7 +82,7 @@ function CatalogProductCard({
 
   return (
     <article className="group flex h-full min-w-0 flex-col">
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-surface ring-1 ring-black/[0.04] dark:bg-zinc-800 dark:ring-white/[0.06]">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[20px] bg-surface-subtle ring-1 ring-line/80 dark:bg-zinc-800 dark:ring-white/[0.08]">
         <button
           type="button"
           onClick={() => onClick(product)}
@@ -136,11 +136,11 @@ function CatalogProductCard({
           onClick={(event) => onToggleFavorite(event, product.id)}
           aria-label={isFavorite ? 'Quitar de guardados' : 'Guardar producto'}
           aria-pressed={isFavorite}
-          className="absolute right-1.5 top-1.5 z-20 flex size-10 items-center justify-center rounded-full transition-transform active:scale-90"
+          className="absolute right-1.5 top-1.5 z-20 flex size-11 items-center justify-center rounded-full transition-transform active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
         >
           <span
             className={[
-              'flex size-7 items-center justify-center rounded-full bg-white/85 shadow-sm ring-1 ring-black/[0.06] backdrop-blur-sm transition-colors dark:bg-zinc-900/80 dark:ring-white/10',
+              'flex size-8 items-center justify-center rounded-full bg-white/90 shadow-sm ring-1 ring-black/[0.06] backdrop-blur-sm transition-colors dark:bg-zinc-900/90 dark:ring-white/10',
               isFavorite ? 'text-heart' : 'text-ink-secondary dark:text-zinc-300',
             ].join(' ')}
           >
@@ -157,13 +157,13 @@ function CatalogProductCard({
       </div>
 
       {/* Bloque inferior: todo sobre el mismo eje central */}
-      <div className="mt-2.5 flex min-w-0 flex-1 flex-col items-center text-center">
+      <div className="mt-3 flex min-w-0 flex-1 flex-col items-center text-center">
         <button
           type="button"
           onClick={() => onClick(product)}
-          className="flex min-h-[2.6em] w-full items-start justify-center rounded-sm px-0.5 focus-visible:outline-offset-2"
+          className="flex min-h-[2.8em] w-full items-start justify-center rounded-sm px-1 focus-visible:outline-offset-2"
         >
-          <h3 className="line-clamp-2 text-[13px] font-semibold leading-snug tracking-[-0.01em] text-ink [overflow-wrap:break-word] md:text-sm dark:text-zinc-100">
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink [overflow-wrap:break-word] md:text-[15px] dark:text-zinc-100">
             {product.name}
           </h3>
         </button>
@@ -185,7 +185,7 @@ function CatalogProductCard({
                   aria-label={`Mostrar color ${variant.name}`}
                   aria-pressed={active}
                   title={variant.name}
-                  className="group/color flex size-6 items-center justify-center rounded-full transition-colors hover:bg-surface-control dark:hover:bg-zinc-800"
+                  className="group/color flex size-9 items-center justify-center rounded-full transition-colors hover:bg-surface-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink dark:hover:bg-zinc-800"
                 >
                   <span
                     className={`block size-4 rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
@@ -212,7 +212,7 @@ function CatalogProductCard({
           <div
             role="group"
             aria-label="Tallas disponibles"
-            className="mt-1.5 flex flex-wrap items-center justify-center gap-1"
+            className="mt-2 flex flex-wrap items-center justify-center gap-1.5"
           >
             {shownSizes.map((size) => {
               const active = size === selectedSize;
@@ -223,7 +223,7 @@ function CatalogProductCard({
                   onClick={() => setSelectedSize(active ? null : size)}
                   aria-pressed={active}
                   aria-label={`Talla ${size}`}
-                  className={`h-6 min-w-6 rounded-md px-1.5 text-[10px] font-semibold leading-none transition-colors ${
+                  className={`min-h-8 min-w-8 rounded-lg px-2 text-[11px] font-semibold leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink ${
                     active
                       ? 'bg-ink text-white dark:bg-white dark:text-zinc-900'
                       : 'bg-surface-control text-ink-secondary hover:bg-surface-hover dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
@@ -266,7 +266,7 @@ function CompactProductCard({
 
   return (
     <article className="group flex h-full min-w-0 flex-col">
-      <div className="relative mb-3 aspect-[3/4] w-full overflow-hidden rounded-2xl bg-surface-media ring-1 ring-black/[0.04] dark:bg-zinc-800 dark:ring-white/[0.05]">
+      <div className="relative mb-3 aspect-[3/4] w-full overflow-hidden rounded-[20px] bg-surface-subtle ring-1 ring-line/80 dark:bg-zinc-800 dark:ring-white/[0.08]">
         <button
           type="button"
           onClick={() => onClick(product)}

@@ -62,16 +62,16 @@ export default function AdvancedFiltersSheet({
     <dialog
       {...dialogProps}
       aria-labelledby="advanced-filters-title"
-      className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
+      className="fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
     >
       <div
-        className={`flex h-full w-full items-end justify-center bg-black/40 md:items-end md:p-4 ${
+        className={`flex h-full w-full items-end justify-center bg-black/45 md:items-center md:p-6 ${
           closing ? 'mm-out' : 'mm-in'
         }`}
         onClick={onClose}
       >
         <div
-          className={`mm-draggable flex max-h-[84dvh] w-full max-w-[540px] flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-[0_24px_80px_rgba(0,0,0,0.22)] md:mb-2 md:max-h-[78dvh] md:rounded-[28px] ${
+          className={`mm-draggable flex max-h-[88dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl md:max-h-[min(78dvh,720px)] md:rounded-2xl ${
             closing ? 'mm-out-sheet' : 'mm-in-sheet'
           }`}
           style={{
@@ -91,15 +91,12 @@ export default function AdvancedFiltersSheet({
             <span className="h-1.5 w-10 rounded-full bg-line-strong dark:bg-zinc-700" />
           </div>
 
-          <div className="flex shrink-0 items-start justify-between gap-3 px-5 pb-4 pt-1 md:pt-5">
+          <div className="flex shrink-0 items-start justify-between gap-3 px-5 pb-4 pt-2 md:pt-5">
             <div>
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-                Catálogo
-              </p>
-              <h2 id="advanced-filters-title" className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
+              <h2 id="advanced-filters-title" className="text-balance text-2xl font-semibold text-ink">
                 Filtros
               </h2>
-              <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
+              <p className="mt-1 text-sm leading-relaxed text-ink-muted">
                 Ajusta el catálogo a lo que necesitas.
               </p>
             </div>
@@ -109,7 +106,7 @@ export default function AdvancedFiltersSheet({
               type="button"
               onClick={onClose}
               aria-label="Cerrar filtros"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink active:scale-90"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-90"
             >
               <span className="material-symbols-outlined text-[19px]" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">
                 close
@@ -191,7 +188,7 @@ export default function AdvancedFiltersSheet({
               type="button"
               onClick={clearDraft}
               disabled={selectedCount === 0}
-              className="min-h-11 shrink-0 rounded-xl px-3 text-[12px] font-semibold text-ink-muted underline underline-offset-2 transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+              className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40"
             >
               Limpiar
             </button>
@@ -199,7 +196,7 @@ export default function AdvancedFiltersSheet({
             <button
               type="button"
               onClick={() => onApply({ sizes: draftSizes, availableOnly: draftAvailableOnly })}
-              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-[13px] font-semibold text-white transition-colors hover:bg-ink-secondary active:scale-[0.99] dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-ink-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.99] dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
               Aplicar filtros
               {selectedCount > 0 && (

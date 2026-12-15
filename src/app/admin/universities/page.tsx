@@ -7,6 +7,14 @@ import { uploadToImageKit } from '@/utils/imageUploadClient';
 import { validateImageFile } from '@/utils/imageUpload';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
+import {
+  AdminPageHeader,
+  AdminCard,
+  AdminButton,
+  AdminInput,
+  AdminStatusChip,
+  AdminEmptyState,
+} from '@/components/admin/ui';
 
 interface University {
   id: string;
@@ -185,42 +193,31 @@ export default function UniversitiesPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-10">
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold text-[#1a1a1a]">Universidades y carreras</h1>
-        <p className="mt-1 text-sm text-[#6b6b6b]">
-          Organiza el catálogo por universidad y por carrera. Los productos generales
-          pueden quedarse sin universidad.
-        </p>
-      </header>
+      <AdminPageHeader
+        title="Universidades y carreras"
+        subtitle="Organiza el catálogo por universidad y por carrera. Los productos generales pueden quedarse sin universidad."
+      />
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* ── Universidades ─────────────────────────────────────────────── */}
-        <section className="rounded-3xl border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <h2 className="mb-4 font-semibold text-[#1a1a1a]">Universidades</h2>
+        <AdminCard title="Universidades">
 
           <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-            <input
-              type="text"
+            <AdminInput
               value={newUniversityName}
               onChange={(e) => setNewUniversityName(e.target.value)}
               placeholder="Nombre completo"
-              className="min-w-0 flex-1 rounded-xl border border-transparent bg-[#f8f8f6] px-4 py-2.5 text-sm outline-none transition-all focus:border-black/10 focus:bg-white"
+              className="min-w-0 flex-1"
             />
-            <input
-              type="text"
+            <AdminInput
               value={newUniversityShort}
               onChange={(e) => setNewUniversityShort(e.target.value)}
               placeholder="Siglas"
-              className="w-full rounded-xl border border-transparent bg-[#f8f8f6] px-4 py-2.5 text-sm outline-none transition-all focus:border-black/10 focus:bg-white sm:w-24"
+              className="w-full sm:w-24"
             />
-            <button
-              type="button"
-              onClick={addUniversity}
-              disabled={saving || !newUniversityName.trim()}
-              className="rounded-xl bg-[#1a1a1a] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#333] disabled:opacity-40"
-            >
+            <AdminButton onClick={addUniversity} disabled={saving || !newUniversityName.trim()}>
               Añadir
-            </button>
+            </AdminButton>
           </div>
 
           <ul className="flex flex-col gap-2">
@@ -272,28 +269,29 @@ export default function UniversitiesPage() {
                   <button
                     type="button"
                     onClick={() => toggleUniversityActive(uni)}
-                    className={`rounded-lg px-2 py-1 text-[10px] font-semibold ${
-                      uni.is_active
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'bg-[#f4f2f0] text-[#888]'
-                    }`}
+                    className="shrink-0"
+                    aria-label={uni.is_active ? `Desactivar ${uni.name}` : `Activar ${uni.name}`}
                   >
-                    {uni.is_active ? 'Activa' : 'Inactiva'}
+                    <AdminStatusChip status={uni.is_active ? 'Activa' : 'Inactiva'} />
                   </button>
                 </div>
               </li>
             ))}
 
             {universities.length === 0 && (
-              <li className="rounded-2xl border border-dashed border-[#ece9e2] p-6 text-center text-xs text-[#888]">
-                Todavía no hay universidades.
+              <li>
+                <AdminEmptyState
+                  icon="school"
+                  title="Todavía no hay universidades"
+                  description="Agrega la primera con el formulario de arriba."
+                />
               </li>
             )}
           </ul>
-        </section>
+        </AdminCard>
 
         {/* ── Carreras ──────────────────────────────────────────────────── */}
-        <section className="rounded-3xl border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+        <AdminCard>
           <div className="mb-4 flex items-center justify-between gap-2">
             <h2 className="font-semibold text-[#1a1a1a]">Carreras</h2>
             <select
@@ -311,21 +309,18 @@ export default function UniversitiesPage() {
           </div>
 
           <div className="mb-4 flex gap-2">
-            <input
-              type="text"
+            <AdminInput
               value={newCareerName}
               onChange={(e) => setNewCareerName(e.target.value)}
               placeholder="Nombre de la carrera"
-              className="min-w-0 flex-1 rounded-xl border border-transparent bg-[#f8f8f6] px-4 py-2.5 text-sm outline-none transition-all focus:border-black/10 focus:bg-white"
+              className="min-w-0 flex-1"
             />
-            <button
-              type="button"
+            <AdminButton
               onClick={addCareer}
               disabled={saving || !newCareerName.trim()}
-              className="rounded-xl bg-[#1a1a1a] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#333] disabled:opacity-40"
             >
               Añadir
-            </button>
+            </AdminButton>
           </div>
 
           <ul className="flex flex-col gap-1.5">
@@ -349,12 +344,16 @@ export default function UniversitiesPage() {
             ))}
 
             {visibleCareers.length === 0 && (
-              <li className="rounded-2xl border border-dashed border-[#ece9e2] p-6 text-center text-xs text-[#888]">
-                Sin carreras en esta selección.
+              <li>
+                <AdminEmptyState
+                  icon="school"
+                  title="Sin carreras en esta selección"
+                  description="Agrega una con el formulario de arriba."
+                />
               </li>
             )}
           </ul>
-        </section>
+        </AdminCard>
       </div>
 
       {dialog && (

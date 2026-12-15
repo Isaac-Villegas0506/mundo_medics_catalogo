@@ -41,7 +41,7 @@ export default function EmbroiderySelector({
 
   const zoneClass = (id: string) =>
     [
-      'absolute flex items-center justify-center rounded-full border text-[10px] font-semibold transition-all duration-200',
+      'absolute flex items-center justify-center rounded-full border text-[10px] font-semibold transition-[transform,background-color,color,border-color] duration-150',
       'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
       selected.includes(id)
         ? 'border-ink bg-ink text-white shadow-md scale-105'
@@ -77,19 +77,19 @@ export default function EmbroiderySelector({
 
             {/* Zonas del frente */}
             <button type="button" onClick={() => toggle('chest-left')} aria-pressed={selected.includes('chest-left')}
-              aria-label="Pecho izquierdo" className={`${zoneClass('chest-left')} left-[30px] top-[52px] size-6`}>P</button>
+              aria-label="Pecho izquierdo" className={`${zoneClass('chest-left')} left-[30px] top-[52px] size-8`}>P</button>
             <button type="button" onClick={() => toggle('chest-right')} aria-pressed={selected.includes('chest-right')}
-              aria-label="Pecho derecho" className={`${zoneClass('chest-right')} right-[30px] top-[52px] size-6`}>P</button>
+              aria-label="Pecho derecho" className={`${zoneClass('chest-right')} right-[30px] top-[52px] size-8`}>P</button>
             <button type="button" onClick={() => toggle('front-center')} aria-pressed={selected.includes('front-center')}
-              aria-label="Parte frontal central" className={`${zoneClass('front-center')} left-1/2 top-[86px] size-6 -translate-x-1/2`}>C</button>
+              aria-label="Parte frontal central" className={`${zoneClass('front-center')} left-1/2 top-[86px] size-8 -translate-x-1/2`}>C</button>
             <button type="button" onClick={() => toggle('sleeve-left')} aria-pressed={selected.includes('sleeve-left')}
-              aria-label="Manga izquierda" className={`${zoneClass('sleeve-left')} left-[8px] top-[46px] size-6`}>M</button>
+              aria-label="Manga izquierda" className={`${zoneClass('sleeve-left')} left-[8px] top-[46px] size-8`}>M</button>
             <button type="button" onClick={() => toggle('sleeve-right')} aria-pressed={selected.includes('sleeve-right')}
-              aria-label="Manga derecha" className={`${zoneClass('sleeve-right')} right-[8px] top-[46px] size-6`}>M</button>
+              aria-label="Manga derecha" className={`${zoneClass('sleeve-right')} right-[8px] top-[46px] size-8`}>M</button>
             <button type="button" onClick={() => toggle('side-left')} aria-pressed={selected.includes('side-left')}
-              aria-label="Costado izquierdo" className={`${zoneClass('side-left')} left-[26px] top-[126px] size-6`}>L</button>
+              aria-label="Costado izquierdo" className={`${zoneClass('side-left')} left-[26px] top-[126px] size-8`}>L</button>
             <button type="button" onClick={() => toggle('side-right')} aria-pressed={selected.includes('side-right')}
-              aria-label="Costado derecho" className={`${zoneClass('side-right')} right-[26px] top-[126px] size-6`}>R</button>
+              aria-label="Costado derecho" className={`${zoneClass('side-right')} right-[26px] top-[126px] size-8`}>R</button>
           </div>
           <figcaption className="mt-1 text-[11px] font-medium text-ink-muted">Frente</figcaption>
         </figure>
@@ -107,7 +107,7 @@ export default function EmbroiderySelector({
               />
             </svg>
             <button type="button" onClick={() => toggle('back')} aria-pressed={selected.includes('back')}
-              aria-label="Espalda" className={`${zoneClass('back')} left-1/2 top-[80px] size-7 -translate-x-1/2`}>E</button>
+              aria-label="Espalda" className={`${zoneClass('back')} left-1/2 top-[80px] size-8 -translate-x-1/2`}>E</button>
           </div>
           <figcaption className="mt-1 text-[11px] font-medium text-ink-muted">Espalda</figcaption>
         </figure>

@@ -29,15 +29,12 @@ export default async function CategoriesPage() {
       <SettingsHydrator settings={settings} />
       <TopAppBar />
 
-      <main className="mx-auto max-w-[1200px] px-5 pb-8 pt-6">
-        <header className="mb-6 md:mb-8">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-            Explora
-          </p>
-          <h1 className="mt-2 text-balance text-[26px] font-semibold leading-tight tracking-[-0.035em] text-ink md:text-[36px]">
+      <main className="mx-auto max-w-[1200px] px-4 pb-10 pt-8 md:px-6 md:pt-10">
+        <header className="mb-8 md:mb-10">
+          <h1 className="text-balance text-3xl font-semibold leading-tight text-ink md:text-4xl">
             Colecciones
           </h1>
-          <p className="mt-2.5 max-w-[46ch] text-pretty text-[13px] font-normal leading-relaxed text-ink-secondary md:text-sm">
+          <p className="mt-3 max-w-[54ch] text-pretty text-sm leading-relaxed text-ink-secondary md:text-base">
             Indumentaria médica organizada por tipo de prenda. Entra en una
             colección y guarda tus favoritas para consultarlas juntas.
           </p>

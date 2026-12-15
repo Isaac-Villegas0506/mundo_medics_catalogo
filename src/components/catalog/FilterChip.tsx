@@ -19,14 +19,14 @@ export default function FilterChip({
   ...props
 }: FilterChipProps) {
   const sizeClass =
-    size === 'sm' ? 'min-h-9 px-3 text-[11px]' : 'min-h-10 px-3.5 text-[12px]';
+    size === 'sm' ? 'min-h-10 px-3 text-xs' : 'min-h-11 px-4 text-sm';
 
   return (
     <button
       type="button"
       aria-pressed={active}
       className={[
-        'mm-tap inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border font-semibold tracking-[0.01em] transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40',
+        'mm-tap inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40',
         sizeClass,
         active
           ? 'border-ink bg-ink text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'

@@ -51,9 +51,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8f8f6] font-sans antialiased text-[#1a1a1a] md:flex-row">
+    <div className="flex min-h-dvh flex-col bg-[#f8f8f6] font-sans antialiased text-[#1a1a1a] md:flex-row">
       {/* ── Barra lateral (escritorio) ─────────────────────────────────── */}
-      <nav className="fixed left-0 top-0 z-50 hidden h-screen w-[260px] flex-col border-r border-[#ece9e2] bg-white shadow-[4px_0_24px_rgba(0,0,0,0.02)] md:flex">
+      <nav aria-label="Navegación del panel" className="fixed left-0 top-0 z-50 hidden h-dvh w-[248px] flex-col border-r border-[#ece9e2] bg-white md:flex">
         <div className="px-5 py-7">
           <Link href="/admin" className="flex items-center gap-2.5">
             <Image
@@ -74,7 +74,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors ${
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a1a1a] ${
                   active
                     ? 'bg-[#1a1a1a] text-white'
                     : 'text-[#555] hover:bg-[#f4f2f0] hover:text-[#1a1a1a]'
@@ -97,7 +97,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <Link
             href="/"
             target="_blank"
-            className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-[#555] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a]"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-[#555] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a1a1a]"
           >
             <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'wght' 300" }}>
               storefront
@@ -106,7 +106,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </Link>
           <button
             onClick={() => setConfirmLogout(true)}
-            className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-medium text-[#c62828] transition-colors hover:bg-[#fdf3f3]"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-medium text-[#b91c1c] transition-colors hover:bg-[#fdf3f3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b91c1c]"
           >
             <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'wght' 300" }}>
               logout

@@ -28,8 +28,8 @@ export default function CatalogFilters({
   onOpenAdvanced,
 }: CatalogFiltersProps) {
   return (
-    <section aria-label="Filtros del catálogo" className="mb-5">
-      <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 pt-0.5 md:mx-0 md:flex-wrap md:px-0">
+    <section aria-label="Filtros del catálogo" className="mb-6">
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 pt-1 md:mx-0 md:flex-wrap md:px-0">
         <FilterChip active={activeCategory === 'Todos'} onClick={() => onCategoryChange('Todos')}>
           Todos
         </FilterChip>
@@ -45,7 +45,7 @@ export default function CatalogFilters({
         ))}
       </div>
 
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-1 flex items-center gap-2">
         <div className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
           {GENDER_FILTERS.map((gender) => (
             <FilterChip
@@ -69,7 +69,7 @@ export default function CatalogFilters({
               : 'Abrir filtros avanzados'
           }
           className={[
-            'mm-tap flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[11px] font-semibold transition-colors active:scale-[0.97]',
+            'mm-tap flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98]',
             advancedCount > 0
               ? 'border-ink bg-ink text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
               : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink dark:border-white/12 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800',

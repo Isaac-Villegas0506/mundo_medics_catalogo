@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { supabase } from '@/utils/supabase/client';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
+import { AdminPageHeader } from '@/components/admin/ui';
 
 interface AdminCategory {
   id: string;
@@ -250,15 +251,11 @@ export default function AdminCategoriesPage() {
   return (
     <main className="flex-1 p-4 md:p-8 w-full max-w-5xl self-start flex flex-col gap-6 pb-[100px] md:pb-8">
 
-      {/* Header */}
-      <div>
-        <h2 className="text-[28px] md:text-[34px] font-semibold tracking-tight text-[#1a1a1a] leading-tight">
-          Categorías
-        </h2>
-        <p className="text-[#888] text-sm font-normal mt-1">
-          Organiza cómo se agrupan tus productos en el catálogo.
-        </p>
-      </div>
+      {/* Header — mismo sistema de diseño que el resto del panel */}
+      <AdminPageHeader
+        title="Categorías"
+        subtitle="Organiza cómo se agrupan tus productos en el catálogo."
+      />
 
       <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-3">
 
@@ -270,7 +267,7 @@ export default function AdminCategoriesPage() {
             AHORA: en escritorio es sticky con el offset correcto (se pega justo
             bajo el header) y en móvil es estático, para que el scroll sea
             natural y nada se monte encima. */}
-        <div className="w-full rounded-3xl border border-black/5 bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] md:col-span-1 md:sticky md:top-[72px] md:p-6 lg:top-[80px]">
+        <div className="w-full rounded-2xl border border-black/5 bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] md:col-span-1 md:sticky md:top-[72px] md:p-6 lg:top-[80px]">
           <h3 className="mb-5 text-lg font-semibold text-[#1a1a1a]">
             {editingId ? 'Editar Categoría' : 'Nueva Categoría'}
           </h3>

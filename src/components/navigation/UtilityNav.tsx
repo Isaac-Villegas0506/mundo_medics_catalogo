@@ -18,16 +18,16 @@ const showTiktok = settings.show_tiktok !== 'false';
 const showFacebook = settings.show_facebook !== 'false';
 
 const pillPrimary =
-'flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-accent/15 bg-accent-soft px-3.5 py-1.5 text-sm font-semibold text-accent shadow-sm transition-colors hover:bg-accent-hover dark:border-transparent dark:bg-[#1f4ed8]/20 dark:text-[#60a5fa] dark:hover:bg-[#1f4ed8]/30';
+'flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-accent px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 const pillSecondary =
-'flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-black/10 bg-surface px-3.5 py-1.5 text-sm font-medium text-ink shadow-sm transition-colors hover:bg-canvas dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700';
+'flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800';
 
 return (
 <nav
 aria-label="Ubicación y redes sociales"
 className="no-scrollbar mx-auto w-full max-w-[1240px] overflow-x-auto px-4 pb-1 pt-3 md:px-6 md:pt-3.5"
 >
-<div className="mx-auto flex w-max gap-2.5">
+<div className="mx-auto flex w-max gap-2">
 {onOpenLocation ? (
 <button type="button" onClick={onOpenLocation} className={pillPrimary}>
 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">

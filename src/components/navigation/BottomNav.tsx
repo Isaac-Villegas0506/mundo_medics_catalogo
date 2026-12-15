@@ -84,7 +84,7 @@ export default function BottomNav() {
       <nav
         aria-label="Navegación principal"
         data-hidden={hidden ? 'true' : 'false'}
-        className="mm-nav-island pointer-events-auto flex w-full max-w-[420px] items-center justify-around gap-1 rounded-[22px] border border-white/70 bg-surface/80 px-1.5 py-1.5 shadow-[0_8px_28px_rgba(26,26,26,0.10)] backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/80 dark:shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
+        className="mm-nav-island pointer-events-auto flex w-full max-w-[420px] items-center justify-around gap-1 rounded-2xl border border-line bg-surface px-1.5 py-1.5 shadow-lg dark:border-white/10 dark:bg-zinc-900 dark:shadow-xl"
       >
         {tabs.map((item) => {
           const active =
@@ -93,7 +93,7 @@ export default function BottomNav() {
               : Boolean(item.path) && pathname.startsWith(item.path);
 
           const sharedClass = [
-            'mm-tap relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-[16px] transition-colors',
+            'mm-tap relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-xl transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink',
             active
               ? 'bg-ink/[0.06] text-ink dark:bg-white/10 dark:text-zinc-50'
               : 'text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-100',
@@ -111,7 +111,7 @@ export default function BottomNav() {
                 {item.icon}
               </span>
               <span
-                className={'mt-1 text-[10px] leading-none tracking-[-0.01em] ' + (active ? 'font-semibold' : 'font-medium')}
+                className={'mt-1 text-[11px] leading-none ' + (active ? 'font-semibold' : 'font-medium')}
               >
                 {item.label}
               </span>
