@@ -549,6 +549,7 @@ function ModalContent({
               {/* Badges on the image */}
               <ProductBadges
                 tags={product.tags}
+                gender={product.gender}
                 isFeatured={product.is_featured}
                 size="md"
               />

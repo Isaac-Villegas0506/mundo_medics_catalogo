@@ -33,7 +33,11 @@ export default function ProductEditorPage() {
     category: '',
     status: 'Disponible',
     action_text: 'Consultar',
-    sizes: ['S', 'M', 'L', 'XL'],
+    /* Fase 34: ninguna talla viene marcada de fábrica. El dueño debe elegir
+       al menos una antes de guardar. */
+    sizes: [] as string[],
+    /* Fase 34: público de la prenda. Ya no es una etiqueta (tag). */
+    gender: '',
     color_name: '',
     color_hex_codes: [] as string[],
     /* Fase 19: imagen por color. Mapa hex -> URL, para que el modal cambie la
@@ -79,6 +83,7 @@ export default function ProductEditorPage() {
         status: data.status || 'Disponible',
         action_text: data.action_text || 'Consultar',
         sizes: data.sizes || [],
+        gender: data.gender || '',
         color_name: data.color_name || '',
         color_hex_codes: data.color_hex_codes || [],
         color_images: (data.color_images as Record<string, string>) || {},
@@ -297,6 +302,20 @@ export default function ProductEditorPage() {
     /* Fase 33: si hay variantes, `color_name` puede derivarse de ellas.
        Se sigue exigiendo un nombre de color para cumplir el NOT NULL de la
        base, pero se toma de la primera variante si el campo está vacío. */
+    /* Fase 34: al crear/editar hay que elegir al menos una talla y para quién
+       es la prenda. Antes las tallas venían premarcadas y el género era un tag. */
+    if (!formData.sizes || formData.sizes.length === 0) {
+      setFormError('Selecciona al menos una talla.');
+      setSaving(false);
+      return;
+    }
+
+    if (!formData.gender || !['Hombre', 'Mujer', 'Unisex'].includes(formData.gender)) {
+      setFormError('Indica si la prenda es para hombre, mujer o unisex.');
+      setSaving(false);
+      return;
+    }
+
     const nombreColor = formData.color_name?.trim() || colorVariants[0]?.name || '';
     if (!nombreColor) {
       setFormError('Indica el color (o añade al menos una variante de color).');
@@ -377,7 +396,9 @@ export default function ProductEditorPage() {
 
   if (loading) return <div className="p-10 text-center">Cargando producto...</div>;
 
-  const availableTags = ['Nuevo', 'Tendencia', 'Oferta', 'Destacado', 'Varón', 'Mujer', 'Unisex'];
+  /* Fase 34: "Varón", "Mujer" y "Unisex" ya no son etiquetas: son el campo
+     `gender` (pregunta obligatoria al crear la prenda). */
+  const availableTags = ['Nuevo', 'Tendencia', 'Oferta', 'Destacado'];
   const availableSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Única'];
   const availableCustomizations = ['Bordado personalizado', 'Estampado personalizado', 'Grabado láser'];
 
@@ -902,6 +923,34 @@ export default function ProductEditorPage() {
 
         {/* Right Column: Settings */}
         <div className="flex flex-col gap-6">
+          {/* Fase 34: ¿Para quién es la prenda? Pregunta obligatoria. */}
+          <div className="bg-white rounded-[24px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5">
+            <h3 className="font-semibold text-[#1a1a1a] mb-1">¿Para quién es la prenda?</h3>
+            <p className="text-[11px] text-[#888] mb-4 leading-relaxed">
+              Elige una opción. Se mostrará como etiqueta en la tienda.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {['Hombre', 'Mujer', 'Unisex'].map((g) => {
+                const active = formData.gender === g;
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => handleChange('gender', g)}
+                    aria-pressed={active}
+                    className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition-all border ${
+                      active
+                        ? 'bg-[#1a1a1a] text-white border-[#1a1a1a] shadow-sm'
+                        : 'bg-[#f8f8f6] text-[#555] border-transparent hover:bg-[#eceae6]'
+                    }`}
+                  >
+                    {g}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="bg-white rounded-[24px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5">
             <h3 className="font-semibold text-[#1a1a1a] mb-5">Estado</h3>
             <div className="flex flex-col gap-2">

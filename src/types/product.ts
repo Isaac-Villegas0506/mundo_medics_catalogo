@@ -33,6 +33,8 @@ export interface Product {
   sizes: string[];
   tags?: string[];
   is_featured?: boolean;
+  /** Fase 34: público de la prenda (Hombre / Mujer / Unisex). */
+  gender?: string | null;
   customization_options?: string[];
   is_set?: boolean;
   included_products?: string[];

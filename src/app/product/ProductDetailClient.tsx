@@ -28,6 +28,7 @@ interface Product {
   sizes: string[];
   tags?: string[];
   is_featured?: boolean;
+  gender?: string | null;
   customization_options?: string[];
   is_set?: boolean;
   included_products?: string[];
@@ -264,6 +265,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
         {/* Badges on the image (desplazados para no quedar debajo del botón de regresar) */}
         <ProductBadges
           tags={product.tags}
+          gender={product.gender}
           isFeatured={product.is_featured}
           size="md"
           className="top-16 left-2.5 md:top-20"

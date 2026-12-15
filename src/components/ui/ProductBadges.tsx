@@ -32,6 +32,11 @@ export const TAG_STYLES: Record<string, { bg: string; text: string; border: stri
     text: 'text-[#0284c7]',
     border: 'border-[#0284c7]/15',
   },
+  Hombre: {
+    bg: 'bg-[#e0f2fe]',
+    text: 'text-[#0284c7]',
+    border: 'border-[#0284c7]/15',
+  },
   Mujer: {
     bg: 'bg-[#fce7f3]',
     text: 'text-[#db2777]',
@@ -56,12 +61,23 @@ export function getTagStyle(tag: string) {
 
 interface ProductBadgesProps {
   tags?: string[];
+  /** Fase 34: público de la prenda (Hombre / Mujer / Unisex). */
+  gender?: string | null;
   isFeatured?: boolean;
   size?: 'sm' | 'md';
   max?: number;
   /** Clases de posición para el contenedor (por defecto arriba a la izquierda). */
   className?: string;
 }
+
+/** Nombres antiguos que vivían en `tags` y ahora se muestran como género. */
+const GENDER_TAGS = ['Varón', 'Hombre', 'Mujer', 'Unisex'];
+const GENDER_LABELS: Record<string, string> = {
+  Hombre: 'Hombre',
+  Varón: 'Hombre',
+  Mujer: 'Mujer',
+  Unisex: 'Unisex',
+};
 
 /**
  * Conjunto de badges que se muestran sobre la imagen del producto.
@@ -71,8 +87,13 @@ interface ProductBadgesProps {
  * fondo es de los efectos más caros en móvil. El fondo ya es semitransparente,
  * así que el aspecto apenas cambia.
  */
-export default function ProductBadges({ tags, isFeatured, size = 'sm', max = 3, className = 'top-2.5 left-2.5' }: ProductBadgesProps) {
+export default function ProductBadges({ tags, gender, isFeatured, size = 'sm', max = 3, className = 'top-2.5 left-2.5' }: ProductBadgesProps) {
   const visibleTags: string[] = [];
+
+  /* Fase 34: el género sale de `gender`; si un producto antiguo aún no lo
+     tiene, se acepta el viejo tag para no quedarse sin etiqueta. */
+  const genderRaw = (gender && GENDER_LABELS[gender] ? gender : '') || (tags || []).find((t) => GENDER_TAGS.includes(t)) || '';
+  const genderLabel = GENDER_LABELS[genderRaw] || '';
 
   /* Fase 18: «Destacado» ya NO se muestra en el catálogo público.
      El dueño lo pidió: la etiqueta de destacado es información interna del panel
@@ -84,12 +105,14 @@ export default function ProductBadges({ tags, isFeatured, size = 'sm', max = 3, 
     for (const t of tags) {
       // Si por datos antiguos existe el tag "Destacado", tampoco se pinta.
       if (t === 'Destacado') continue;
+      // El género ya se pinta aparte; no se repite como etiqueta.
+      if (GENDER_TAGS.includes(t)) continue;
       visibleTags.push(t);
       if (visibleTags.length >= max) break;
     }
   }
 
-  if (visibleTags.length === 0) return null;
+  if (visibleTags.length === 0 && !genderLabel) return null;
 
   const sizeClasses = size === 'sm'
     ? 'text-[9px] px-2 py-0.5'
@@ -97,6 +120,16 @@ export default function ProductBadges({ tags, isFeatured, size = 'sm', max = 3, 
 
   return (
     <div className={`absolute ${className} flex flex-col gap-1 items-start z-10 pointer-events-none`}>
+      {genderLabel && (() => {
+        const gs = getTagStyle(genderRaw);
+        return (
+          <span
+            className={`${gs.bg} ${gs.text} ${gs.border} border ${sizeClasses} rounded-md font-bold tracking-widest uppercase shadow-sm`}
+          >
+            {genderLabel}
+          </span>
+        );
+      })()}
       {visibleTags.map((tag, idx) => {
         const style = getTagStyle(tag);
         return (
