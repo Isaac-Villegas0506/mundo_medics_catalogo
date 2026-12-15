@@ -19,6 +19,8 @@ interface AdminDialogProps {
   onCancel?: () => void;
   /** Deshabilita el botón principal (p. ej. cuenta atrás de borrado). */
   confirmDisabled?: boolean;
+  /** Icono del botón de confirmación (por defecto 'delete' en confirm). */
+  confirmIcon?: string;
 }
 
 const VARIANT_STYLE: Record<Variant, { icon: string; ring: string; iconColor: string }> = {
@@ -51,18 +53,46 @@ export default function AdminDialog({
   onConfirm,
   onCancel,
   confirmDisabled = false,
+  confirmIcon,
 }: AdminDialogProps) {
   const { shouldRender, isLeaving } = useDelayedUnmount(open, 180);
   const confirmRef = useRef<HTMLButtonElement>(null);
-  const style = VARIANT_STYLE[variant];
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const style = confirmIcon
+    ? { icon: confirmIcon, ring: 'bg-[#f4f2f0]', iconColor: 'text-[#555]' }
+    : VARIANT_STYLE[variant];
 
-  /* Escape cierra; el foco va al botón principal al abrir. */
+  /* Escape cierra; el foco va al botón principal al abrir.
+     Fase 34: Enter solo confirma si el foco está en el propio botón o en el
+     fondo del diálogo. Antes confirmaba siempre, incluso con el foco en
+     «Cancelar» o en la ✕. Además el foco queda atrapado dentro del diálogo. */
   useEffect(() => {
     if (!open) return;
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') (onCancel ?? onConfirm)();
-      if (e.key === 'Enter' && !confirmDisabled) onConfirm();
+      if (e.key === 'Enter' && !confirmDisabled) {
+        const active = document.activeElement;
+        if (active === confirmRef.current || active === document.body) {
+          e.preventDefault();
+          onConfirm();
+        }
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
 
     window.addEventListener('keydown', onKey);
@@ -88,6 +118,7 @@ export default function AdminDialog({
       aria-labelledby="admin-dialog-title"
     >
       <div
+        ref={dialogRef}
         className={`w-full max-w-[400px] rounded-3xl bg-white p-6 shadow-2xl ${isLeaving ? 'mm-out-pop' : 'mm-in-pop'}`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -132,10 +163,13 @@ export default function AdminDialog({
               ref={confirmRef}
               onClick={onConfirm}
               disabled={confirmDisabled}
-              className={`flex-1 rounded-2xl py-3 text-sm font-semibold text-white transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
-                variant === 'success' ? 'bg-[#1a1a1a] hover:bg-[#333]' : 'bg-[#c62828] hover:bg-[#a01f1f]'
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-2xl py-3 text-sm font-semibold text-white transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
+                variant === 'success' || confirmIcon ? 'bg-[#1a1a1a] hover:bg-[#333]' : 'bg-[#c62828] hover:bg-[#a01f1f]'
               }`}
             >
+              {confirmIcon && (
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{style.icon}</span>
+              )}
               {confirmLabel}
             </button>
           </div>

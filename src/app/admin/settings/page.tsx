@@ -8,6 +8,7 @@ import { uploadToImageKit } from '@/utils/imageUploadClient';
 import { invalidateSettingsCache } from '@/utils/settingsCache';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
+import { logActivity } from '@/utils/activityLog';
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState({
@@ -23,6 +24,10 @@ export default function AdminSettingsPage() {
     map_directions_url: '',
   });
   const [isLoading, setIsLoading] = useState(true);
+  /* Fase 34: si la carga falla, NO se permite guardar. Antes se mostraban los
+     campos vacíos y al pulsar «Guardar» se sobrescribían los ajustes reales
+     con cadenas vacías. */
+  const [loadError, setLoadError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
@@ -37,9 +42,13 @@ export default function AdminSettingsPage() {
     /* Fase 11: `isLoading` arranca en true, así que el primer render no necesita
        volver a activarlo (evita setState síncrono dentro del efecto). */
     if (showSpinner) setIsLoading(true);
+    setLoadError(false);
     try {
       const { data, error } = await supabase.from('settings').select('*');
-      if (!error && data) {
+      if (error || !data) {
+        console.error('Error cargando ajustes:', error);
+        setLoadError(true);
+      } else {
         const loadedSettings = { ...settings };
         data.forEach(item => {
           if (item.key in loadedSettings) {
@@ -48,8 +57,9 @@ export default function AdminSettingsPage() {
         });
         setSettings(loadedSettings);
       }
-    } catch {
-      console.log('Settings table might not exist yet.');
+    } catch (e) {
+      console.error('Error cargando ajustes:', e);
+      setLoadError(true);
     }
     setIsLoading(false);
   };
@@ -73,6 +83,7 @@ export default function AdminSettingsPage() {
   };
 
   const handleSave = async () => {
+    if (loadError || isLoading) return;
     setIsSaving(true);
     setSaveMessage('');
 
@@ -91,6 +102,8 @@ export default function AdminSettingsPage() {
 
       // Dispatch an event so the client app can update dynamically
       window.dispatchEvent(new Event('settingsUpdated'));
+
+      logActivity({ action: 'update', entity: 'settings', entityName: 'Ajustes generales' });
 
       /* Fase 17: modal de éxito en vez de un texto que desaparecía solo. */
       setDialog({ variant: 'success', title: 'Configuración guardada', body: 'Los cambios ya están visibles en la tienda pública.' });
@@ -135,26 +148,44 @@ export default function AdminSettingsPage() {
   return (
     <main className="flex-1 p-4 md:p-8 w-full max-w-4xl mx-auto flex flex-col gap-6 pb-[100px] md:pb-8">
       
-      {/* Header Sticky */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-5 bg-white/50 backdrop-blur-md p-4 md:px-6 md:py-4 rounded-3xl sticky top-[80px] z-30 shadow-sm border border-black/5">
+      {/* Cabecera. Fase 34: misma escala y offset que el resto del panel
+          (el header del shell mide 56px en móvil y 64px en escritorio). */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/80 backdrop-blur-md p-4 md:px-6 md:py-4 rounded-3xl md:sticky md:top-[72px] z-30 shadow-sm border border-black/5">
         <div>
-          <h2 className="text-[20px] font-semibold tracking-tight text-[#1a1a1a]">
+          <h2 className="text-[24px] md:text-[30px] font-semibold tracking-tight text-[#1a1a1a] leading-tight">
             Ajustes Generales
           </h2>
-          <p className="text-[11px] text-[#aaa] uppercase tracking-wider mt-1">
+          <p className="text-[13px] md:text-sm text-[#888] mt-1">
             Información, redes y mapa
           </p>
         </div>
         <div className="flex gap-3">
           <button
             onClick={handleSave}
-            disabled={isSaving}
-            className="bg-[#1a1a1a] text-white font-semibold text-sm px-6 py-2.5 rounded-xl hover:bg-[#333] transition-colors shadow-md disabled:opacity-50"
+            disabled={isSaving || isLoading || loadError}
+            title={loadError ? 'Primero hay que cargar los ajustes' : undefined}
+            className="bg-[#1a1a1a] text-white font-semibold text-sm px-6 py-2.5 rounded-xl hover:bg-[#333] transition-colors shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSaving ? 'Guardando...' : 'Guardar Cambios'}
           </button>
         </div>
       </div>
+
+      {/* Fase 34: error de carga visible y sin permitir sobrescribir con vacíos. */}
+      {loadError && !isLoading && (
+        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-[#f0c0c0] bg-[#fdf3f3] p-4 text-sm text-[#a33] sm:flex-row sm:items-center sm:justify-between">
+          <span className="flex items-start gap-2">
+            <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
+            No se pudieron cargar los ajustes. Guardar está desactivado para no borrar la configuración actual.
+          </span>
+          <button
+            onClick={() => fetchSettings()}
+            className="shrink-0 self-start rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#a33] ring-1 ring-[#f0c0c0] hover:bg-[#fff] sm:self-auto"
+          >
+            Reintentar
+          </button>
+        </div>
+      )}
       
       {/* Fase 17: los avisos de validación siguen inline (son de campo);
           el resultado de guardar se muestra en un modal cerrable. */}

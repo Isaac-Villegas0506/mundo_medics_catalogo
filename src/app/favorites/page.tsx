@@ -120,11 +120,11 @@ export default function FavoritesPage() {
   const displayProducts = products.filter(p => favorites.includes(p.id));
 
   return (
-    <div className="bg-[#f8f8f6] text-[#1a1a1a] pb-nav min-h-screen font-sans antialiased">
+    <div className="bg-[#f8f8f6] dark:bg-zinc-950 text-[#1a1a1a] dark:text-zinc-100 pb-nav min-h-screen font-sans antialiased">
       <TopAppBar />
       
       <main className="pt-6 px-5 max-w-[1200px] mx-auto pb-8">
-        <h1 className="text-[26px] font-semibold tracking-tight mb-6 text-[#1a1a1a]">Guardados</h1>
+        <h1 className="text-[26px] font-semibold tracking-tight mb-6 text-[#1a1a1a] dark:text-zinc-100">Guardados</h1>
 
         <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
             {isLoading ? (
@@ -137,7 +137,7 @@ export default function FavoritesPage() {
                 </article>
               ))
             ) : loadError ? (
-              <div className="col-span-2 md:col-span-3 lg:col-span-4 text-center py-20 text-[#888]">
+              <div className="col-span-2 md:col-span-3 lg:col-span-4 text-center py-20 text-[#888] dark:text-zinc-400">
                 <span className="material-symbols-outlined text-[40px] mb-3 block text-[#ddd] dark:text-zinc-700">
                   wifi_off
                 </span>
@@ -150,7 +150,7 @@ export default function FavoritesPage() {
                 </button>
               </div>
             ) : displayProducts.length === 0 ? (
-              <div className="col-span-2 md:col-span-3 lg:col-span-4 text-center py-20 text-[#888]">
+              <div className="col-span-2 md:col-span-3 lg:col-span-4 text-center py-20 text-[#888] dark:text-zinc-400">
                 Aún no has guardado ningún producto.
               </div>
             ) : (

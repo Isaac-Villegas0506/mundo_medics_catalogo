@@ -76,7 +76,9 @@ export default function AdminPage() {
         .select('id, name, image_url, category, status, is_featured');
 
       const list = products || [];
-      const active = list.filter((p) => p.status === 'Disponible').length;
+      // Fase 34: «activo» = visible en la tienda. Agotado y Próximamente se
+      // muestran con su etiqueta; solo Oculto no se publica.
+      const active = list.filter((p) => (p.status || 'Disponible') !== 'Oculto').length;
 
       // ── Categorías ─────────────────────────────────────────────────────
       const { data: cats } = await supabase.from('categories').select('id');
@@ -133,17 +135,23 @@ export default function AdminPage() {
   }, []);
 
   /* Datos del gráfico: se rellenan los días sin visitas con 0 para que la
-     gráfica no tenga huecos. Se muestran los últimos 14 días. */
+     gráfica no tenga huecos. Se muestran los últimos 14 días.
+
+     Fase 34: la vista `page_views_daily` agrupa en UTC (como Supabase). Antes
+     las claves del gráfico se calculaban en hora local y la etiqueta también,
+     así que en Perú (UTC-5) las barras salían desplazadas un día. Ahora todo
+     se calcula y se etiqueta en UTC para coincidir con la base. */
   const chart = useMemo(() => {
     if (stats.visitsDaily.length === 0) return [];
     const byDay = new Map(stats.visitsDaily.map((d) => [String(d.day).slice(0, 10), d.visits]));
     const out: { label: string; visits: number }[] = [];
+    const now = new Date();
+    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     for (let i = 13; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
+      const d = new Date(todayUtc - i * 86400000);
       const key = d.toISOString().slice(0, 10);
       out.push({
-        label: d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }),
+        label: d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', timeZone: 'UTC' }),
         visits: byDay.get(key) || 0,
       });
     }
@@ -392,6 +400,9 @@ export default function AdminPage() {
                       {ENTITY_LABEL[a.entity] || a.entity}
                       {a.entity_name ? <span className="text-[#6b6b6b]"> · {a.entity_name}</span> : null}
                     </p>
+                    {a.detail ? (
+                      <p className="truncate text-[10px] text-[#888]">{a.detail}</p>
+                    ) : null}
                     <p className="text-[10px] text-[#aaa]">{timeAgo(a.created_at)}</p>
                   </div>
                 </li>

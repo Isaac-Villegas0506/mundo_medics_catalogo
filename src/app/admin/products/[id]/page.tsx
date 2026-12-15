@@ -19,6 +19,9 @@ export default function ProductEditorPage() {
   const [isNew, setIsNew] = useState(params.id === 'new');
 
   const [loading, setLoading] = useState(params.id !== 'new');
+  /* Fase 34: si el id no existe (o falla la carga) se muestra un aviso claro
+     en vez de un formulario vacío que parecía listo para guardar. */
+  const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   /* Fase 17: modal de éxito en lugar de navegar fuera de la pestaña. */
@@ -46,6 +49,10 @@ export default function ProductEditorPage() {
     /* Fase 33: variantes completas (hex + nombre + foto). */
     color_variants: [] as { hex: string; name: string; image: string }[],
     tags: [] as string[],
+    /* Fase 34: material y cuidados existían en la base y se mostraban en la
+       ficha, pero el editor no tenía campos para escribirlos. */
+    material: '',
+    care_instructions: '',
     gallery: [] as string[],
     image_url: '', // Main image, usually gallery[0]
     customization_options: [] as string[],
@@ -73,7 +80,13 @@ export default function ProductEditorPage() {
   };
 
   const fetchProduct = async () => {
-    const { data, error } = await supabase.from('products').select('*').eq('id', params.id).single();
+    const { data, error } = await supabase.from('products').select('*').eq('id', params.id).maybeSingle();
+    if (error || !data) {
+      console.error('No se pudo cargar el producto:', error);
+      setNotFound(true);
+      setLoading(false);
+      return;
+    }
     if (data) {
       setFormData({
         name: data.name || '',
@@ -89,6 +102,8 @@ export default function ProductEditorPage() {
         color_images: (data.color_images as Record<string, string>) || {},
         color_variants: (data.color_variants as { hex: string; name: string; image: string }[]) || [],
         tags: data.tags || [],
+        material: data.material || '',
+        care_instructions: data.care_instructions || '',
         gallery: data.gallery || (data.image_url ? [data.image_url] : []),
         image_url: data.image_url || '',
         customization_options: data.customization_options || [],
@@ -139,8 +154,8 @@ export default function ProductEditorPage() {
     const hex = newColorHex.trim().toLowerCase();
     const name = newColorName.trim();
 
-    if (!hex) {
-      setFormError('Elige un tono para la variante.');
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) {
+      setFormError('El código de color debe tener el formato #RRGGBB (por ejemplo #7b1113).');
       return;
     }
     if (!name) {
@@ -186,10 +201,15 @@ export default function ProductEditorPage() {
 
     try {
       const url = await uploadToImageKit(file);
-      handleChange(
-        'color_variants',
-        colorVariants.map((v) => (v.hex === hex ? { ...v, image: url } : v))
-      );
+      // Fase 34: actualización funcional. Antes se usaba la lista capturada al
+      // iniciar la subida; si el dueño editaba otra variante mientras subía,
+      // esos cambios se perdían.
+      setFormData((prev) => ({
+        ...prev,
+        color_variants: prev.color_variants.map((v) =>
+          v.hex === hex ? { ...v, image: url } : v
+        ),
+      }));
     } catch (err) {
       console.error('Error al subir la imagen del color:', err);
       setFormError(
@@ -279,7 +299,9 @@ export default function ProductEditorPage() {
 
     setSaving(false);
     if (uploadedUrls.length > 0) {
-      handleChange('gallery', [...formData.gallery, ...uploadedUrls]);
+      // Fase 34: actualización funcional para no pisar cambios hechos mientras
+      // subían las fotos.
+      setFormData((prev) => ({ ...prev, gallery: [...prev.gallery, ...uploadedUrls] }));
     }
     
     // Clear input so same file can be selected again
@@ -394,7 +416,35 @@ export default function ProductEditorPage() {
     }
   };
 
-  if (loading) return <div className="p-10 text-center">Cargando producto...</div>;
+  if (loading) {
+    return (
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 p-4 md:p-8" aria-busy="true">
+        <div className="h-20 rounded-2xl skeleton-shimmer" />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="h-96 rounded-[24px] skeleton-shimmer md:col-span-2" />
+          <div className="h-64 rounded-[24px] skeleton-shimmer" />
+        </div>
+      </main>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center p-10 text-center">
+        <span className="material-symbols-outlined mb-3 text-[44px] text-[#ddd]">inventory_2</span>
+        <h2 className="mb-2 text-xl font-semibold text-[#1a1a1a]">Producto no encontrado</h2>
+        <p className="mb-6 max-w-sm text-sm text-[#888]">
+          El producto no existe o no se pudo cargar. Puede que lo hayas eliminado o que falle la conexión.
+        </p>
+        <Link
+          href="/admin/products"
+          className="rounded-xl bg-[#1a1a1a] px-5 py-3 text-sm font-semibold text-white hover:bg-[#333]"
+        >
+          Volver a productos
+        </Link>
+      </main>
+    );
+  }
 
   /* Fase 34: "Varón", "Mujer" y "Unisex" ya no son etiquetas: son el campo
      `gender` (pregunta obligatoria al crear la prenda). */
@@ -624,18 +674,43 @@ export default function ProductEditorPage() {
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider">Descripción</label>
-                  <span className={`text-[10px] font-medium ${formData.description.length >= 70 ? 'text-red-400' : 'text-[#aaa]'}`}>
-                    {formData.description.length}/70
+                  <span className={`text-[10px] font-medium ${formData.description.length >= 200 ? 'text-red-400' : 'text-[#aaa]'}`}>
+                    {formData.description.length}/200
                   </span>
                 </div>
                 <textarea 
                   value={formData.description} 
                   onChange={e => handleChange('description', e.target.value)}
-                  maxLength={70}
+                  maxLength={200}
                   rows={4}
                   className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white resize-none"
                   placeholder="Describe las características principales..."
                 />
+              </div>
+
+              {/* Fase 34: material y cuidados ya se mostraban en la ficha;
+                  ahora también se pueden editar aquí. */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">Material</label>
+                  <input
+                    type="text"
+                    value={formData.material}
+                    onChange={e => handleChange('material', e.target.value)}
+                    className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                    placeholder="Ej. 100% algodón"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">Cuidados de la prenda</label>
+                  <input
+                    type="text"
+                    value={formData.care_instructions}
+                    onChange={e => handleChange('care_instructions', e.target.value)}
+                    className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                    placeholder="Ej. Lavar a máquina en frío"
+                  />
+                </div>
               </div>
             </div>
           </div>

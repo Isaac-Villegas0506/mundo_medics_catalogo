@@ -37,6 +37,9 @@ const TITLES: Record<string, string> = {
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  /* Fase 34: /admin/products/[id] también marca «Productos» como activo. */
+  const isActive = (href: string) =>
+    href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(`${href}/`);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -67,7 +70,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
         <div className="flex flex-1 flex-col gap-1.5 px-3">
           {navLinks.map((item) => {
-            const active = pathname === item.href;
+            const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
@@ -171,7 +174,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#ece9e2] bg-white/95 backdrop-blur-xl pb-safe md:hidden">
         <div className="flex h-16 items-center justify-around px-1">
           {navLinks.map((item) => {
-            const active = pathname === item.href;
+            const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
@@ -202,6 +205,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         title="¿Cerrar sesión?"
         confirmLabel={loggingOut ? 'Cerrando…' : 'Cerrar sesión'}
         confirmDisabled={loggingOut}
+        confirmIcon="logout"
         cancelLabel="Cancelar"
         onConfirm={handleLogout}
         onCancel={() => setConfirmLogout(false)}

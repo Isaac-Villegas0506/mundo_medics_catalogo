@@ -24,7 +24,7 @@ export default function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 w-full z-40 pb-safe bg-white/95 border-t border-black/5 md:hidden">
+    <nav className="fixed bottom-0 w-full z-40 pb-safe bg-white/95 dark:bg-zinc-900/95 border-t border-black/5 dark:border-white/10 md:hidden">
       <div className="flex justify-around items-center h-16 px-2">
         {tabs.map(item => {
           // Si el item es /, solo es activo si pathname es exactamente /
@@ -33,11 +33,11 @@ export default function BottomNav() {
           /* Fase 7 (1.3): se usa `Link` de Next en lugar de `router.push` para
              que la navegación sea interna (sin recargar el documento) y para que
              el enlace funcione también con clic central / "abrir en pestaña". */
-          const sharedClass = `relative flex flex-col items-center justify-center w-16 h-full transition-colors ${active ? 'text-[#1a1a1a]' : 'text-[#bbb]'}`;
+          const sharedClass = `relative flex flex-col items-center justify-center w-16 h-full transition-colors ${active ? 'text-[#1a1a1a] dark:text-zinc-100' : 'text-[#bbb] dark:text-zinc-600'}`;
           const inner = (
             <>
               {active && (
-                <div className="mm-in absolute -top-[1px] w-5 h-[2px] bg-[#1a1a1a] rounded-b-full" />
+                <div className="mm-in absolute -top-[1px] w-5 h-[2px] bg-[#1a1a1a] dark:bg-zinc-100 rounded-b-full" />
               )}
               <span
                 className="material-symbols-outlined text-[23px]"
@@ -58,7 +58,7 @@ export default function BottomNav() {
                   key={item.label}
                   aria-disabled="true"
                   title="WhatsApp no configurado"
-                  className="relative flex flex-col items-center justify-center w-16 h-full text-[#ddd] cursor-not-allowed"
+                  className="relative flex flex-col items-center justify-center w-16 h-full text-[#ddd] dark:text-zinc-700 cursor-not-allowed"
                 >
                   <span className="material-symbols-outlined text-[23px]" style={{ fontVariationSettings: "'wght' 300" }}>
                     {item.icon}

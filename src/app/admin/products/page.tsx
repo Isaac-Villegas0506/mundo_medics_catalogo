@@ -93,14 +93,19 @@ export default function AdminProductsPage() {
     });
   }, [products, search, statusFilter]);
 
+  /* Fase 34: «activo» = visible en la tienda (Disponible, Agotado o
+     Próximamente). Solo Oculto se queda fuera del catálogo. Antes se contaba
+     como oculto cualquier estado distinto de Disponible. */
   const counts = useMemo(() => {
-    const activos = products.filter((p) => (p.status || 'Disponible') === 'Disponible').length;
+    const activos = products.filter((p) => (p.status || 'Disponible') !== 'Oculto').length;
     return { total: products.length, activos, inactivos: products.length - activos };
   }, [products]);
 
   const toggleStatus = async (p: ProductRow) => {
     const current = p.status || 'Disponible';
-    const next = current === 'Disponible' ? 'Oculto' : 'Disponible';
+    // Fase 34: ocultar/publicar conserva el resto de estados. Antes, pulsar el
+    // ojo sobre un producto Agotado o Próximamente lo volvía Disponible.
+    const next = current === 'Oculto' ? 'Disponible' : 'Oculto';
 
     // Optimista + reversión si falla.
     const previous = products;
@@ -204,7 +209,7 @@ export default function AdminProductsPage() {
         </div>
 
         <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-          {['Todos', 'Disponible', 'Oculto'].map((s) => {
+          {['Todos', 'Disponible', 'Agotado', 'Próximamente', 'Oculto'].map((s) => {
             const active = statusFilter === s;
             return (
               <button
@@ -272,7 +277,7 @@ export default function AdminProductsPage() {
           <div className="flex flex-col gap-2.5 md:hidden">
             {visible.map((p) => {
               const meta = STATUS_META[p.status || 'Disponible'] || STATUS_META.Disponible;
-              const activo = (p.status || 'Disponible') === 'Disponible';
+              const activo = (p.status || 'Disponible') !== 'Oculto';
 
               return (
                 <article
@@ -391,7 +396,7 @@ export default function AdminProductsPage() {
 
             {visible.map((p) => {
               const meta = STATUS_META[p.status || 'Disponible'] || STATUS_META.Disponible;
-              const activo = (p.status || 'Disponible') === 'Disponible';
+              const activo = (p.status || 'Disponible') !== 'Oculto';
 
               return (
                 <div

@@ -219,7 +219,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
   const whatsappUrl = buildWhatsappUrl(whatsappNumber, buildWhatsappMessage());
 
   return (
-    <div className="min-h-[100dvh] bg-white flex flex-col md:flex-row relative">
+    <div className="min-h-[100dvh] bg-white dark:bg-zinc-950 flex flex-col md:flex-row relative">
 
       {/* Mobile Header */}
       <header className="absolute top-0 w-full z-40 flex items-center justify-between p-4 bg-gradient-to-b from-black/20 to-transparent md:hidden">
@@ -347,18 +347,18 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
           pb-safe-add (16px + zona segura) ≈ 84px + zona segura. Antes usaba
           `pb-nav` (80px de la barra de navegación, que esta página no tiene),
           así que sobraba espacio y el CTA quedaba «muy abajo». */}
-      <div className="w-full md:w-1/2 md:ml-[50%] flex flex-col bg-white relative z-10 pt-5 md:pt-16 px-5 md:px-12 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-32">
+      <div className="w-full md:w-1/2 md:ml-[50%] flex flex-col bg-white dark:bg-zinc-950 relative z-10 pt-5 md:pt-16 px-5 md:px-12 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-32">
         <div className="mm-in-up w-full max-w-[480px] mx-auto md:mx-0">
 
           {/* Title */}
           <div className="flex justify-between items-start">
-            <h1 className="text-[28px] md:text-3xl font-semibold tracking-tight leading-none">
+            <h1 className="text-[28px] md:text-3xl font-semibold tracking-tight leading-none text-[#1a1a1a] dark:text-zinc-100">
               {product.name}
             </h1>
           </div>
 
           {/* Description */}
-          <p className="text-[#666] text-sm md:text-base leading-relaxed mb-6 mt-3 font-normal">
+          <p className="text-[#666] dark:text-zinc-400 text-sm md:text-base leading-relaxed mb-6 mt-3 font-normal">
             {product.description || 'Sin descripción disponible.'}
           </p>
 
@@ -467,7 +467,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
 
           {/* Care info */}
           {product.care_instructions && (
-            <div className="bg-[#f8f6f2] rounded-2xl p-4 md:p-5 flex items-start gap-3 border border-[#ece9e2] mb-6">
+                            <div className="bg-[#f8f6f2] dark:bg-zinc-900 rounded-2xl p-4 md:p-5 flex items-start gap-3 border border-[#ece9e2] dark:border-zinc-800 mb-6">
               <span className="material-symbols-outlined text-[#bbb] mt-0.5" style={{ fontVariationSettings: "'wght' 300" }}>laundry</span>
               <div>
                 <h4 className="text-sm font-semibold text-[#1a1a1a] mb-1">Cuidados de la prenda</h4>
@@ -486,7 +486,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
             0, y ANULABA el padding de `p-4`. El botón quedaba pegado al borde.
             Ahora usa `px-4 pt-4 pb-safe-add` (16px + zona segura), así hay
             separación real en todos los dispositivos. */}
-        <footer className="fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-xl border-t border-black/5 px-4 pt-4 pb-safe-add z-20 md:relative md:w-auto md:bg-transparent md:backdrop-blur-none md:border-none md:p-0 md:pt-2 md:mt-auto max-w-[480px] md:mx-0">
+        <footer className="fixed bottom-0 left-0 w-full bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl border-t border-black/5 dark:border-white/10 px-4 pt-4 pb-safe-add z-20 md:relative md:w-auto md:bg-transparent md:dark:bg-transparent md:backdrop-blur-none md:border-none md:p-0 md:pt-2 md:mt-auto max-w-[480px] md:mx-0">
           <div className="flex items-center gap-2">
             {/* Consultar por WhatsApp */}
             {whatsappUrl ? (
@@ -516,8 +516,8 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
               aria-pressed={inInquiry}
               title={inInquiry ? 'Ya está en tu lista' : 'Añadir a mi lista'}
               className={`flex size-[52px] shrink-0 items-center justify-center rounded-2xl transition-colors active:scale-95 ${inInquiry
-                  ? 'bg-[#eef7ee] text-[#2e7d32]'
-                  : 'bg-[#f2f2f0] text-[#1a1a1a] hover:bg-[#e8e8e4]'
+                  ? 'bg-[#eef7ee] text-[#2e7d32] dark:bg-zinc-800 dark:text-[#7bc47f]'
+                  : 'bg-[#f2f2f0] text-[#1a1a1a] hover:bg-[#e8e8e4] dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700'
                 }`}
             >
               <span

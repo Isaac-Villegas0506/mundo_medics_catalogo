@@ -5,6 +5,7 @@ import { ReorderGroup, ReorderItem } from '@/components/admin/Reorder';
 import { supabase } from '@/utils/supabase/client';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
+import { logActivity } from '@/utils/activityLog';
 
 const MAX_FEATURED = 10;
 
@@ -88,33 +89,35 @@ export default function AdminFeaturedPage() {
   const handleSave = async () => {
     setSaving(true);
 
-    // 1. Quitar el destacado a todos.
-    const { error: clearError } = await supabase
-      .from('products')
-      .update({ is_featured: false })
-      .neq('id', '00000000-0000-0000-0000-000000000000');
+    /* Fase 34: guardado ATÓMICO.
+       Antes se ponían todos los productos en `is_featured = false` y después se
+       marcaban uno a uno. Si algo fallaba entre medias, la tienda quedaba sin
+       destacados o a medias. Ahora una función de la base (migración 010) hace
+       los dos pasos en una sola transacción y comprueba el rol de admin. */
+    const { error } = await supabase.rpc('set_featured_products', {
+      p_ids: featuredProducts.map((p) => p.id),
+    });
 
-    if (clearError) {
-      console.error('Error al limpiar destacados:', clearError);
-      setDialog({ variant: 'error', title: 'No se pudo guardar', body: 'Revisa tu conexión e inténtalo de nuevo.' });
+    if (error) {
+      console.error('Error al guardar destacados:', error);
+      const missingFn = error.code === 'PGRST202' || /set_featured_products/i.test(error.message);
+      setDialog({
+        variant: 'error',
+        title: 'No se pudo guardar',
+        body: missingFn
+          ? 'Falta aplicar la migración supabase/migrations/010_featured_atomic.sql en la base de datos.'
+          : 'No se guardó ningún cambio. Revisa tu conexión e inténtalo de nuevo.',
+      });
       setSaving(false);
       return;
     }
 
-    // 2. Marcar los seleccionados en su orden.
-    const results = await Promise.all(
-      featuredProducts.map((p, index) =>
-        supabase.from('products').update({ is_featured: true, order_index: index }).eq('id', p.id)
-      )
-    );
-
-    const failed = results.find((r) => r.error);
-    if (failed?.error) {
-      console.error('Error al guardar destacados:', failed.error);
-      setDialog({ variant: 'error', title: 'Guardado incompleto', body: 'Algunos destacados no se guardaron. Vuelve a intentarlo.' });
-      setSaving(false);
-      return;
-    }
+    logActivity({
+      action: 'update',
+      entity: 'featured',
+      entityName: 'Productos destacados',
+      detail: `${featuredProducts.length} destacado${featuredProducts.length === 1 ? '' : 's'}`,
+    });
 
     await revalidateCatalog();
     await fetchData();
@@ -152,7 +155,7 @@ export default function AdminFeaturedPage() {
       {/* Cabecera */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-5">
         <div>
-          <h1 className="text-[26px] md:text-[30px] font-semibold tracking-tight text-[#1a1a1a] mb-1">
+          <h1 className="text-[24px] md:text-[30px] font-semibold tracking-tight text-[#1a1a1a] mb-1 leading-tight">
             Productos Destacados
           </h1>
           <p className="text-sm text-[#888]">

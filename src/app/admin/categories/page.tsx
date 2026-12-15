@@ -4,10 +4,25 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '@/utils/supabase/client';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
+import { logActivity } from '@/utils/activityLog';
+
+interface Category {
+  id: string;
+  name: string;
+  icon?: string | null;
+  featured_product_id?: string | null;
+  order_index?: number | null;
+}
+
+interface ProductLite {
+  id: string;
+  name: string;
+  image_url: string | null;
+}
 
 export default function AdminCategoriesPage() {
-  const [categories, setCategories] = useState<any[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<ProductLite[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   /* Fase 33: el orden se guarda con un boton explicito. */
@@ -25,7 +40,7 @@ export default function AdminCategoriesPage() {
 
   // Fase 7: confirmación propia en lugar de `confirm()` del navegador.
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [categoryToDelete, setCategoryToDelete] = useState<any | null>(null);
+  const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [productSearch, setProductSearch] = useState('');
@@ -39,8 +54,12 @@ export default function AdminCategoriesPage() {
 
   const fetchCategories = async () => {
     setLoading(true);
-    const { data } = await supabase.from('categories').select('*').order('order_index', { ascending: true });
-    if (data) setCategories(data);
+    const { data, error } = await supabase.from('categories').select('*').order('order_index', { ascending: true });
+    if (error) {
+      console.error('Error cargando categorías:', error);
+    } else if (data) {
+      setCategories(data as Category[]);
+    }
     setLoading(false);
   };
 
@@ -67,7 +86,7 @@ export default function AdminCategoriesPage() {
      Esto también resuelve el «no puedo organizar correctamente»: antes cada
      movimiento del arrastre disparaba una escritura y, si fallaba una, el
      orden quedaba a medias. */
-  const handleReorder = (newOrder: any[]) => {
+  const handleReorder = (newOrder: Category[]) => {
     if (searchTerm.trim()) return; // No reordenar mientras se busca.
     setCategories(newOrder);
     setOrderDirty(true);
@@ -112,6 +131,12 @@ export default function AdminCategoriesPage() {
     }
 
     // El orden se ve en la portada pública: hay que revalidarla.
+    logActivity({
+      action: 'update',
+      entity: 'category',
+      entityName: 'Orden de categorías',
+      detail: 'Nuevo orden guardado',
+    });
     await revalidateCatalog();
     setOrderDirty(false);
     setSavingOrder(false);
@@ -130,11 +155,14 @@ export default function AdminCategoriesPage() {
     setFormError(null);
     setSaving(true);
 
-    const payload: any = { name: formData.name.trim() };
-    if (formData.featured_product_id) payload.featured_product_id = formData.featured_product_id;
-    else payload.featured_product_id = null; // Clear if empty
+    const newName = formData.name.trim();
+    const payload: { name: string; featured_product_id: string | null; order_index?: number } = {
+      name: newName,
+      featured_product_id: formData.featured_product_id || null,
+    };
 
     if (editingId) {
+      const previousName = categories.find((c) => c.id === editingId)?.name;
       const { error } = await supabase.from('categories').update(payload).eq('id', editingId);
       if (error) {
         console.error('Error al actualizar categoría:', error);
@@ -142,19 +170,55 @@ export default function AdminCategoriesPage() {
         setSaving(false);
         return;
       }
-      setCategories(categories.map(c => c.id === editingId ? { ...c, ...payload } : c));
-      setEditingId(null);
-    } else {
-      payload.order_index = categories.length;
-      const { data, error } = await supabase.from('categories').insert([payload]).select();
-      if (error || !data?.[0]) {
-        console.error('Error al crear categoría:', error);
-        setResultDialog({ variant: 'error', title: 'No se pudo crear', body: 'Revisa tu conexión e inténtalo de nuevo.' });
-        setSaving(false);
-        return;
+
+      /* Fase 34: los productos guardan el NOMBRE de la categoría. Antes, al
+         renombrar una categoría, todos sus productos se quedaban con el nombre
+         viejo y desaparecían del filtro. */
+      let renameWarning = '';
+      if (previousName && previousName !== newName) {
+        const { error: renameError } = await supabase
+          .from('products')
+          .update({ category: newName })
+          .eq('category', previousName);
+        if (renameError) {
+          console.error('Error al actualizar productos de la categoría:', renameError);
+          renameWarning = ' No se pudieron actualizar los productos de esta categoría; revisa tu conexión.';
+        }
       }
-      setCategories([...categories, data[0]]);
+
+      setCategories(categories.map(c => c.id === editingId ? { ...c, ...payload } : c));
+      logActivity({
+        action: 'update',
+        entity: 'category',
+        entityName: newName,
+        detail: previousName && previousName !== newName ? `Antes «${previousName}»` : 'Cambios guardados',
+      });
+      setEditingId(null);
+
+      await revalidateCatalog();
+      setResultDialog({
+        variant: renameWarning ? 'error' : 'success',
+        title: 'Categoría actualizada',
+        body: renameWarning
+          ? `La categoría se renombró, pero${renameWarning}`
+          : 'Los cambios ya se ven en el catálogo público.',
+      });
+      setFormData({ name: '', featured_product_id: '' });
+      setProductSearch('');
+      setSaving(false);
+      return;
     }
+
+    payload.order_index = categories.length;
+    const { data, error } = await supabase.from('categories').insert([payload]).select();
+    if (error || !data?.[0]) {
+      console.error('Error al crear categoría:', error);
+      setResultDialog({ variant: 'error', title: 'No se pudo crear', body: 'Revisa tu conexión e inténtalo de nuevo.' });
+      setSaving(false);
+      return;
+    }
+    setCategories([...categories, data[0] as Category]);
+    logActivity({ action: 'create', entity: 'category', entityName: newName });
 
     // Fase 7 (1.5): reflejar el cambio en el catálogo público al instante.
     await revalidateCatalog();
@@ -171,7 +235,7 @@ export default function AdminCategoriesPage() {
     setSaving(false);
   };
 
-  const startEdit = (cat: any) => {
+  const startEdit = (cat: Category) => {
     setEditingId(cat.id);
     setFormData({ name: cat.name, featured_product_id: cat.featured_product_id || '' });
   };
@@ -185,22 +249,43 @@ export default function AdminCategoriesPage() {
   const deleteCategory = async (id: string) => {
     // Fase 7: se usa el modal de confirmación propio en lugar de `confirm()`.
     const target = categories.find((c) => c.id === id);
-    setCategoryToDelete(target ?? { id });
+    setCategoryToDelete(target ?? null);
     setDeleteModalOpen(true);
   };
 
   const executeDeleteCategory = async () => {
     if (!categoryToDelete) return;
     const id = categoryToDelete.id;
+    const targetName = categoryToDelete.name;
     const previous = categories;
     setCategories(categories.filter(c => c.id !== id));
     setDeleteModalOpen(false);
     setCategoryToDelete(null);
 
+    /* Fase 34: los productos guardan el NOMBRE de la categoría. Al borrarla hay
+       que pasarlos a «Todos» para que no queden apuntando a una categoría que
+       ya no existe (antes desaparecían de los filtros y del panel de categorías). */
+    const { error: moveError } = await supabase
+      .from('products')
+      .update({ category: 'Todos' })
+      .eq('category', targetName);
+
+    if (moveError) {
+      console.error('Error al reasignar productos de la categoría:', moveError);
+      setResultDialog({
+        variant: 'error',
+        title: 'No se eliminó la categoría',
+        body: 'No se pudieron mover sus productos. Revisa tu conexión e inténtalo de nuevo.',
+      });
+      return;
+    }
+
     const { error } = await supabase.from('categories').delete().eq('id', id);
     if (error) {
       console.error('Error al eliminar categoría:', error);
       // Revertir: no se puede mostrar éxito si la operación falló.
+      // Los productos ya pasaron a «Todos»; se intenta dejarlos como estaban.
+      await supabase.from('products').update({ category: targetName }).eq('category', 'Todos');
       setCategories(previous);
       setResultDialog({
         variant: 'error',
@@ -210,12 +295,13 @@ export default function AdminCategoriesPage() {
       return;
     }
 
+    logActivity({ action: 'delete', entity: 'category', entityName: targetName });
     await revalidateCatalog();
 
     setResultDialog({
       variant: 'success',
       title: 'Categoría eliminada',
-      body: 'Los productos de esa categoría siguen existiendo, pero ya no la tienen asignada.',
+      body: 'Los productos de esa categoría siguen existiendo y ahora están en «Todos».',
     });
   };
 
@@ -227,7 +313,7 @@ export default function AdminCategoriesPage() {
 
       {/* Header */}
       <div>
-        <h2 className="text-[28px] md:text-[34px] font-semibold tracking-tight text-[#1a1a1a] leading-tight">
+        <h2 className="text-[24px] md:text-[30px] font-semibold tracking-tight text-[#1a1a1a] leading-tight">
           Categorías
         </h2>
         <p className="text-[#888] text-sm font-normal mt-1">

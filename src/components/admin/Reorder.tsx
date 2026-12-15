@@ -3,9 +3,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * Reemplazo de `<Reorder>` de framer-motion (Fase 10).
+ * Reemplazo de `<Reorder>` de framer-motion (Fase 10, corregido en Fase 34).
  *
- * Permite reordenar una lista arrastrando, con Pointer Events nativos y sin
+ * Permite reordenar arrastrando, con Pointer Events nativos y sin
  * dependencias. Mantiene la misma forma de uso que el original:
  *
  *   <ReorderGroup values={items} onReorder={setItems} className="flex flex-col">
@@ -14,23 +14,19 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
  *     ))}
  *   </ReorderGroup>
  *
- * El índice de cada fila se deduce de `values` (por referencia de `value`), así
- * que la página no tiene que pasarlo a mano y no se desincroniza al reordenar.
+ * Correcciones de la Fase 34:
+ *   - El arrastre se identifica por el ELEMENTO DOM que se pulsó, no por la
+ *     identidad del objeto `value`. Antes la galería del producto crea objetos
+ *     nuevos (`{ url, i }`) en cada render y el arrastre se rompía.
+ *   - El índice de destino se calcula comparando con la posición real de cada
+ *     tarjeta (sirve para listas verticales, horizontales y galerías con salto
+ *     de línea). Antes se dividía por una altura fija y `axis="x"` se ignoraba.
  */
 
-type DragState = {
-  pointerId: number;
-  fromIndex: number;
-  itemHeight: number;
-  /** Última posición Y del puntero. */
-  lastY: number;
-};
-
 const ReorderContext = React.createContext<{
-  values: unknown[];
-  startDrag: (value: unknown, e: React.PointerEvent, height: number) => void;
-  draggingValue: unknown;
-}>({ values: [], startDrag: () => {}, draggingValue: undefined });
+  draggingEl: HTMLElement | null;
+  startDrag: (el: HTMLElement, e: React.PointerEvent) => void;
+}>({ draggingEl: null, startDrag: () => {} });
 
 interface ReorderGroupProps<T> {
   values: T[];
@@ -46,78 +42,89 @@ export function ReorderGroup<T>({
   className = '',
   children,
 }: ReorderGroupProps<T>) {
-  const [drag, setDrag] = useState<DragState | null>(null);
-  const [draggingValue, setDraggingValue] = useState<unknown>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const valuesRef = useRef(values);
+  const dragElRef = useRef<HTMLElement | null>(null);
+  const pointerIdRef = useRef<number | null>(null);
+  const [draggingEl, setDraggingEl] = useState<HTMLElement | null>(null);
 
-  /* El ref se sincroniza en un efecto (no durante el render, que React prohíbe
-     y provocaría lecturas inconsistentes si el render se interrumpe). */
   useEffect(() => {
     valuesRef.current = values;
   }, [values]);
 
-  /** Índice de destino según la posición del puntero. */
-  const computeTarget = useCallback((clientY: number) => {
+  const getItems = useCallback((): HTMLElement[] => {
     const el = containerRef.current;
-    if (!el) return 0;
-    const rect = el.getBoundingClientRect();
-    const relativeY = clientY - rect.top;
-    const index = Math.floor(relativeY / (drag?.itemHeight || 60));
-    return Math.max(0, Math.min(valuesRef.current.length - 1, index));
-  }, [drag?.itemHeight]);
+    if (!el) return [];
+    return Array.from(el.querySelectorAll<HTMLElement>('[data-reorder-item]'));
+  }, []);
 
   const onPointerMove = useCallback(
     (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.pointerId) return;
+      if (pointerIdRef.current !== e.pointerId) return;
+      const dragged = dragElRef.current;
+      if (!dragged) return;
 
-      const target = computeTarget(e.clientY);
-      const current = valuesRef.current;
-      const from = current.findIndex((v) => v === draggingValue);
+      const items = getItems();
+      if (items.length < 2) return;
+
+      // Índice cuya tarjeta está más cerca del puntero (distancia al centro).
+      let target = 0;
+      let best = Number.POSITIVE_INFINITY;
+      items.forEach((item, idx) => {
+        const r = item.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+        if (d < best) {
+          best = d;
+          target = idx;
+        }
+      });
+
+      const from = items.indexOf(dragged);
       if (from === -1 || target === from) return;
 
-      // Reordena en vivo, igual que hacía framer-motion.
+      const current = valuesRef.current;
+      if (from >= current.length || target >= current.length) return;
+
       const next = [...current];
       const [moved] = next.splice(from, 1);
       next.splice(target, 0, moved);
+      // Se actualiza la referencia ya para que los siguientes movimientos
+      // partan del orden nuevo (el render llega un instante después).
+      valuesRef.current = next;
       onReorder(next);
     },
-    [drag, computeTarget, draggingValue, onReorder]
+    [getItems, onReorder]
   );
 
-  const onPointerUp = useCallback(() => {
-    setDrag(null);
-    setDraggingValue(undefined);
+  const endDrag = useCallback(() => {
+    pointerIdRef.current = null;
+    dragElRef.current = null;
+    setDraggingEl(null);
   }, []);
 
   useEffect(() => {
-    if (!drag) return;
+    if (!draggingEl) return;
     window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
     };
-  }, [drag, onPointerMove, onPointerUp]);
+  }, [draggingEl, onPointerMove, endDrag]);
 
-  const startDrag = useCallback(
-    (value: unknown, e: React.PointerEvent, height: number) => {
-      setDraggingValue(value);
-      setDrag({
-        pointerId: e.pointerId,
-        fromIndex: valuesRef.current.indexOf(value as never),
-        itemHeight: height,
-        lastY: e.clientY,
-      });
-    },
-    []
-  );
+  const startDrag = useCallback((el: HTMLElement, e: React.PointerEvent) => {
+    pointerIdRef.current = e.pointerId;
+    dragElRef.current = el;
+    setDraggingEl(el);
+  }, []);
 
   return (
-    <div ref={containerRef} className={className} aria-busy={drag ? true : undefined}>
-      <ReorderContext.Provider value={{ values: values as unknown[], startDrag, draggingValue }}>
+    <div ref={containerRef} className={className} aria-busy={draggingEl ? true : undefined}>
+      <ReorderContext.Provider value={{ draggingEl, startDrag }}>
         {children}
       </ReorderContext.Provider>
     </div>
@@ -132,24 +139,26 @@ interface ReorderItemProps {
 
 /** Fila reordenable: añade el manejador de arrastre y el resaltado. */
 export function ReorderItem({ value, className = '', children }: ReorderItemProps) {
-  const { startDrag, draggingValue } = React.useContext(ReorderContext);
+  const { startDrag, draggingEl } = React.useContext(ReorderContext);
   const ref = useRef<HTMLDivElement>(null);
-  const isDragging = draggingValue === value;
+  // `value` se conserva en la firma por compatibilidad con las páginas.
+  void value;
+  const isDragging = draggingEl !== null && draggingEl === ref.current;
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     // No iniciar arrastre al pulsar un control interactivo.
     const target = e.target as HTMLElement;
     if (target.closest('button, a, input, select, textarea, [role="button"]')) return;
-
-    const height = ref.current?.getBoundingClientRect().height ?? 60;
-    startDrag(value, e, height);
+    if (!ref.current) return;
+    startDrag(ref.current, e);
   };
 
   return (
     <div
       ref={ref}
-      className={`${className} ${isDragging ? 'opacity-70 ring-2 ring-[#1a1a1a]/25 rounded-2xl' : ''}`}
+      data-reorder-item=""
+      className={`${className} ${isDragging ? 'relative z-10 opacity-80 ring-2 ring-[#1a1a1a]/25' : ''}`}
       onPointerDown={onPointerDown}
       style={{ touchAction: 'pan-y' }}
     >
