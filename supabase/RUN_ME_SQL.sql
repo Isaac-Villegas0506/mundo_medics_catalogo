@@ -2,6 +2,13 @@
 -- RUN_ME_SQL.sql
 -- Mundo Medics Catálogo — migraciones 002 (RLS) + 003 (índices)
 --
+-- ⚠️ OJO (2026-12): este archivo solo cubre 002 y 003. Después hay que ejecutar
+--    en orden 004_admin_roles.sql, 005_color_images.sql, 006_metrics.sql,
+--    007_color_variants.sql, 008_gender.sql, 009_seguridad_metricas.sql y
+--    010_featured_atomic.sql. Ver la tabla de migraciones en README.md.
+--    Sin 004, el panel queda cerrado (fail-closed) y sin 009 las métricas
+--    siguen abiertas a cualquier usuario autenticado.
+--
 -- ⚠️ EJECUTAR EN EL SQL EDITOR DE SUPABASE (https://app.supabase.com → tu proyecto).
 --    Haz BACKUP primero (Database → Backups). Empieza en DESARROLLO.
 --
