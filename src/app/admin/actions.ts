@@ -23,16 +23,20 @@ export async function revalidateCatalog() {
     return { ok: false as const, reason: 'no-session' };
   }
 
-  /* Fase 8 (3.1): además de la sesión, se exige ser administrador.
-     Si la tabla `admin_users` aún no existe (migración 004 pendiente), se
-     permite revalidar para no bloquear el panel, y se avisa por consola. */
+  /* Fase 8 (3.1) + Fase 34 (fail-closed): además de la sesión, se exige ser
+     administrador. Si la comprobación falla, NO se revalida. */
   const { data: adminRow, error: adminError } = await supabase
     .from('admin_users')
     .select('user_id')
     .eq('user_id', data.user.id)
     .maybeSingle();
 
-  if (!adminError && !adminRow) {
+  if (adminError) {
+    console.error('[admin] no se pudo comprobar admin_users:', adminError.message);
+    return { ok: false as const, reason: 'check-failed' };
+  }
+
+  if (!adminRow) {
     return { ok: false as const, reason: 'not-admin' };
   }
 

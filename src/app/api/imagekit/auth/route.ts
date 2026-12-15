@@ -20,15 +20,23 @@ export async function POST() {
     return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
   }
 
-  // 2. Rol de administrador (si la tabla existe; si no, se permite para no
-  //    bloquear el panel mientras se aplica la migración 004).
+  // 2. Rol de administrador. Fail-closed: si no se puede comprobar (por
+  //    ejemplo, falta la migración 004), NO se entrega la firma de subida.
   const { data: adminRow, error: adminError } = await supabase
     .from('admin_users')
     .select('user_id')
     .eq('user_id', user.id)
     .maybeSingle();
 
-  if (!adminError && !adminRow) {
+  if (adminError) {
+    console.error('[imagekit] no se pudo comprobar admin_users:', adminError.message);
+    return NextResponse.json(
+      { error: 'No se pudo verificar el permiso de administración.' },
+      { status: 503 }
+    );
+  }
+
+  if (!adminRow) {
     return NextResponse.json({ error: 'Sin permiso de administración' }, { status: 403 });
   }
 
