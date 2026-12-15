@@ -53,23 +53,33 @@ function ModalContent({
   const router = useRouter();
   const whatsappNumber = useWhatsappNumber();
   const [includedProductsData, setIncludedProductsData] = React.useState<any[]>([]);
+  const [includedLoaded, setIncludedLoaded] = React.useState(!product.is_set);
   const [relatedProductsData, setRelatedProductsData] = React.useState<Product[]>([]);
+  /* Fase 34: los favoritos de «También podría interesarte» no tenían estado:
+     el corazón no hacía nada. Ahora se lee y se guarda en localStorage igual
+     que en las tarjetas del catálogo. */
+  const [relatedFavorites, setRelatedFavorites] = React.useState<string[]>([]);
 
   useEffect(() => {
     // Fetch included products if it's a set
     if (product.is_set && product.included_products && product.included_products.length > 0) {
+      setIncludedLoaded(false);
       const fetchIncluded = async () => {
-        const { supabase } = await import('@/utils/supabase/client');
-        const { data } = await supabase
-          .from('products')
-          .select('id, name, color_name, image_url')
-          .in('id', product.included_products || []);
+        try {
+          const { supabase } = await import('@/utils/supabase/client');
+          const { data, error } = await supabase
+            .from('products')
+            .select('id, name, color_name, image_url')
+            .in('id', product.included_products || []);
 
-        if (data) {
-          const sorted = [...data].sort((a, b) =>
-            (product.included_products?.indexOf(a.id) || 0) - (product.included_products?.indexOf(b.id) || 0)
-          );
-          setIncludedProductsData(sorted);
+          if (!error && data) {
+            const sorted = [...data].sort((a, b) =>
+              (product.included_products?.indexOf(a.id) || 0) - (product.included_products?.indexOf(b.id) || 0)
+            );
+            setIncludedProductsData(sorted);
+          }
+        } finally {
+          setIncludedLoaded(true);
         }
       };
       fetchIncluded();
@@ -84,11 +94,42 @@ function ModalContent({
         .select(CARD_FIELDS)
         .eq('category', product.category)
         .neq('id', product.id)
+        // Fase 34: los ocultos no salen como relacionados.
+        .or('status.neq.Oculto,status.is.null')
         .limit(4);
       if (data) setRelatedProductsData(data as Product[]);
     };
     fetchRelated();
   }, [product]);
+
+  // Favoritos para las tarjetas de relacionados.
+  useEffect(() => {
+    const loadFavs = () => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('favorites') || '[]');
+        setRelatedFavorites(Array.isArray(parsed) ? parsed.filter((id: unknown) => typeof id === 'string') : []);
+      } catch {
+        setRelatedFavorites([]);
+      }
+    };
+    loadFavs();
+    window.addEventListener('favoritesUpdated', loadFavs);
+    return () => window.removeEventListener('favoritesUpdated', loadFavs);
+  }, []);
+
+  const toggleRelatedFavorite = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    const next = relatedFavorites.includes(id)
+      ? relatedFavorites.filter((x) => x !== id)
+      : [...relatedFavorites, id];
+    setRelatedFavorites(next);
+    try {
+      localStorage.setItem('favorites', JSON.stringify(next));
+    } catch {
+      /* sin almacenamiento: sólo se actualiza la vista */
+    }
+    window.dispatchEvent(new Event('favoritesUpdated'));
+  };
 
   // Prevent background scrolling when modal is open
   useEffect(() => {
@@ -222,6 +263,22 @@ function ModalContent({
   /* Fase 8: visor a pantalla completa con zoom. */
   const [isLightboxOpen, setIsLightboxOpen] = React.useState(false);
 
+  /* Fase 34: cerrar el modal con Escape (si no hay visor ni guía abiertos). */
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (isSizeGuideModalOpen) {
+        setIsSizeGuideModalOpen(false);
+        return;
+      }
+      // El visor gestiona su propio cierre con Escape.
+      if (isLightboxOpen) return;
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, isSizeGuideModalOpen, isLightboxOpen]);
+
   // Combine main image and gallery
   const allImages = React.useMemo(() => {
     const images = [];
@@ -293,8 +350,8 @@ function ModalContent({
       }
       /* Fase 7 (1.6): antes se enviaba siempre `product.color_name`, ignorando
          el color que el cliente había seleccionado. Ahora va el seleccionado. */
-      if (selectedColor) {
-        msg += `\n\u2022 Color: ${selectedColor.label}`;
+      if (selectedVariant?.name || selectedColor) {
+        msg += `\n\u2022 Color: ${selectedVariant?.name || selectedColor?.label}`;
       }
     }
     // Link to the product page with ?ref=wa so WhatsApp always scrapes fresh OG tags
@@ -374,7 +431,7 @@ function ModalContent({
     addToInquiry({
       id: product.id,
       name: product.name,
-      color_name: selectedColor?.label || product.color_name,
+      color_name: selectedVariant?.name || selectedColor?.label || product.color_name,
       size: selectedSize || undefined,
       image_url: product.image_url,
     });
@@ -410,6 +467,9 @@ function ModalContent({
           `bg-[#eeecea]` internamente. Ahora el panel del modal es BLANCO, así
           que el sobrante pasa desapercibido y no hay franja visible. */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="product-modal-title"
         className={`fixed bottom-0 md:bottom-auto md:top-1/2 left-0 right-0 md:left-1/2 z-[70] bg-white dark:bg-zinc-900 rounded-t-[28px] md:rounded-[28px] h-[92dvh] md:h-[82dvh] max-h-[100dvh] md:max-h-[calc(100dvh-96px)] w-full md:w-[840px] md:-translate-x-1/2 md:-translate-y-1/2 shadow-[0_-6px_40px_rgba(0,0,0,0.08)] dark:shadow-[0_-6px_40px_rgba(0,0,0,0.4)] md:shadow-[0_20px_60px_rgba(0,0,0,0.12)] md:dark:shadow-[0_20px_60px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden mm-draggable ${closing ? 'mm-out-sheet' : 'mm-in-sheet'}`}
         style={{
           /* El arrastre se aplica con la variable CSS `--mm-drag-y`, no con
@@ -613,7 +673,7 @@ function ModalContent({
                 este bloque debe quedarse con su altura natural para que el pie
                 quede inmediatamente debajo del último dato. */}
             <div>
-              <h2 className="text-[22px] md:text-3xl font-semibold text-[#1a1a1a] dark:text-zinc-100 tracking-tight mb-2 md:mb-3 md:pr-10 leading-snug">
+              <h2 id="product-modal-title" className="text-[22px] md:text-3xl font-semibold text-[#1a1a1a] dark:text-zinc-100 tracking-tight mb-2 md:mb-3 md:pr-10 leading-snug">
                 {product.name}
               </h2>
               {/* Fase 13: mientras llega la ficha completa se muestra un
@@ -753,8 +813,10 @@ function ModalContent({
                         </Link>
                       </div>
                     ))}
-                    {product.included_products?.length && includedProductsData.length === 0 ? (
+                    {!includedLoaded ? (
                       <p className="text-sm text-[#888] dark:text-zinc-500 italic">Cargando productos incluidos...</p>
+                    ) : includedProductsData.length === 0 ? (
+                      <p className="text-sm text-[#888] dark:text-zinc-500 italic">No se pudieron cargar los productos incluidos.</p>
                     ) : null}
                   </div>
                 </div>
@@ -791,8 +853,8 @@ function ModalContent({
                         <ProductCard
                           product={relatedProduct}
                           index={idx}
-                          isFavorite={false} // We don't have full state sync here, keep simple or add logic if needed
-                          onToggleFavorite={() => {}} 
+                          isFavorite={relatedFavorites.includes(relatedProduct.id)}
+                          onToggleFavorite={toggleRelatedFavorite}
                           onClick={() => {
                             /* Fase 7 (1.3): antes esto era `window.location.href`,
                                que recarga TODO el documento y pierde la posición
@@ -915,6 +977,9 @@ function ModalContent({
       {/* Size Guide Modal (Lightbox) — Fase 10: animación con CSS. */}
       {isSizeGuideModalOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Guía de tallas"
           className="mm-in fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
           onClick={() => setIsSizeGuideModalOpen(false)}
         >

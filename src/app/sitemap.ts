@@ -32,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const { data } = await supabase
       .from('products')
       .select('id, created_at')
+      .or('status.neq.Oculto,status.is.null')
       .order('created_at', { ascending: false })
       .limit(1000);
 

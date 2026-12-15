@@ -16,6 +16,8 @@ async function getProduct(id: string) {
     .eq('id', id)
     .single();
   if (error) return null;
+  // Fase 34: los productos ocultos no existen para el público (404, sin OG).
+  if (data?.status === 'Oculto') return null;
   return data;
 }
 

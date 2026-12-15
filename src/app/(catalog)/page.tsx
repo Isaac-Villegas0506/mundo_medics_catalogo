@@ -39,6 +39,8 @@ async function getInitialData(category?: string) {
   let productsQuery = supabase
     .from('products')
     .select(CARD_FIELDS, { count: 'exact' })
+    // Fase 34: los productos ocultos no se muestran en la tienda pública.
+    .or('status.neq.Oculto,status.is.null')
     /* Fase 18: los DESTACADOS van primero.
        `order_index` es el orden que el dueño define en el panel de destacados,
        así que los destacados salen en ese orden y por delante del resto.

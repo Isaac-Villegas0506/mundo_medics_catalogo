@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/utils/supabase/client';
 
@@ -14,6 +14,19 @@ export default function LoginPage() {
   const [resetSent, setResetSent] = useState(false);
   const [mode, setMode] = useState<Mode>('login');
   const router = useRouter();
+
+  /* Fase 34: si un enlace antiguo de recuperación llega a /login (con ?code= o
+     #type=recovery), se manda a la página dedicada de nueva contraseña. */
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const isRecovery =
+      url.searchParams.has('code') ||
+      url.hash.includes('type=recovery') ||
+      url.searchParams.get('type') === 'recovery';
+    if (isRecovery) {
+      router.replace(`/reset-password${window.location.search}${window.location.hash}`);
+    }
+  }, [router]);
 
   /** Mensajes de Supabase Auth traducidos a algo que el dueño entienda. */
   const translateError = (message: string) => {
@@ -53,7 +66,7 @@ export default function LoginPage() {
 
     const redirectTo =
       typeof window !== 'undefined'
-        ? `${window.location.origin}/login`
+        ? `${window.location.origin}/reset-password`
         : undefined;
 
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {

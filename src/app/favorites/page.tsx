@@ -7,6 +7,7 @@ import { supabase } from '@/utils/supabase/client';
 import TopAppBar from '@/components/navigation/TopAppBar';
 import BottomNav from '@/components/navigation/BottomNav';
 import ProductCard from '@/components/ui/ProductCard';
+import InquiryPanel from '@/components/ui/InquiryPanel';
 import { CARD_FIELDS } from '@/utils/catalogConstants';
 
 export default function FavoritesPage() {
@@ -61,6 +62,8 @@ export default function FavoritesPage() {
       .from('products')
       .select(CARD_FIELDS)
       .in('id', favIds)
+      // Fase 34: un producto oculto no se muestra aunque esté guardado.
+      .or('status.neq.Oculto,status.is.null')
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -99,10 +102,9 @@ export default function FavoritesPage() {
     
     setFavorites(newFavs);
     localStorage.setItem('favorites', JSON.stringify(newFavs));
-    
-    // We intentionally do not call `fetchFavoriteProducts` here because 
-    // we want to rely on the local `favorites` array to visually filter 
-    // the list without making another network request.
+    // Fase 34: avisar al resto de la app (tarjetas, modal, barra de favoritos)
+    // de que la lista cambió. Antes esta página no lo emitía.
+    window.dispatchEvent(new Event('favoritesUpdated'));
   };
 
   const openProductModal = (product: Product) => {
@@ -167,7 +169,10 @@ export default function FavoritesPage() {
       </main>
 
       <BottomNav />
-      
+
+      {/* Fase 34: barra flotante de la lista de consulta, igual que en portada. */}
+      <InquiryPanel />
+
       <ProductModal 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 

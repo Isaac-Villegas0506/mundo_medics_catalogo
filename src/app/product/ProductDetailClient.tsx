@@ -29,6 +29,7 @@ interface Product {
   tags?: string[];
   is_featured?: boolean;
   gender?: string | null;
+  color_variants?: { hex: string; name: string; image?: string }[] | null;
   customization_options?: string[];
   is_set?: boolean;
   included_products?: string[];
@@ -52,6 +53,27 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const whatsappNumber = useWhatsappNumber();
   const [includedProductsData, setIncludedProductsData] = useState<any[]>([]);
+  /* Fase 34: antes el aviso «Cargando productos incluidos...» salía siempre que
+     la lista estuviera vacía (error, o set sin productos). Ahora se controla
+     con un estado real de carga. */
+  const [includedLoaded, setIncludedLoaded] = useState(!product.is_set);
+
+  /* Fase 34: nombre del color seleccionado. Con variantes se usa su nombre real
+     («Rojo vino») en vez del código hexadecimal. */
+  const selectedVariant = (product.color_variants || []).find(
+    (v) => v.hex?.toLowerCase() === selectedColor?.hex?.toLowerCase()
+  );
+  const selectedColorLabel = selectedVariant?.name || selectedColor?.label || '';
+
+  /* Fase 34: cerrar la guía de tallas con Escape y bloquear el fondo. */
+  useEffect(() => {
+    if (!isSizeGuideModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsSizeGuideModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isSizeGuideModalOpen]);
 
   /* Fase 31 — «Añadir a mi lista de consulta» también en la página de detalles.
      Mismo comportamiento que en el modal: es un interruptor (si ya está, lo
@@ -89,7 +111,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
     addToInquiry({
       id: product.id,
       name: product.name,
-      color_name: selectedColor?.label || product.color_name,
+      color_name: selectedColorLabel || product.color_name,
       size: selectedSize || undefined,
       image_url: product.image_url,
     });
@@ -99,18 +121,23 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
   // Fetch included products if it's a set
   useEffect(() => {
     if (product.is_set && product.included_products && product.included_products.length > 0) {
+      setIncludedLoaded(false);
       const fetchIncluded = async () => {
-        const { data } = await supabase
-          .from('products')
-          .select('id, name, color_name, image_url')
-          .in('id', product.included_products || []);
+        try {
+          const { data, error } = await supabase
+            .from('products')
+            .select('id, name, color_name, image_url')
+            .in('id', product.included_products || []);
 
-        if (data) {
-          // Sort them in the exact order they were added
-          const sorted = [...data].sort((a, b) =>
-            (product.included_products?.indexOf(a.id) || 0) - (product.included_products?.indexOf(b.id) || 0)
-          );
-          setIncludedProductsData(sorted);
+          if (!error && data) {
+            // Sort them in the exact order they were added
+            const sorted = [...data].sort((a, b) =>
+              (product.included_products?.indexOf(a.id) || 0) - (product.included_products?.indexOf(b.id) || 0)
+            );
+            setIncludedProductsData(sorted);
+          }
+        } finally {
+          setIncludedLoaded(true);
         }
       };
       fetchIncluded();
@@ -119,13 +146,17 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
 
   // Combine main image and gallery
   const allImages = React.useMemo(() => {
-    const images = [];
-    if (product.image_url) images.push(product.image_url);
+    const images: string[] = [];
+    /* Fase 34: si el color elegido tiene foto propia, va primero (igual que en
+       el modal). Las variantes ya existían en el editor, pero el detalle las
+       ignoraba. */
+    if (selectedVariant?.image) images.push(selectedVariant.image);
+    if (product.image_url && !images.includes(product.image_url)) images.push(product.image_url);
     if (product.gallery && Array.isArray(product.gallery)) {
-      images.push(...product.gallery.filter(img => img !== product.image_url));
+      images.push(...product.gallery.filter((img) => !images.includes(img)));
     }
     return images;
-  }, [product.image_url, product.gallery]);
+  }, [product.image_url, product.gallery, selectedVariant]);
 
   /* Fase 7 (1.4): deslizar el dedo para cambiar de imagen (sin librerías). */
   const goNextImage = React.useCallback(
@@ -174,8 +205,8 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
       }
       /* Fase 7 (1.6): antes se enviaba siempre `product.color_name`, ignorando
          el color que el cliente había seleccionado. Ahora va el seleccionado. */
-      if (selectedColor) {
-        msg += `\n• Color: ${selectedColor.label}`;
+      if (selectedColorLabel) {
+        msg += `\n• Color: ${selectedColorLabel}`;
       }
     }
     // Link to the product page with ?ref=wa2 so WhatsApp always scrapes fresh OG tags
@@ -368,8 +399,10 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                     </Link>
                   </div>
                 ))}
-                {product.included_products?.length && includedProductsData.length === 0 ? (
+                {!includedLoaded ? (
                   <p className="text-sm text-[#888] italic">Cargando productos incluidos...</p>
+                ) : includedProductsData.length === 0 ? (
+                  <p className="text-sm text-[#888] italic">No se pudieron cargar los productos incluidos.</p>
                 ) : null}
               </div>
             </div>
@@ -381,14 +414,14 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
               <span className="text-[11px] font-semibold text-[#aaa] uppercase tracking-widest block mb-3">
                 {/* Fase 7 (1.6): muestra el color realmente seleccionado, no
                     siempre `product.color_name`. */}
-                Color: <span className="font-normal normal-case text-[#888] tracking-normal">{selectedColor?.label}</span>
+                Color: <span className="font-normal normal-case text-[#888] tracking-normal">{selectedColorLabel}</span>
               </span>
               <div className="flex gap-3">
                 {product.color_hex_codes.map((hex, i) => (
                   <button
                     key={i}
                     onClick={() => setSelectedColorIndex(i)}
-                    aria-label={`Color ${hex.toUpperCase()}`}
+                    aria-label={`Color ${(product.color_variants || []).find((v) => v.hex?.toLowerCase() === hex.toLowerCase())?.name || hex.toUpperCase()}`}
                     aria-pressed={i === selectedColorIndex}
                     className={`w-11 h-11 rounded-full transition-all hover:scale-110 border border-[#e0e0e0] ${i === selectedColorIndex ? 'ring-2 ring-[#1a1a1a]/15 ring-offset-2 border-none' : ''
                       }`}
@@ -501,6 +534,9 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
       {/* Size Guide Modal (Lightbox) — Fase 10: animación con CSS. */}
       {isSizeGuideModalOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Guía de tallas"
           className="mm-in fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
           onClick={() => setIsSizeGuideModalOpen(false)}
         >

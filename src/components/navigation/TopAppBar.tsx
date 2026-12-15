@@ -24,7 +24,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
   const [searchValue, setSearchValue] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const whatsappNumber = useWhatsappNumber();
   const [mounted, setMounted] = useState(false);
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -90,7 +90,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
             {/* Hamburger (Desktop only) */}
             <button
               onClick={() => setIsSidebarOpen(true)}
-              className="hidden md:flex items-center justify-center w-9 h-9 rounded-full cursor-pointer transition-all hover:bg-black/[0.05] active:scale-95 text-[#1a1a1a]"
+              className="hidden md:flex items-center justify-center w-9 h-9 rounded-full cursor-pointer transition-all hover:bg-black/[0.05] dark:hover:bg-white/[0.05] active:scale-95 text-[#1a1a1a] dark:text-zinc-100"
             >
               <span className="material-symbols-outlined text-[24px]" style={{ fontVariationSettings: "'wght' 300" }}>menu</span>
             </button>
@@ -106,30 +106,59 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
             Mundo Medics
           </span>
 
-          {/* Search Toggle (Right) */}
+          {/* Tema y búsqueda (Right) */}
           <div className="w-[84px] flex items-center justify-end gap-1">
-            <button
-              className={`w-10 h-10 flex items-center justify-center rounded-full transition-all active:scale-95 ${isSearchVisible ? 'bg-black/[0.07] dark:bg-white/[0.07]' : 'hover:bg-black/[0.05] dark:hover:bg-white/[0.05]'}`}
-              onClick={() => {
-                if (isSearchVisible) {
-                  handleSearchClose();
-                } else {
-                  setIsSearchVisible(true);
-                }
-              }}
-            >
-              <span
-                data-open={isSearchVisible}
-                className="mm-rotate material-symbols-outlined text-[22px] text-[#1a1a1a] dark:text-zinc-100 block"
-                style={{ fontVariationSettings: "'wght' 300" }}
+            {/* Fase 34: interruptor de modo claro / oscuro. Sólo se pinta tras
+                montar para no chocar con la hidratación del servidor. */}
+            {mounted && (
+              <button
+                type="button"
+                onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+                aria-label={resolvedTheme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}
+                title={resolvedTheme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+                className="w-10 h-10 flex items-center justify-center rounded-full transition-all active:scale-95 hover:bg-black/[0.05] dark:hover:bg-white/[0.05] text-[#1a1a1a] dark:text-zinc-100"
               >
-                {isSearchVisible ? 'close' : 'search'}
-              </span>
-            </button>
+                {resolvedTheme === 'dark' ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                  </svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                )}
+              </button>
+            )}
+
+            {/* Fase 34: la lupa sólo aparece donde hay búsqueda real. Antes se
+                mostraba en /categories y /favorites sin efecto. */}
+            {onSearch && (
+              <button
+                aria-label={isSearchVisible ? 'Cerrar búsqueda' : 'Buscar productos'}
+                className={`w-10 h-10 flex items-center justify-center rounded-full transition-all active:scale-95 ${isSearchVisible ? 'bg-black/[0.07] dark:bg-white/[0.07]' : 'hover:bg-black/[0.05] dark:hover:bg-white/[0.05]'}`}
+                onClick={() => {
+                  if (isSearchVisible) {
+                    handleSearchClose();
+                  } else {
+                    setIsSearchVisible(true);
+                  }
+                }}
+              >
+                <span
+                  data-open={isSearchVisible}
+                  className="mm-rotate material-symbols-outlined text-[22px] text-[#1a1a1a] dark:text-zinc-100 block"
+                  style={{ fontVariationSettings: "'wght' 300" }}
+                >
+                  {isSearchVisible ? 'close' : 'search'}
+                </span>
+              </button>
+            )}
           </div>
         </div>
 
         {/* Search Bar — se despliega con transición de grid (altura automática) */}
+        {onSearch && (
         <div className="mm-collapse" data-open={isSearchVisible}>
           <div>
             <div className="px-4 pb-3 max-w-[1200px] mx-auto">
@@ -156,6 +185,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
             </div>
           </div>
         </div>
+        )}
       </header>
 
       {/* Sidebar Overlay */}
