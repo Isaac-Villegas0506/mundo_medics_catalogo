@@ -88,6 +88,38 @@
   transform: rotate(180deg);
 }
 
+/* ── Plegado animado de secciones (Fase 18) ─────────────────────────── */
+.mmf-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-in-out;
+}
+
+.mmf-collapse[data-open='false'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.mmf-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* El margen superior del contenido no debe empujar cuando está plegado. */
+.mmf-collapse[data-open='false'] .mmf-collapse-inner > * {
+  margin-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mmf-collapse,
+  .mmf-chevron,
+  .mmf-sort-chevron {
+    transition: none;
+  }
+}
+
 /* ── Categorías ─────────────────────────────────────────────────────── */
 .mmf-cats {
   display: grid;
@@ -397,6 +429,33 @@
   border: 1px solid #e8ecf5;
   background: #ffffff;
   box-shadow: 0 12px 32px rgba(20, 40, 80, 0.12);
+  transform-origin: top left;
+  animation: mmf-menu-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mmf-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Feedback táctil de los botones de la barra de orden. */
+.mmf-sort-btn:active,
+.mmf-view:active,
+.mmf-ver:active {
+  transform: scale(0.96);
+}
+
+.mmf-sort-btn,
+.mmf-view,
+.mmf-ver {
+  transition: transform 140ms ease-out, background-color 200ms ease-in-out,
+    color 200ms ease-in-out, border-color 200ms ease-in-out;
 }
 
 .mmf-sort-option {

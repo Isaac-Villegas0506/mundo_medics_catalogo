@@ -175,17 +175,41 @@ interface AdminEmptyStateProps {
   action?: React.ReactNode;
 }
 
+/** Birrete SVG para el estado vacío de universidades (no depende de la fuente). */
+function EmptyGraduationCap() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="mb-3 size-[36px] text-[#C3CCDC]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+      <path d="M22 10v6" />
+      <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+    </svg>
+  );
+}
+
 /** Estado vacío estándar: icono, título, descripción y acción opcional. */
 export function AdminEmptyState({ icon = 'inventory_2', title, description, action }: AdminEmptyStateProps) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-[#E5EAF5] bg-white px-5 py-12 text-center shadow-sm">
-      <span
-        className="material-symbols-outlined mb-3 text-[36px] text-[#C3CCDC]"
-        style={{ fontVariationSettings: "'wght' 300" }}
-        aria-hidden="true"
-      >
-        {icon}
-      </span>
+      {icon === 'school' ? (
+        <EmptyGraduationCap />
+      ) : (
+        <span
+          className="material-symbols-outlined mb-3 text-[36px] text-[#C3CCDC]"
+          style={{ fontVariationSettings: "'wght' 300" }}
+          aria-hidden="true"
+        >
+          {icon}
+        </span>
+      )}
       <p className="text-sm font-semibold text-[#10244D]">{title}</p>
       {description && <p className="mt-1 max-w-sm text-xs text-[#7B879B]">{description}</p>}
       {action && <div className="mt-4">{action}</div>}

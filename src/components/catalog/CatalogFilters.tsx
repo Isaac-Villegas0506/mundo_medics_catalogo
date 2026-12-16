@@ -126,6 +126,45 @@ function ListIcon({ className = '', strokeWidth = 2.3 }: { className?: string; s
   );
 }
 
+/**
+ * Contenedor plegable con animación de altura (Fase 18).
+ *
+ * Mantiene el contenido montado y anima `grid-template-rows` de 0fr a 1fr,
+ * así el panel crece y se encoge con suavidad en vez de aparecer de golpe.
+ * Cuando está cerrado queda `inert` para que el teclado no entre en él.
+ */
+function Collapse({
+  open,
+  id,
+  className = '',
+  role,
+  ariaLabel,
+  children,
+}: {
+  open: boolean;
+  id?: string;
+  className?: string;
+  role?: string;
+  ariaLabel?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      id={id}
+      className="mmf-collapse"
+      data-open={open ? 'true' : 'false'}
+      aria-hidden={!open}
+      inert={!open ? true : undefined}
+    >
+      <div className="mmf-collapse-inner">
+        <div className={className} role={role} aria-label={ariaLabel}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SlidersIcon({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -219,6 +258,7 @@ export default function CatalogFilters({
             </span>
             <ChevronUpIcon
               className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
+              data-open={categoryOpen ? 'true' : 'false'}
               strokeWidth={2.5}
             />
           </button>
@@ -249,28 +289,26 @@ export default function CatalogFilters({
           </button>
         </div>
 
-        {categoryOpen && (
-          <div id="catalog-category-panel" className="mmf-cats" role="group" aria-label="Categorías del catálogo">
-            {categories.map((category) => {
-              const active = category.name === activeCategory;
-              return (
-                <button
-                  key={category.id}
-                  type="button"
-                  className="mmf-cat"
-                  onClick={() => selectCategory(category.name)}
-                  aria-pressed={active}
-                >
-                  <span className="mmf-cat-circle">
-                    <CategoryGlyph name={category.name} className="mmf-cat-icon" />
-                  </span>
-                  <span className="mmf-cat-name">{category.name}</span>
-                  <span className="mmf-cat-bar" aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <Collapse open={categoryOpen} id="catalog-category-panel" className="mmf-cats" role="group" ariaLabel="Categorías del catálogo">
+          {categories.map((category) => {
+            const active = category.name === activeCategory;
+            return (
+              <button
+                key={category.id}
+                type="button"
+                className="mmf-cat"
+                onClick={() => selectCategory(category.name)}
+                aria-pressed={active}
+              >
+                <span className="mmf-cat-circle">
+                  <CategoryGlyph name={category.name} className="mmf-cat-icon" />
+                </span>
+                <span className="mmf-cat-name">{category.name}</span>
+                <span className="mmf-cat-bar" aria-hidden="true" />
+              </button>
+            );
+          })}
+        </Collapse>
       </div>
 
       {/* ── 2. Universidades ──────────────────────────────────────────── */}
@@ -289,17 +327,12 @@ export default function CatalogFilters({
             </span>
             <ChevronUpIcon
               className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
+              data-open={universityOpen ? 'true' : 'false'}
               strokeWidth={2.5}
             />
           </button>
 
-          {universityOpen && (
-            <div
-              id="catalog-university-panel"
-              className="mmf-unis"
-              role="group"
-              aria-label="Universidades"
-            >
+          <Collapse open={universityOpen} id="catalog-university-panel" className="mmf-unis" role="group" ariaLabel="Universidades">
               {universities.map((uni) => {
                 const active = activeUniversity === uni.id;
                 const logoSrc = uni.logo_url || localLogoFor(uni);
@@ -336,32 +369,29 @@ export default function CatalogFilters({
                 Ver todas
                 <ArrowRightIcon className="mmf-ver-icon size-[clamp(13px,2.5vw,17px)]" />
               </button>
-            </div>
-          )}
+          </Collapse>
 
-          {universityOpen && uniPanelOpen && (
-            <div id="catalog-university-list" className="mmf-uni-panel">
+          <Collapse open={universityOpen && uniPanelOpen} id="catalog-university-list" className="mmf-uni-panel">
+            <button
+              type="button"
+              className="mmf-uni-chip"
+              onClick={() => selectUniversity('')}
+              aria-pressed={!activeUniversity}
+            >
+              Todas
+            </button>
+            {universities.map((uni) => (
               <button
+                key={`chip-${uni.id}`}
                 type="button"
                 className="mmf-uni-chip"
-                onClick={() => selectUniversity('')}
-                aria-pressed={!activeUniversity}
+                onClick={() => selectUniversity(uni.id)}
+                aria-pressed={activeUniversity === uni.id}
               >
-                Todas
+                {uni.short_name || uni.name}
               </button>
-              {universities.map((uni) => (
-                <button
-                  key={`chip-${uni.id}`}
-                  type="button"
-                  className="mmf-uni-chip"
-                  onClick={() => selectUniversity(uni.id)}
-                  aria-pressed={activeUniversity === uni.id}
-                >
-                  {uni.short_name || uni.name}
-                </button>
-              ))}
-            </div>
-          )}
+            ))}
+          </Collapse>
         </div>
       )}
 
@@ -380,25 +410,24 @@ export default function CatalogFilters({
           </span>
           <ChevronUpIcon
             className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
+            data-open={genderOpen ? 'true' : 'false'}
             strokeWidth={2.5}
           />
         </button>
 
-        {genderOpen && (
-          <div id="catalog-gender-panel" className="mmf-pills" role="group" aria-label="Público objetivo">
-            {GENDER_FILTERS.map((gender) => (
-              <button
-                key={gender}
-                type="button"
-                className="mmf-pill"
-                onClick={() => onGenderChange(gender)}
-                aria-pressed={gender === activeGender}
-              >
-                {gender === 'Todos' ? 'Todas' : gender}
-              </button>
-            ))}
-          </div>
-        )}
+        <Collapse open={genderOpen} id="catalog-gender-panel" className="mmf-pills" role="group" ariaLabel="Público objetivo">
+          {GENDER_FILTERS.map((gender) => (
+            <button
+              key={gender}
+              type="button"
+              className="mmf-pill"
+              onClick={() => onGenderChange(gender)}
+              aria-pressed={gender === activeGender}
+            >
+              {gender === 'Todos' ? 'Todas' : gender}
+            </button>
+          ))}
+        </Collapse>
       </div>
 
       {/* ── 4. Ordenar por + vista ────────────────────────────────────── */}
@@ -415,6 +444,7 @@ export default function CatalogFilters({
           <span>Ordenar por</span>
           <ChevronDownIcon
             className="mmf-sort-chevron size-[clamp(16px,3vw,20px)]"
+            data-open={sortMenuOpen ? 'true' : 'false'}
             strokeWidth={2.3}
           />
         </button>

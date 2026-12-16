@@ -56,7 +56,7 @@ export default function RootLayout({
             texto de la ligadura ("menu", "search") mientras carga. */}
         <link
           rel="preload"
-          href="/fonts/material-symbols-subset.woff2"
+          href="/fonts/material-symbols-subset.woff2?v=2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

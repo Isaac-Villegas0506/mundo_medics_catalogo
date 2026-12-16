@@ -7,6 +7,26 @@ import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/utils/supabase/client';
 import AdminDialog from '@/components/admin/AdminDialog';
 
+/** Birrete de universidades: mismo trazo que el icono del catálogo. */
+function GraduationCapIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+      <path d="M22 10v6" />
+      <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+    </svg>
+  );
+}
+
 const navLinks = [
   { icon: 'dashboard', label: 'Dashboard', href: '/admin' },
   { icon: 'inventory_2', label: 'Productos', href: '/admin/products' },
@@ -80,12 +100,16 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     : 'text-[#465775] hover:bg-[#F0F4FC] hover:text-[#10244D]'
                 }`}
               >
-                <span
-                  className="material-symbols-outlined text-[20px]"
-                  style={{ fontVariationSettings: active ? "'FILL' 1, 'wght' 300" : "'wght' 300" }}
-                >
-                  {item.icon}
-                </span>
+                {item.icon === 'school' ? (
+                  <GraduationCapIcon className="size-[20px] shrink-0" />
+                ) : (
+                  <span
+                    className="material-symbols-outlined text-[20px]"
+                    style={{ fontVariationSettings: active ? "'FILL' 1, 'wght' 300" : "'wght' 300" }}
+                  >
+                    {item.icon}
+                  </span>
+                )}
                 {item.label}
               </Link>
             );
@@ -183,12 +207,16 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 }`}
               >
                 {active && <span className="absolute -top-px h-0.5 w-5 rounded-b-full bg-[#2460DB]" />}
-                <span
-                  className="material-symbols-outlined text-[22px]"
-                  style={{ fontVariationSettings: active ? "'FILL' 1, 'wght' 300" : "'wght' 300" }}
-                >
-                  {item.icon}
-                </span>
+                {item.icon === 'school' ? (
+                  <GraduationCapIcon className="size-[22px] shrink-0" />
+                ) : (
+                  <span
+                    className="material-symbols-outlined text-[22px]"
+                    style={{ fontVariationSettings: active ? "'FILL' 1, 'wght' 300" : "'wght' 300" }}
+                  >
+                    {item.icon}
+                  </span>
+                )}
                 <span className="mt-0.5 text-[10px] font-medium">{item.label}</span>
               </Link>
             );
