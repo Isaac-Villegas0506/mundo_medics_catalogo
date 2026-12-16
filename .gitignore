@@ -53,3 +53,5 @@ measure.cjs
 commit-msg.txt
 msg.txt
 fix-*.cjs
+
+dev.log
