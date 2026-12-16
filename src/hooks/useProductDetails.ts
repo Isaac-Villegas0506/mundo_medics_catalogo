@@ -4,7 +4,12 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import type { IncludedProductSummary, Product } from '@/types/product';
 import { useWhatsappNumber } from '@/hooks/useWhatsappNumber';
 import { useSwipeGallery } from '@/hooks/useSwipeGallery';
-import { getSelectedColor, getVariantAt, normalizeColorVariants } from '@/utils/productColor';
+import {
+  getSelectedColor,
+  getVariantAt,
+  isSingleColorProduct,
+  normalizeColorVariants,
+} from '@/utils/productColor';
 import { areSameImage } from '@/utils/imageSignature';
 import { buildProductWhatsappMessage, buildWhatsappUrl } from '@/utils/whatsapp';
 import { locationLabels } from '@/utils/embroidery';
@@ -289,6 +294,9 @@ export function useProductDetails({
       id: product.id,
       name: product.name,
       color_name: selectedColorLabel,
+      color_hex: selectedVariant?.hex || legacySelectedColor?.hex || undefined,
+      single_color: isSingleColorProduct(product) || variants.length === 1,
+      audience: product.audience || undefined,
       size: selectedSize || undefined,
       image_url: selectedVariant?.image || product.image_url,
       embroidery_locations: embroideryLocations?.length
@@ -302,7 +310,11 @@ export function useProductDetails({
     product.id,
     product.name,
     product.image_url,
+    product.audience,
+    product.tags,
+    variants.length,
     selectedVariant?.image,
+    selectedVariant?.hex,
     selectedColorLabel,
     selectedSize,
     sizeMissing,

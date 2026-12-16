@@ -7,6 +7,9 @@ import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 import { useDragToClose } from '@/hooks/useDragToClose';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { buildWhatsappUrl } from '@/utils/whatsapp';
+import { isLightHex } from '@/utils/productColor';
+import WhatsappIcon from '@/components/product/WhatsappIcon';
+import { ClothingIcon } from '@/components/ui/ClothingIcon';
 import {
   parseInquiryRaw,
   removeFromInquiry,
@@ -291,7 +294,7 @@ function InquirySheetContent({
         onClick={onClose}
       >
         <div
-          className={`mm-draggable flex max-h-[88dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[24px] bg-surface shadow-2xl md:max-h-[70dvh] md:max-w-[560px] md:rounded-[24px] ${
+          className={`mm-draggable flex max-h-[92dvh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-[32px] bg-white shadow-2xl md:max-h-[80dvh] md:max-w-[560px] md:rounded-[32px] ${
             closing ? 'mm-out-sheet' : 'mm-in-sheet'
           }`}
           style={{
@@ -302,100 +305,206 @@ function InquirySheetContent({
         >
           {/* Asa móvil funcional para arrastrar hacia abajo */}
           <div
-            className="flex h-8 w-full shrink-0 cursor-grab select-none items-center justify-center active:cursor-grabbing md:hidden"
+            className="flex h-7 w-full shrink-0 cursor-grab select-none items-center justify-center active:cursor-grabbing md:h-8"
             onPointerDown={onDragStart}
             role="button"
             tabIndex={-1}
             aria-label="Desliza hacia abajo para cerrar la lista"
             style={{ touchAction: 'none' }}
           >
-            <div className="h-1.5 w-10 rounded-full bg-line-strong" />
+            <div className="h-[5px] w-14 rounded-full bg-[#D9DEE8]" />
           </div>
 
           {/* Cabecera */}
-          <div className="flex shrink-0 items-center justify-between px-4 pb-2.5 pt-1 md:pt-4">
-            <div className="min-w-0">
-              <h2 id="inquiry-title" className="text-[15px] font-semibold text-ink">
+          <div className="flex shrink-0 items-start gap-3 px-5 pb-3 pt-1 md:px-6">
+            <span className="mt-0.5 shrink-0 text-[#1B4FD8]" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" className="size-9 md:size-10">
+                <path
+                  d="M9 4.5h6M8.5 4.5H7A1.5 1.5 0 0 0 5.5 6v13.5A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-1.5"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <rect
+                  x="8.5"
+                  y="2.8"
+                  width="7"
+                  height="3.4"
+                  rx="1.2"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                />
+                <path
+                  d="m9 13.2 2.2 2.2 4-4.4"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <h2
+                id="inquiry-title"
+                className="text-[21px] font-extrabold leading-tight tracking-[-0.01em] text-[#10244D] md:text-[23px]"
+              >
                 Tu lista de consulta
               </h2>
-              <p className="truncate text-xs text-ink-muted">
-                Todos en un solo mensaje
+              <p className="mt-0.5 text-[14px] leading-snug text-[#5A6B8C]">
+                Tienes {items.length} producto{items.length === 1 ? '' : 's'} seleccionado
+                {items.length === 1 ? '' : 's'}
               </p>
             </div>
+
             <button
               ref={closeBtnRef}
               type="button"
               onClick={onClose}
               aria-label="Cerrar lista"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted active:scale-90"
+              className="-mr-1 flex size-10 shrink-0 items-center justify-center rounded-full text-[#5A6B8C] transition-colors hover:bg-[#F0F4FC] active:scale-90"
             >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+              <span className="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
             </button>
           </div>
 
           {/* Productos */}
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-2">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="mb-2 flex items-center gap-3 rounded-xl bg-canvas p-2.5 last:mb-0"
-              >
-                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-media ring-1 ring-line dark:ring-white/10">
-                  {item.image_url ? (
-                    <Image
-                      src={item.image_url}
-                      alt=""
-                      width={64}
-                      height={64}
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <span className="material-symbols-outlined text-[20px] text-ink-subtle" aria-hidden="true">image</span>
-                  )}
-                </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-3 md:px-5">
+            {items.map((item) => {
+              const gender = item.audience || null;
+              const genderClass =
+                gender === 'Mujer'
+                  ? 'bg-[#FCE7F3] text-[#BE185D]'
+                  : gender === 'Hombre'
+                    ? 'bg-[#E0F2FE] text-[#0369A1]'
+                    : 'bg-[#F0F4FC] text-[#465775]';
+              const hasDot = !item.single_color && !!item.color_hex;
+              const lightDot = item.color_hex ? isLightHex(item.color_hex) : false;
 
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-medium leading-snug text-ink">
-                    {item.name}
-                  </p>
-                  <p className="truncate text-[12px] leading-snug text-ink-muted">
-                    {[item.color_name, item.size].filter(Boolean).join(' · ') || 'Sin variante'}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => removeFromInquiry(item.id)}
-                  aria-label={`Quitar ${item.name} de la lista`}
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-hover hover:text-danger active:scale-90"
+              return (
+                <div
+                  key={item.id}
+                  className="relative mb-3 flex gap-3 rounded-[22px] border border-[#E8EDF7] bg-white p-3 shadow-[0_2px_10px_rgba(16,36,77,0.04)] last:mb-0"
                 >
-                  <span className="material-symbols-outlined text-[17px]" aria-hidden="true">close</span>
-                </button>
-              </div>
-            ))}
+                  {/* Fotografía */}
+                  <div className="relative aspect-[4/5] w-[104px] shrink-0 overflow-hidden rounded-[16px] bg-[#F0F4FC] md:w-[118px]">
+                    {item.image_url ? (
+                      <Image
+                        src={item.image_url}
+                        alt={item.name}
+                        fill
+                        sizes="118px"
+                        className="object-cover object-center"
+                      />
+                    ) : (
+                      <span
+                        className="material-symbols-outlined absolute inset-0 flex items-center justify-center text-[22px] text-ink-subtle"
+                        aria-hidden="true"
+                      >
+                        image
+                      </span>
+                    )}
+
+                    {gender && (
+                      <span
+                        className={`pointer-events-none absolute left-1.5 top-1.5 rounded-full px-2 py-[3px] text-[11px] font-bold leading-none ${genderClass}`}
+                      >
+                        {gender}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Datos */}
+                  <div className="min-w-0 flex-1 pr-10">
+                    <p className="text-[16px] font-extrabold leading-snug tracking-[-0.01em] text-[#10244D] md:text-[17px]">
+                      {item.name}
+                    </p>
+
+                    <div className="mt-2 flex flex-col items-start gap-1.5">
+                      {item.single_color ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE9FB] px-3 py-1.5 text-[12px] font-semibold leading-none text-[#10244D]">
+                          <span
+                            className="material-symbols-outlined text-[15px] text-[#2460DB]"
+                            style={{ fontVariationSettings: "'FILL' 1, 'wght' 400" }}
+                            aria-hidden="true"
+                          >
+                            palette
+                          </span>
+                          Color único
+                        </span>
+                      ) : hasDot ? (
+                        <span
+                          className="inline-flex items-center rounded-full bg-[#DCE9FB] px-3 py-1.5"
+                          role="img"
+                          aria-label="Color seleccionado"
+                        >
+                          <span
+                            className={`block size-[16px] rounded-full ${
+                              lightDot ? 'ring-1 ring-black/[0.18]' : 'ring-1 ring-black/[0.06]'
+                            }`}
+                            style={{ backgroundColor: item.color_hex }}
+                          />
+                        </span>
+                      ) : null}
+
+                      {item.size && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE9FB] px-3 py-1.5 text-[12px] font-semibold leading-none text-[#10244D]">
+                          <ClothingIcon
+                            name="Camisetas"
+                            className="size-[15px] shrink-0 text-[#2460DB]"
+                          />
+                          Talla: {item.size}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Eliminar */}
+                  <button
+                    type="button"
+                    onClick={() => removeFromInquiry(item.id)}
+                    aria-label={`Quitar ${item.name} de la lista`}
+                    className="absolute right-2.5 top-2.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[#10244D] shadow-[0_2px_8px_rgba(16,36,77,0.12)] ring-1 ring-[#EDF0F7] transition-transform active:scale-90"
+                  >
+                    <span
+                      className="material-symbols-outlined text-[18px]"
+                      aria-hidden="true"
+                    >
+                      delete
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
 
           {/* Acciones */}
-          <div className="flex shrink-0 items-center gap-2 border-t border-line px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-2.5">
+          <div className="flex shrink-0 items-center gap-3 border-t border-[#E8EDF7] px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 md:px-5">
             <button
               type="button"
               onClick={() => {
                 clearInquiry();
                 onClose();
               }}
-              className="min-h-11 shrink-0 rounded-xl px-3 py-2 text-xs font-medium text-ink-muted underline underline-offset-2 hover:text-ink"
+              className="flex min-h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 text-[13px] font-bold text-[#1B4FD8] transition-colors hover:bg-[#F0F4FC] active:scale-95 sm:gap-2 sm:px-2 sm:text-[14px]"
             >
-              Vaciar
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                delete
+              </span>
+              Vaciar lista
             </button>
+
+            <span aria-hidden="true" className="h-9 w-px shrink-0 bg-[#DCE3F0]" />
 
             <button
               type="button"
               onClick={onSend}
               disabled={!whatsappUrl}
-              className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-whatsapp py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-whatsapp-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#1FA855] px-2.5 py-3 text-[13px] font-bold text-white transition-colors hover:bg-[#188C46] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:px-3 sm:text-[15px]"
             >
-              <span className="material-symbols-outlined text-[17px]" aria-hidden="true">send</span>
-              Consultar {items.length}
+              <WhatsappIcon className="h-[18px] w-[18px] shrink-0 sm:h-5 sm:w-5" />
+              Consultar por WhatsApp
             </button>
           </div>
         </div>

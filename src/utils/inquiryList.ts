@@ -44,6 +44,12 @@ export interface InquiryItem {
   id: string;
   name: string;
   color_name?: string;
+  /** Hex real del color elegido (para la muestra circular de la lista). */
+  color_hex?: string;
+  /** El producto está marcado como de color único. */
+  single_color?: boolean;
+  /** Público objetivo del producto (Mujer / Hombre / Unisex). */
+  audience?: string;
   size?: string;
   image_url?: string | null;
   /** Ubicaciones de bordado elegidas (ids de `EMBROIDERY_LOCATIONS`). */
