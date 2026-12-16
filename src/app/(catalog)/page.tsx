@@ -6,37 +6,57 @@ import {
   getCachedUniversities,
 } from '@/utils/catalogData';
 import { sanitizeGenderFilter } from '@/utils/catalogConstants';
+import { localBusinessJsonLd, resolveSeo } from '@/utils/businessInfo';
 import type { Product } from '@/types/product';
 
-export const metadata: Metadata = {
-  title: 'Mundo Medics | Catálogo Digital de Indumentaria Médica',
-  description:
-    'Explora el catálogo de indumentaria médica de Mundo Medics: casacas, chaquetas, buzos y más. Consulta disponibilidad por WhatsApp.',
-  alternates: { canonical: '/' },
-  openGraph: {
-    title: 'Mundo Medics | Catálogo Digital de Indumentaria Médica',
-    description:
-      'Explora el catálogo de indumentaria médica de Mundo Medics: casacas, chaquetas, buzos y más. Consulta disponibilidad por WhatsApp.',
-    siteName: 'Mundo Medics',
-    locale: 'es_PE',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Mundo Medics — Catálogo Digital de Indumentaria Médica',
-      },
+const HOME_TITLE = "Uniformes médicos en Chiclayo | Mundo Medic's";
+const HOME_DESCRIPTION =
+  "Tienda de uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de psicología, batas y ropa profesional para estudiantes y profesionales del sector salud. Consulta por WhatsApp.";
+
+/* El título y la descripción salen de `settings` si el admin los cambió; si
+   no, se usan los valores por defecto. */
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getCachedSettings().catch(() => ({} as Record<string, string>));
+  const seo = resolveSeo(settings);
+  const title = seo.homeTitle || HOME_TITLE;
+  const description = seo.homeDescription || HOME_DESCRIPTION;
+
+  return {
+    title,
+    description,
+    keywords: [
+      'uniformes médicos Chiclayo',
+      'tienda de uniformes médicos Chiclayo',
+      'scrubs médicos Chiclayo',
+      'uniformes de enfermería Chiclayo',
+      'uniformes de psicología Chiclayo',
+      'uniformes para estudiantes universitarios',
+      'ropa médica Chiclayo',
     ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Mundo Medics | Catálogo Digital de Indumentaria Médica',
-    description:
-      'Explora el catálogo de indumentaria médica de Mundo Medics: casacas, chaquetas, buzos y más. Consulta disponibilidad por WhatsApp.',
-    images: ['/og-image.jpg'],
-  },
-};
+    alternates: { canonical: '/' },
+    openGraph: {
+      title,
+      description,
+      siteName: "Mundo Medic's",
+      locale: 'es_PE',
+      type: 'website',
+      images: [
+        {
+          url: '/og-image.jpg',
+          width: 1200,
+          height: 630,
+          alt: "Mundo Medic's — Uniformes médicos en Chiclayo",
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/og-image.jpg'],
+    },
+  };
+}
 
 // La portada se regenera cada 60 s. Las consultas internas además están
 // respaldadas por unstable_cache con tag 'catalog' (revalidado al guardar).
@@ -85,11 +105,29 @@ export default async function CatalogPage({
 }) {
   const { gender, university } = await searchParams;
   const initial = await getInitialData(gender, university);
+  const seo = resolveSeo(initial.settings);
 
   return (
-    <CatalogClient
-      key={`${initial.activeGender}:${initial.activeUniversity}`}
-      initial={initial}
-    />
+    <>
+      {/* Datos estructurados de negocio local: mismo NAP que el perfil de
+          Google Maps (nombre, dirección, teléfono, horario y coordenadas). */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            localBusinessJsonLd({
+              description: seo.businessDescription,
+              phone: seo.businessPhone,
+              street: seo.businessStreet,
+              mapsUrl: seo.mapsUrl,
+            })
+          ),
+        }}
+      />
+      <CatalogClient
+        key={`${initial.activeGender}:${initial.activeUniversity}`}
+        initial={initial}
+      />
+    </>
   );
 }

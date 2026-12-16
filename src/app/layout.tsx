@@ -36,25 +36,33 @@ const OG_IMAGE = {
   url: "/og-image.jpg",
   width: 1200,
   height: 630,
-  alt: "Mundo Medics — Catálogo Digital de Indumentaria Médica",
+  alt: "Mundo Medic's — Uniformes médicos en Chiclayo",
 };
+
+const DEFAULT_TITLE = "Uniformes médicos en Chiclayo | Mundo Medic's";
+const DEFAULT_DESCRIPTION =
+  "Tienda de uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de psicología, batas y ropa profesional para estudiantes y profesionales del sector salud.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Mundo Medics",
-  description: "Catálogo Digital de Indumentaria Médica",
+  title: {
+    default: DEFAULT_TITLE,
+    template: "%s",
+  },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: "Mundo Medic's",
   openGraph: {
-    title: "Mundo Medics",
-    description: "Catálogo Digital de Indumentaria Médica",
-    siteName: "Mundo Medics",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    siteName: "Mundo Medic's",
     locale: "es_PE",
     type: "website",
     images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mundo Medics",
-    description: "Catálogo Digital de Indumentaria Médica",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
     images: [OG_IMAGE.url],
   },
 };

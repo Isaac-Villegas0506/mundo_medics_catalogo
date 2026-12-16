@@ -287,7 +287,18 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
  <UtilityNav settings={settings} onOpenLocation={() => setIsLocationModalOpen(true)} />
 
  <main className="mx-auto max-w-[1200px] px-4 pt-5 md:pt-6">
- <h1 className="sr-only">Catálogo de uniformes médicos Mundo Medics</h1>
+ <h1 className="sr-only">Uniformes médicos en Chiclayo — Mundo Medic&apos;s</h1>
+
+ {/* Presentación comercial: visible, breve y con las palabras clave reales
+     del catálogo. No es un banner ni tapa los filtros. */}
+ <section className="mb-5">
+   <p className="text-[15px] leading-relaxed text-ink-secondary md:text-base">
+     <strong className="font-semibold text-ink">Mundo Medic&apos;s</strong> es tu tienda de
+     uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de
+     psicología, batas y ropa profesional para estudiantes universitarios y
+     profesionales del sector salud.
+   </p>
+ </section>
 
  {/* Filtros compactos */}
       <CatalogFilters
@@ -401,7 +412,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         </section>
       </main>
 
-      <SiteFooter />
+      <SiteFooter settings={settings} />
 
     <BottomNav />
 

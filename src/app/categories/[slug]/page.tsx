@@ -44,16 +44,16 @@ export async function generateMetadata({
     return { title: 'Categoría no encontrada | Mundo Medics' };
   }
 
-  const description = `Explora ${entry.title} en el catálogo de indumentaria médica de Mundo Medics. Consulta disponibilidad y precio por WhatsApp.`;
+  const description = `${entry.title} en Chiclayo: catálogo de Mundo Medic's con tallas, colores y fotos reales. Consulta disponibilidad y precio por WhatsApp.`;
 
   return {
-    title: `${entry.title} | Mundo Medics`,
+    title: `${entry.title} en Chiclayo | Mundo Medic's`,
     description,
     alternates: { canonical: `/categories/${entry.slug}` },
     openGraph: {
-      title: `${entry.title} | Mundo Medics`,
+      title: `${entry.title} en Chiclayo | Mundo Medic's`,
       description,
-      siteName: 'Mundo Medics',
+      siteName: "Mundo Medic's",
       locale: 'es_PE',
       type: 'website',
       images: [
@@ -61,13 +61,13 @@ export async function generateMetadata({
           url: '/og-image.jpg',
           width: 1200,
           height: 630,
-          alt: 'Mundo Medics — Catálogo Digital de Indumentaria Médica',
+          alt: `${entry.title} — Mundo Medic's, uniformes médicos en Chiclayo`,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${entry.title} | Mundo Medics`,
+      title: `${entry.title} en Chiclayo | Mundo Medic's`,
       description,
       images: ['/og-image.jpg'],
     },

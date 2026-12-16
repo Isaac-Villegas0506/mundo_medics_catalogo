@@ -7,16 +7,18 @@ import SettingsHydrator from '@/components/SettingsHydrator';
 import { getCachedCategoriesWithImages, getCachedSettings } from '@/utils/catalogData';
 import { buildCategoryDirectory } from '@/utils/categoryDirectory';
 
+const CATEGORIES_TITLE = "Categorías de uniformes médicos en Chiclayo | Mundo Medic's";
+const CATEGORIES_DESCRIPTION =
+  "Directorio de categorías de Mundo Medic's en Chiclayo: scrubs médicos, uniformes de enfermería y psicología, casacas, pantalones, gorros y más. Entra a cada categoría y consulta por WhatsApp.";
+
 export const metadata: Metadata = {
-  title: 'Categorías | Mundo Medics',
-  description:
-    'Directorio de categorías de indumentaria médica de Mundo Medics: scrubs, casacas, pantalones, gorros y más. Entra a cada categoría y consulta por WhatsApp.',
+  title: CATEGORIES_TITLE,
+  description: CATEGORIES_DESCRIPTION,
   alternates: { canonical: '/categories' },
   openGraph: {
-    title: 'Categorías | Mundo Medics',
-    description:
-      'Directorio de categorías de indumentaria médica de Mundo Medics: scrubs, casacas, pantalones, gorros y más. Entra a cada categoría y consulta por WhatsApp.',
-    siteName: 'Mundo Medics',
+    title: CATEGORIES_TITLE,
+    description: CATEGORIES_DESCRIPTION,
+    siteName: "Mundo Medic's",
     locale: 'es_PE',
     type: 'website',
     images: [
@@ -24,15 +26,14 @@ export const metadata: Metadata = {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'Mundo Medics — Catálogo Digital de Indumentaria Médica',
+        alt: "Mundo Medic's — Uniformes médicos en Chiclayo",
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Categorías | Mundo Medics',
-    description:
-      'Directorio de categorías de indumentaria médica de Mundo Medics: scrubs, casacas, pantalones, gorros y más.',
+    title: CATEGORIES_TITLE,
+    description: CATEGORIES_DESCRIPTION,
     images: ['/og-image.jpg'],
   },
 };

@@ -24,6 +24,14 @@ const INITIAL_SETTINGS = {
   embroidery_price: '5.00',
   banner_enabled: 'false',
   banner_text: '',
+  /* SEO y datos comerciales (Google / Google Maps). Editables desde aquí
+     para no tener que tocar código. */
+  seo_home_title: '',
+  seo_home_description: '',
+  business_description: '',
+  business_phone: '',
+  business_street: '',
+  business_hours: '',
 };
 
 export default function AdminSettingsPage() {
@@ -315,6 +323,94 @@ export default function AdminSettingsPage() {
                 className="mm-input"
                 placeholder="https://facebook.com/tu_pagina"
               />
+            </div>
+          </div>
+
+          {/* SEO y datos comerciales */}
+          <div className="w-full md:col-span-2 bg-white rounded-2xl p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)] border border-[#E5EAF5] flex flex-col gap-4">
+            <div>
+              <h3 className="font-semibold text-lg text-[#10244D]">SEO y datos comerciales</h3>
+              <p className="mt-1 text-xs text-[#7B879B]">
+                Título y descripción con los que apareces en Google, y los datos del negocio que
+                se publican en los datos estructurados (deben coincidir con tu perfil de Google
+                Maps). Deja un campo vacío para usar el valor por defecto.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="md:col-span-2">
+                <label className="mm-label">Título SEO de la página principal</label>
+                <input
+                  type="text"
+                  value={settings.seo_home_title}
+                  onChange={e => handleChange('seo_home_title', e.target.value)}
+                  className="mm-input"
+                  maxLength={70}
+                  placeholder="Uniformes médicos en Chiclayo | Mundo Medic's"
+                />
+                <p className="mt-1 text-[11px] text-[#AAB3C2]">
+                  Idealmente entre 50 y 60 caracteres. {settings.seo_home_title.length}/70
+                </p>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="mm-label">Meta descripción de la página principal</label>
+                <textarea
+                  rows={3}
+                  value={settings.seo_home_description}
+                  onChange={e => handleChange('seo_home_description', e.target.value)}
+                  className="mm-input resize-none"
+                  maxLength={160}
+                  placeholder="Tienda de uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de psicología…"
+                />
+                <p className="mt-1 text-[11px] text-[#AAB3C2]">
+                  Idealmente hasta 155 caracteres. {settings.seo_home_description.length}/160
+                </p>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="mm-label">Descripción comercial del negocio</label>
+                <textarea
+                  rows={3}
+                  value={settings.business_description}
+                  onChange={e => handleChange('business_description', e.target.value)}
+                  className="mm-input resize-none"
+                  placeholder="Mundo Medic's es una tienda de uniformes médicos en Chiclayo…"
+                />
+              </div>
+
+              <div>
+                <label className="mm-label">Dirección (calle y número)</label>
+                <input
+                  type="text"
+                  value={settings.business_street}
+                  onChange={e => handleChange('business_street', e.target.value)}
+                  className="mm-input"
+                  placeholder="Vicente de la Vega 667"
+                />
+              </div>
+
+              <div>
+                <label className="mm-label">Teléfono (formato internacional)</label>
+                <input
+                  type="text"
+                  value={settings.business_phone}
+                  onChange={e => handleChange('business_phone', e.target.value)}
+                  className="mm-input"
+                  placeholder="+51972991420"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="mm-label">Horario de atención</label>
+                <input
+                  type="text"
+                  value={settings.business_hours}
+                  onChange={e => handleChange('business_hours', e.target.value)}
+                  className="mm-input"
+                  placeholder="Lunes a sábado, 9:00 a.m. – 8:00 p.m. · Domingo cerrado"
+                />
+              </div>
             </div>
           </div>
 
