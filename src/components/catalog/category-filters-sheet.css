@@ -19,9 +19,9 @@
 
 .mmf-sheet {
   display: flex;
-  max-height: 85dvh;
+  max-height: 88dvh;
   width: 100%;
-  max-width: 560px;
+  max-width: 640px;
   flex-direction: column;
   overflow: hidden;
   border-radius: 28px 28px 0 0;
@@ -31,7 +31,7 @@
 
 @media (min-width: 768px) {
   .mmf-sheet {
-    max-height: min(85dvh, 760px);
+    max-height: min(88dvh, 820px);
     border-radius: 28px;
   }
 }
@@ -116,12 +116,12 @@
   flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 clamp(20px, 5.5vw, 36px) 8px;
+  padding: 0 clamp(18px, 5vw, 32px) 4px;
 }
 
 .mmf-sheet-body > section:first-child {
-  margin-top: clamp(18px, 4vw, 32px);
-  padding-top: clamp(18px, 4vw, 32px);
+  margin-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid #e8ecf4;
 }
 

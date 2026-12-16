@@ -20,7 +20,6 @@ export interface CategoryCatalogFilters {
   careerId: string;
   personalization: PersonalizationFilter;
   colors: string[];
-  availableOnly: boolean;
   sort: CategorySortKey;
 }
 
@@ -31,7 +30,6 @@ export const DEFAULT_CATEGORY_FILTERS: CategoryCatalogFilters = {
   careerId: '',
   personalization: 'todos',
   colors: [],
-  availableOnly: false,
   sort: 'relevancia',
 };
 
@@ -76,7 +74,6 @@ export interface CategoryFilterFacets {
   careers: CategoryFilterCareer[];
   personalizations: { value: PersonalizationFilter; label: string }[];
   colors: CategoryFilterColor[];
-  hasUnavailable: boolean;
 }
 
 /**
@@ -150,9 +147,6 @@ export function buildCategoryFacets(
     colors: [...colorMap.entries()]
       .map(([hex, name]) => ({ hex, name }))
       .sort((a, b) => collator.compare(a.name, b.name)),
-    hasUnavailable: products.some(
-      (product) => Boolean(product.status) && product.status !== 'Disponible'
-    ),
   };
 }
 
@@ -182,8 +176,6 @@ export function filterCategoryProducts(
       const productColors = normalizeColorVariants(product).map((variant) => variant.hex);
       if (!filters.colors.some((hex) => productColors.includes(hex))) return false;
     }
-
-    if (filters.availableOnly && product.status !== 'Disponible') return false;
 
     return true;
   });
@@ -216,7 +208,6 @@ export function countActiveCategoryFilters(filters: CategoryCatalogFilters): num
     (filters.universityId ? 1 : 0) +
     (filters.careerId ? 1 : 0) +
     (filters.personalization !== 'todos' ? 1 : 0) +
-    filters.colors.length +
-    (filters.availableOnly ? 1 : 0)
+    filters.colors.length
   );
 }

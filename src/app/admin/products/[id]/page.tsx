@@ -61,7 +61,7 @@ export default function ProductEditorPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [successDialog, setSuccessDialog] = useState(false);
   const [categories, setCategories] = useState<AdminCategoryOption[]>([]);
-  const [universities, setUniversities] = useState<{ id: string; name: string; short_name: string | null }[]>([]);
+  const [universities, setUniversities] = useState<{ id: string; name: string; short_name: string | null; logo_url?: string | null }[]>([]);
   const [careers, setCareers] = useState<{ id: string; name: string; university_id: string | null }[]>([]);
   const [allProducts, setAllProducts] = useState<AdminProductSummary[]>([]);
   const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([]);
@@ -81,7 +81,7 @@ export default function ProductEditorPage() {
         creatingNew
           ? Promise.resolve(null)
           : supabase.from('products').select('*').eq('id', productId).single(),
-        supabase.from('universities').select('id, name, short_name').order('order_index'),
+        supabase.from('universities').select('id, name, short_name, logo_url').order('order_index'),
         supabase.from('careers').select('id, name, university_id').order('order_index'),
       ]);
 

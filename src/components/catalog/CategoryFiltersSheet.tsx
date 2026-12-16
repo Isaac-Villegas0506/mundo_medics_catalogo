@@ -37,8 +37,8 @@ function optionClass(active: boolean): string {
   return `${OPTION_BASE} ${active ? OPTION_ON : OPTION_OFF}`;
 }
 
-const SECTION_CLASS = 'border-b border-[#E8ECF4] py-5';
-const SECTION_TITLE_CLASS = 'mb-3 text-base font-semibold text-[#10244D]';
+const SECTION_CLASS = 'border-b border-[#E8ECF4] py-3.5';
+const SECTION_TITLE_CLASS = 'mb-2 text-[15px] font-semibold text-[#10244D]';
 
 interface CategoryFiltersSheetProps {
   title: string;
@@ -151,9 +151,8 @@ export default function CategoryFiltersSheet({
               <h2 id="category-filters-title" className="mmf-sheet-title">
                 Filtros
               </h2>
-              <p className="mmf-sheet-subtitle">Encuentra exactamente lo que necesitas</p>
               <p
-                className="mt-1.5 text-[13px] font-medium tabular-nums text-ink-muted"
+                className="mt-1 text-[13px] font-medium tabular-nums text-ink-muted"
                 role="status"
                 aria-live="polite"
               >
@@ -224,18 +223,15 @@ export default function CategoryFiltersSheet({
             {facets.universities.length > 0 && (
               <section aria-label="Universidad" className={SECTION_CLASS}>
                 <h3 className={SECTION_TITLE_CLASS}>Universidad</h3>
-                <div role="group" aria-label="Universidad">
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className={optionClass(draft.universityId === '')}
-                      aria-pressed={draft.universityId === ''}
-                      onClick={() => setDraft((current) => ({ ...current, universityId: '' }))}
-                    >
-                      Todas
-                    </button>
-                  </div>
-                  <div className="mt-2.5 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Universidad">
+                  <button
+                    type="button"
+                    className={optionClass(draft.universityId === '')}
+                    aria-pressed={draft.universityId === ''}
+                    onClick={() => setDraft((current) => ({ ...current, universityId: '' }))}
+                  >
+                    Todas
+                  </button>
                   {facets.universities.map((university) => {
                     const active = draft.universityId === university.id;
                     const logoSrc = university.logo_url || localLogoFor(university.short_name);
@@ -250,7 +246,7 @@ export default function CategoryFiltersSheet({
                           setDraft((current) => ({ ...current, universityId: university.id }))
                         }
                         className={[
-                          'flex h-[68px] w-full items-center justify-center rounded-2xl border px-2 py-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB]',
+                          'inline-flex min-h-11 items-center justify-center rounded-full border px-4 py-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB]',
                           active
                             ? 'border-[#2460DB] bg-[#EAF0FF]'
                             : 'border-[#E5EAF5] bg-white hover:bg-[#F0F4FC]',
@@ -262,17 +258,16 @@ export default function CategoryFiltersSheet({
                             src={logoSrc}
                             alt={university.short_name || university.name}
                             loading="lazy"
-                            className="max-h-[44px] max-w-full object-contain"
+                            className="h-6 w-auto max-w-[72px] object-contain"
                           />
                         ) : (
-                          <span className="text-[13px] font-semibold text-[#10244D]">
+                          <span className="text-[15px] font-semibold leading-none text-[#10244D]">
                             {university.short_name || university.name}
                           </span>
                         )}
                       </button>
                     );
                   })}
-                  </div>
                 </div>
               </section>
             )}
@@ -378,39 +373,6 @@ export default function CategoryFiltersSheet({
               </section>
             )}
 
-            {facets.hasUnavailable && (
-              <section aria-labelledby="category-availability-title">
-                <h3 id="category-availability-title" className="mmf-avail-title">
-                  Disponibilidad
-                </h3>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={draft.availableOnly}
-                  onClick={() =>
-                    setDraft((current) => ({
-                      ...current,
-                      availableOnly: !current.availableOnly,
-                    }))
-                  }
-                  className="mmf-avail-card"
-                >
-                  <span className="min-w-0 text-left">
-                    <span className="mmf-avail-main">Solo productos disponibles</span>
-                    <span className="mmf-avail-sub">
-                      Oculta los artículos agotados o próximos.
-                    </span>
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="mmf-toggle"
-                    data-on={draft.availableOnly ? 'true' : 'false'}
-                  >
-                    <span className="mmf-toggle-knob" />
-                  </span>
-                </button>
-              </section>
-            )}
           </div>
 
           <div className="mmf-sheet-footer">

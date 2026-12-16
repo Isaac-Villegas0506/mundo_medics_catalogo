@@ -24,12 +24,10 @@ interface CatalogFiltersProps {
   activeGender: GenderFilter;
   universities?: CatalogUniversity[];
   activeUniversity?: string;
-  availableOnly?: boolean;
   sortBy: CatalogSortKey;
   viewMode: CatalogViewMode;
   onGenderChange: (gender: GenderFilter) => void;
   onUniversityChange?: (universityId: string) => void;
-  onAvailableOnlyChange?: (only: boolean) => void;
   onSortChange: (sort: CatalogSortKey) => void;
   onViewChange: (view: CatalogViewMode) => void;
 }
@@ -174,18 +172,15 @@ export default function CatalogFilters({
   activeGender,
   universities = [],
   activeUniversity = '',
-  availableOnly = false,
   sortBy,
   viewMode,
   onGenderChange,
   onUniversityChange,
-  onAvailableOnlyChange,
   onSortChange,
   onViewChange,
 }: CatalogFiltersProps) {
   const [universityOpen, setUniversityOpen] = useState(true);
   const [genderOpen, setGenderOpen] = useState(true);
-  const [availabilityOpen, setAvailabilityOpen] = useState(true);
   const [uniPanelOpen, setUniPanelOpen] = useState(false);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const sortWrapRef = useRef<HTMLDivElement>(null);
@@ -337,55 +332,7 @@ export default function CatalogFilters({
         </Collapse>
       </div>
 
-      {/* ── 3. Disponibilidad ─────────────────────────────────────────── */}
-      {onAvailableOnlyChange && (
-        <div className="mmf-panel">
-          <button
-            type="button"
-            className="mmf-head"
-            onClick={() => setAvailabilityOpen((open) => !open)}
-            aria-expanded={availabilityOpen}
-            aria-controls="catalog-availability-panel"
-          >
-            <span className="mmf-head-left">
-              <span
-                className="material-symbols-outlined mmf-icon text-[clamp(21px,4vw,27px)]"
-                style={{ fontVariationSettings: "'wght' 300" }}
-                aria-hidden="true"
-              >
-                check_circle
-              </span>
-              <span className="mmf-title">Disponibilidad</span>
-            </span>
-            <ChevronUpIcon
-              className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
-              data-open={availabilityOpen ? 'true' : 'false'}
-              strokeWidth={2.5}
-            />
-          </button>
-
-          <Collapse open={availabilityOpen} id="catalog-availability-panel" className="mmf-pills" role="group" ariaLabel="Disponibilidad">
-            <button
-              type="button"
-              className="mmf-pill"
-              onClick={() => onAvailableOnlyChange(false)}
-              aria-pressed={!availableOnly}
-            >
-              Todos
-            </button>
-            <button
-              type="button"
-              className="mmf-pill"
-              onClick={() => onAvailableOnlyChange(true)}
-              aria-pressed={availableOnly}
-            >
-              Solo disponibles
-            </button>
-          </Collapse>
-        </div>
-      )}
-
-      {/* ── 4. Ordenar por + vista ────────────────────────────────────── */}
+      {/* ── 3. Ordenar por + vista ────────────────────────────────────── */}
       <div className="mmf-panel mmf-sort" ref={sortWrapRef}>
         <button
           type="button"

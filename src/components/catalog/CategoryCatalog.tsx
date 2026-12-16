@@ -128,7 +128,6 @@ export default function CategoryCatalog({
       if (key === 'university') return { ...current, universityId: '' };
       if (key === 'career') return { ...current, careerId: '' };
       if (key === 'personalization') return { ...current, personalization: 'todos' };
-      if (key === 'available') return { ...current, availableOnly: false };
       if (key.startsWith('size:')) {
         const size = key.slice('size:'.length);
         return { ...current, sizes: current.sizes.filter((value) => value !== size) };
@@ -172,9 +171,6 @@ export default function CategoryCatalog({
   for (const hex of filters.colors) {
     const color = facets.colors.find((item) => item.hex === hex);
     activeChips.push({ key: `color:${hex}`, label: `Color: ${color?.name || hex}` });
-  }
-  if (filters.availableOnly) {
-    activeChips.push({ key: 'available', label: 'Solo disponibles' });
   }
 
   const toggleFavorite = (event: React.MouseEvent, productId: string) => {
@@ -272,7 +268,7 @@ export default function CategoryCatalog({
 
         {products.length > 0 && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            {activeChips.length > 0 || facets.genders.length > 0 || facets.sizes.length > 0 || facets.universities.length > 0 || facets.careers.length > 0 || facets.personalizations.length > 0 || facets.colors.length > 0 || facets.hasUnavailable ? (
+            {activeChips.length > 0 || facets.genders.length > 0 || facets.sizes.length > 0 || facets.universities.length > 0 || facets.careers.length > 0 || facets.personalizations.length > 0 || facets.colors.length > 0 ? (
               <button
                 type="button"
                 onClick={() => setIsSheetOpen(true)}

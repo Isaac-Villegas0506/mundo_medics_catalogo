@@ -53,7 +53,6 @@ export interface CatalogInitialData {
   products: Product[];
   totalCount: number;
   activeGender: GenderFilter;
-  availableOnly: boolean;
   activeUniversity: string;
   /** Fase 1: true si Supabase falló durante el SSR (mostrar botón Reintentar). */
   initialError?: boolean;
@@ -68,7 +67,6 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [activeGender, setActiveGender] = useState<GenderFilter>(initial.activeGender || 'Todos');
-  const [availableOnly, setAvailableOnly] = useState(initial.availableOnly ?? false);
   const [activeUniversity, setActiveUniversity] = useState(initial.activeUniversity || '');
   const [universities] = useState<
     { id: string; name: string; short_name: string | null; logo_url?: string | null }[]
@@ -112,17 +110,15 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     return initial.settings;
   });
 
-  /** Mantiene género, disponibilidad y universidad reflejados en la URL. */
+  /** Mantiene género y universidad reflejados en la URL. */
   const syncCatalogUrl = (
     nextGender: GenderFilter,
-    nextAvailableOnly: boolean = availableOnly,
     nextUniversity: string = activeUniversity
   ) => {
     window.history.replaceState(
       null,
       '',
       buildCatalogHref('Todos', nextGender, {
-        availableOnly: nextAvailableOnly,
         universityId: nextUniversity,
       })
     );
@@ -135,21 +131,15 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
 
   const changeUniversity = (universityId: string) => {
     setActiveUniversity(universityId);
-    syncCatalogUrl(activeGender, availableOnly, universityId);
-  };
-
-  const changeAvailableOnly = (only: boolean) => {
-    setAvailableOnly(only);
-    syncCatalogUrl(activeGender, only, activeUniversity);
+    syncCatalogUrl(activeGender, universityId);
   };
 
   const resetFilters = () => {
     setActiveGender('Todos');
-    setAvailableOnly(false);
     setActiveUniversity('');
     setSearchQuery('');
     setSearchResetKey((k) => k + 1);
-    syncCatalogUrl('Todos', false, '');
+    syncCatalogUrl('Todos', '');
   };
 
   const toggleFavorite = (e: React.MouseEvent, productId: string) => {
@@ -196,16 +186,13 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       if (activeUniversity) {
         query = query.eq('university_id', activeUniversity);
       }
-    if (availableOnly) {
-      query = query.eq('status', 'Disponible');
-      }
       const q = sanitizeSearchTerm(searchQuery);
       if (q) {
         query = query.or(`name.ilike.%${q}%,category.ilike.%${q}%`);
       }
       return query.range(from, from + PAGE_SIZE - 1);
     },
-    [activeGender, availableOnly, activeUniversity, searchQuery]
+    [activeGender, activeUniversity, searchQuery]
   );
 
   // Primera página. Se salta la carga inicial: esos datos ya vienen del servidor.
@@ -291,7 +278,6 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
 
   const hasActiveFilter =
     activeGender !== 'Todos' ||
-    availableOnly ||
     Boolean(activeUniversity) ||
     searchQuery.trim().length > 0;
 
@@ -308,12 +294,10 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         activeGender={activeGender}
         universities={universities}
         activeUniversity={activeUniversity}
-        availableOnly={availableOnly}
         sortBy={sortBy}
         viewMode={viewMode}
         onGenderChange={changeGender}
         onUniversityChange={changeUniversity}
-        onAvailableOnlyChange={changeAvailableOnly}
         onSortChange={setSortBy}
         onViewChange={setViewMode}
       />

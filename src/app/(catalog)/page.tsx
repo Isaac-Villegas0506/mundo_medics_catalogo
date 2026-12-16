@@ -5,10 +5,7 @@ import {
   getCachedCatalogPageZero,
   getCachedUniversities,
 } from '@/utils/catalogData';
-import {
-  sanitizeGenderFilter,
-  sanitizeAvailabilityFilter,
-} from '@/utils/catalogConstants';
+import { sanitizeGenderFilter } from '@/utils/catalogConstants';
 import type { Product } from '@/types/product';
 
 export const metadata: Metadata = {
@@ -22,9 +19,8 @@ export const metadata: Metadata = {
 // respaldadas por unstable_cache con tag 'catalog' (revalidado al guardar).
 export const revalidate = 60;
 
-async function getInitialData(gender?: string, available?: string, university?: string) {
+async function getInitialData(gender?: string, university?: string) {
   const targetGender = sanitizeGenderFilter(gender);
-  const availableOnly = sanitizeAvailabilityFilter(available);
   const targetUniversity = typeof university === 'string' ? university.trim().slice(0, 80) : '';
 
   // Las consultas van en paralelo y cacheadas por 60 s (con tag 'catalog').
@@ -35,7 +31,7 @@ async function getInitialData(gender?: string, available?: string, university?: 
       'Todos',
       targetGender,
       [],
-      availableOnly,
+      false,
       targetUniversity || null
     ),
     getCachedUniversities(),
@@ -52,7 +48,6 @@ async function getInitialData(gender?: string, available?: string, university?: 
     products: (prodOk ? prodRes.value.products : []) as Product[],
     totalCount: prodOk ? prodRes.value.totalCount : 0,
     activeGender: targetGender,
-    availableOnly,
     activeUniversity: targetUniversity,
   };
 }
@@ -62,16 +57,15 @@ export default async function CatalogPage({
 }: {
   searchParams: Promise<{
     gender?: string;
-    available?: string;
     university?: string;
   }>;
 }) {
-  const { gender, available, university } = await searchParams;
-  const initial = await getInitialData(gender, available, university);
+  const { gender, university } = await searchParams;
+  const initial = await getInitialData(gender, university);
 
   return (
     <CatalogClient
-      key={`${initial.activeGender}:${initial.availableOnly}:${initial.activeUniversity}`}
+      key={`${initial.activeGender}:${initial.activeUniversity}`}
       initial={initial}
     />
   );
