@@ -36,6 +36,16 @@
   width: 100%;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  color: var(--mmf-ink);
+}
+
+.mmf-head-toggle {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
   background: none;
   border: 0;
@@ -43,6 +53,10 @@
   text-align: left;
   color: var(--mmf-ink);
   cursor: pointer;
+}
+
+.mmf-filter-btn {
+  box-shadow: 0 4px 18px rgba(24, 55, 110, 0.045);
 }
 
 .mmf-head-left {

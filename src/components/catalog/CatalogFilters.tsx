@@ -203,51 +203,51 @@ export default function CatalogFilters({
 
   return (
     <section aria-label="Filtros del catálogo" className="mmf-root">
-      {/* Filtros avanzados: control existente, fuera del área rediseñada. */}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={onOpenAdvanced}
-          aria-haspopup="dialog"
-          aria-label={
-            advancedCount > 0
-              ? `Abrir filtros avanzados, ${advancedCount} activo${advancedCount === 1 ? '' : 's'}`
-              : 'Abrir filtros avanzados'
-          }
-          className={[
-            'mm-tap relative flex size-[clamp(48px,11.5vw,76px)] shrink-0 items-center justify-center rounded-[clamp(16px,3.6vw,25px)] border shadow-[0_4px_18px_rgba(24,55,110,0.045)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] active:scale-[0.97]',
-            advancedCount > 0
-              ? 'border-[#2460DB] bg-[#2460DB] text-white'
-              : 'border-[#E8ECF5] bg-white text-[#10244D] hover:border-[#DCE3F0]',
-          ].join(' ')}
-        >
-          <SlidersIcon className="size-[clamp(18px,4.1vw,27px)]" />
-          {advancedCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-[#10244D] text-[10px] font-bold tabular-nums text-white">
-              {advancedCount}
-            </span>
-          )}
-        </button>
-      </div>
-
       {/* ── 1. Categorías ─────────────────────────────────────────────── */}
       <div className="mmf-panel mmf-panel--cats">
-        <button
-          type="button"
-          className="mmf-head"
-          onClick={() => setCategoryOpen((open) => !open)}
-          aria-expanded={categoryOpen}
-          aria-controls="catalog-category-panel"
-        >
-          <span className="mmf-head-left">
-            <Grid2X2Icon className="mmf-icon size-[clamp(20px,3.8vw,26px)]" />
-            <span className="mmf-title">Categorías</span>
-          </span>
-          <ChevronUpIcon
-            className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
-            strokeWidth={2.5}
-          />
-        </button>
+        <div className="mmf-head">
+          <button
+            type="button"
+            className="mmf-head-toggle"
+            onClick={() => setCategoryOpen((open) => !open)}
+            aria-expanded={categoryOpen}
+            aria-controls="catalog-category-panel"
+          >
+            <span className="mmf-head-left">
+              <Grid2X2Icon className="mmf-icon size-[clamp(20px,3.8vw,26px)]" />
+              <span className="mmf-title">Categorías</span>
+            </span>
+            <ChevronUpIcon
+              className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
+              strokeWidth={2.5}
+            />
+          </button>
+
+          {/* Filtros de talla y disponibilidad: dentro del panel, sin fila extra. */}
+          <button
+            type="button"
+            onClick={onOpenAdvanced}
+            aria-haspopup="dialog"
+            aria-label={
+              advancedCount > 0
+                ? `Abrir filtros de talla y disponibilidad, ${advancedCount} activo${advancedCount === 1 ? '' : 's'}`
+                : 'Abrir filtros de talla y disponibilidad'
+            }
+            className={[
+              'mmf-filter-btn mm-tap relative flex size-[clamp(40px,9.2vw,52px)] shrink-0 items-center justify-center rounded-[clamp(13px,2.9vw,17px)] border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] active:scale-[0.97]',
+              advancedCount > 0
+                ? 'border-[#2460DB] bg-[#2460DB] text-white'
+                : 'border-[#E5EAF5] bg-[#F0F4FC] text-[#10244D] hover:border-[#DCE3F0]',
+            ].join(' ')}
+          >
+            <SlidersIcon className="size-[clamp(18px,4.1vw,24px)]" />
+            {advancedCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-[#10244D] text-[10px] font-bold tabular-nums text-white">
+                {advancedCount}
+              </span>
+            )}
+          </button>
+        </div>
 
         {categoryOpen && (
           <div id="catalog-category-panel" className="mmf-cats" role="group" aria-label="Categorías del catálogo">
