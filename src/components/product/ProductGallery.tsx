@@ -135,7 +135,7 @@ miniaturas, para que la foto nunca quede recortada por el pie. */
 : 'relative aspect-[3/4] w-full touch-pan-y overflow-hidden bg-surface-media md:aspect-auto md:min-h-0 md:flex-basis-[calc(100%-112px)] md:grow md:shrink-0';
 
   const thumbnails = hasMultiple ? (
-<div className="shrink-0 border-t border-line/70 bg-surface px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900 md:px-4 md:py-3">
+<div className="shrink-0 border-t border-line/70 bg-surface px-3 pb-2.5 pt-4 dark:border-zinc-800 dark:bg-zinc-900 md:px-4 md:pb-3 md:pt-5">
 <div
 className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 md:gap-2"
 role="group"
@@ -143,32 +143,52 @@ aria-label="Miniaturas del producto"
 >
 {images.map((image, index) => {
   const active = index === currentIndex;
+  const embroidery = isEmbroideryReference(image, embroideryImages);
   return (
-    <button
-      key={`thumb-${index}-${image}`}
-      ref={(node) => {
-        thumbnailRefs.current[index] = node;
-      }}
-      type="button"
-      onClick={() => onSelectImage(index)}
-      aria-label={`Ver imagen ${index + 1} de ${images.length}`}
-      aria-pressed={active}
-      className={[
-        'relative aspect-[3/4] w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-surface-media transition-[border-color,box-shadow] duration-200 md:w-16',
-        active
-          ? 'border-ink dark:border-zinc-100'
-          : 'border-transparent ring-1 ring-line hover:border-line-strong dark:ring-white/10 dark:hover:border-white/25',
-      ].join(' ')}
-    >
-      <Image
-        src={image}
-        alt=""
-        fill
-        sizes="72px"
-        quality={70}
-        className="object-cover"
-      />
-    </button>
+    <div key={`thumb-${index}-${image}`} className="relative shrink-0">
+      <button
+        ref={(node) => {
+          thumbnailRefs.current[index] = node;
+        }}
+        type="button"
+        onClick={() => onSelectImage(index)}
+        aria-label={
+          embroidery
+            ? `Ver imagen ${index + 1} de ${images.length}: se ve con bordado`
+            : `Ver imagen ${index + 1} de ${images.length}`
+        }
+        aria-pressed={active}
+        className={[
+          'relative block aspect-[3/4] w-14 overflow-hidden rounded-lg border-2 bg-surface-media transition-[border-color,box-shadow] duration-200 md:w-16',
+          embroidery
+            ? active
+              ? 'border-[#c9a227] ring-2 ring-[#c9a227]/35 ring-offset-1 ring-offset-surface dark:ring-offset-zinc-900'
+              : 'border-[#c9a227] ring-1 ring-[#c9a227]/25'
+            : active
+              ? 'border-ink dark:border-zinc-100'
+              : 'border-transparent ring-1 ring-line hover:border-line-strong dark:ring-white/10 dark:hover:border-white/25',
+        ].join(' ')}
+      >
+        <Image
+          src={image}
+          alt=""
+          fill
+          sizes="72px"
+          quality={70}
+          className="object-cover"
+        />
+      </button>
+
+      {/* Burbuja: explica que esta miniatura es la prenda ya bordada. */}
+      {embroidery && (
+        <span
+          role="note"
+          className="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#c9a227] px-2 py-0.5 text-[9px] font-bold leading-none tracking-[0.04em] text-white shadow-sm"
+        >
+          Con bordado
+        </span>
+      )}
+    </div>
   );
 })}
 </div>
@@ -213,20 +233,15 @@ className={stageClassName}
       sizes="(max-width: 768px) 100vw, 50vw"
     />
 
-    {/* Marco de referencia de bordado: solo cuando la imagen activa es una
-        referencia. No se usa CSS para ocultar nada, es una distinción real. */}
-    {isEmbroidery && (
-      <>
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 ring-2 ring-inset ring-[#c9a227]"
-        />
-        <span className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-md bg-[#c9a227] px-2.5 py-1 text-[10px] font-bold tracking-[0.06em] text-white shadow-sm">
-          BORDADO PERSONALIZADO
-        </span>
-      </>
-    )}
   </button>
+
+  {/* La foto principal no lleva marco: el marco dorado vive en la miniatura de
+      la referencia de bordado. Aquí solo se avisa, sin recuadrar la imagen. */}
+  {isEmbroidery && (
+    <span className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-[#c9a227] px-3 py-1 text-[10px] font-bold tracking-[0.06em] text-white shadow-sm">
+      SE VE CON BORDADO
+    </span>
+  )}
 
   {hasMultiple && (
     <>

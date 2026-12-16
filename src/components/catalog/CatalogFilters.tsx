@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import FilterChip from '@/components/catalog/FilterChip';
 import { GENDER_FILTERS, type GenderFilter } from '@/utils/catalogConstants';
 
@@ -18,9 +18,11 @@ interface CatalogFiltersProps {
 }
 
 /**
- * Barra única de filtros: categorías, público objetivo y universidades comparten
- * el mismo lenguaje visual y los filtros avanzados viven detrás de una acción
- * explícita.
+ * Barra de filtros del catálogo.
+ *
+ * Las categorías y las universidades viven en desplegables: al entrar al
+ * catálogo no se ve una lista interminable de chips, solo el filtro activo.
+ * Al abrir un desplegable aparecen sus opciones y, al elegir una, se cierra.
  */
 export default function CatalogFilters({
   categories,
@@ -34,37 +36,54 @@ export default function CatalogFilters({
   onUniversityChange,
   onOpenAdvanced,
 }: CatalogFiltersProps) {
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [universityOpen, setUniversityOpen] = useState(false);
+
+  const activeUniversityOption = universities.find((uni) => uni.id === activeUniversity);
+
+  const selectCategory = (name: string) => {
+    onCategoryChange(name);
+    setCategoryOpen(false);
+  };
+
+  const selectUniversity = (id: string) => {
+    onUniversityChange?.(id);
+    setUniversityOpen(false);
+  };
+
   return (
     <section aria-label="Filtros del catálogo" className="mb-6">
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 pt-1 md:mx-0 md:flex-wrap md:px-0">
-        <FilterChip active={activeCategory === 'Todos'} onClick={() => onCategoryChange('Todos')}>
-          Todos
-        </FilterChip>
-
-        {categories.map((category) => (
-          <FilterChip
-            key={category.id}
-            active={category.name === activeCategory}
-            onClick={() => onCategoryChange(category.name)}
-          >
-            {category.name}
-          </FilterChip>
-        ))}
-      </div>
-
-      <div className="mt-1 flex items-center gap-2">
-        <div className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
-          {GENDER_FILTERS.map((gender) => (
-            <FilterChip
-              key={gender}
-              size="sm"
-              active={gender === activeGender}
-              onClick={() => onGenderChange(gender)}
+      {/* Fila 1: categorías desplegables + filtros avanzados */}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setCategoryOpen((open) => !open)}
+          aria-expanded={categoryOpen}
+          aria-controls="catalog-category-panel"
+          className="mm-tap flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink transition-colors hover:border-line-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:border-white/12 dark:bg-zinc-900 dark:text-zinc-100"
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <span
+              className="material-symbols-outlined shrink-0 text-[18px] text-ink-muted"
+              style={{ fontVariationSettings: "'wght' 300" }}
+              aria-hidden="true"
             >
-              {gender}
-            </FilterChip>
-          ))}
-        </div>
+              category
+            </span>
+            <span className="truncate">
+              {activeCategory === 'Todos' ? 'Todas las categorías' : activeCategory}
+            </span>
+          </span>
+          <span
+            className={`material-symbols-outlined shrink-0 text-[20px] text-ink-muted transition-transform duration-200 ${
+              categoryOpen ? 'rotate-180' : ''
+            }`}
+            style={{ fontVariationSettings: "'wght' 300" }}
+            aria-hidden="true"
+          >
+            expand_more
+          </span>
+        </button>
 
         <button
           type="button"
@@ -108,39 +127,123 @@ export default function CatalogFilters({
         </button>
       </div>
 
-      {universities.length > 0 && onUniversityChange && (
-        <div className="mt-1.5 flex items-center gap-2">
-          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-            Universidad
-          </span>
-          <div className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
+      {/* Panel desplegable de categorías */}
+      {categoryOpen && (
+        <div
+          id="catalog-category-panel"
+          className="mm-in mt-2 rounded-2xl border border-line bg-surface p-3 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:border-white/10 dark:bg-zinc-900"
+        >
+          <div className="flex flex-wrap gap-2">
             <FilterChip
               size="sm"
-              active={!activeUniversity}
-              onClick={() => onUniversityChange('')}
+              active={activeCategory === 'Todos'}
+              onClick={() => selectCategory('Todos')}
             >
               Todas
             </FilterChip>
-            {universities.map((uni) => (
+            {categories.map((category) => (
               <FilterChip
-                key={uni.id}
+                key={category.id}
                 size="sm"
-                active={activeUniversity === uni.id}
-                onClick={() => onUniversityChange(uni.id)}
+                active={category.name === activeCategory}
+                onClick={() => selectCategory(category.name)}
               >
-                {uni.logo_url && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={uni.logo_url}
-                    alt=""
-                    className="size-4 shrink-0 rounded-sm object-contain"
-                    loading="lazy"
-                  />
-                )}
-                {uni.short_name || uni.name}
+                {category.name}
               </FilterChip>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Fila 2: público objetivo */}
+      <div className="mt-2 flex items-center gap-2">
+        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+          Público
+        </span>
+        <div className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
+          {GENDER_FILTERS.map((gender) => (
+            <FilterChip
+              key={gender}
+              size="sm"
+              active={gender === activeGender}
+              onClick={() => onGenderChange(gender)}
+            >
+              {gender}
+            </FilterChip>
+          ))}
+        </div>
+      </div>
+
+      {/* Fila 3: universidad desplegable */}
+      {universities.length > 0 && onUniversityChange && (
+        <div className="mt-2">
+          <button
+            type="button"
+            onClick={() => setUniversityOpen((open) => !open)}
+            aria-expanded={universityOpen}
+            aria-controls="catalog-university-panel"
+            className="mm-tap flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink transition-colors hover:border-line-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:border-white/12 dark:bg-zinc-900 dark:text-zinc-100"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="material-symbols-outlined shrink-0 text-[18px] text-ink-muted"
+                style={{ fontVariationSettings: "'wght' 300" }}
+                aria-hidden="true"
+              >
+                school
+              </span>
+              <span className="truncate">
+                {activeUniversityOption
+                  ? activeUniversityOption.short_name || activeUniversityOption.name
+                  : 'Todas las universidades'}
+              </span>
+            </span>
+            <span
+              className={`material-symbols-outlined shrink-0 text-[20px] text-ink-muted transition-transform duration-200 ${
+                universityOpen ? 'rotate-180' : ''
+              }`}
+              style={{ fontVariationSettings: "'wght' 300" }}
+              aria-hidden="true"
+            >
+              expand_more
+            </span>
+          </button>
+
+          {universityOpen && (
+            <div
+              id="catalog-university-panel"
+              className="mm-in mt-2 rounded-2xl border border-line bg-surface p-3 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:border-white/10 dark:bg-zinc-900"
+            >
+              <div className="flex flex-wrap gap-2">
+                <FilterChip
+                  size="sm"
+                  active={!activeUniversity}
+                  onClick={() => selectUniversity('')}
+                >
+                  Todas
+                </FilterChip>
+                {universities.map((uni) => (
+                  <FilterChip
+                    key={uni.id}
+                    size="sm"
+                    active={activeUniversity === uni.id}
+                    onClick={() => selectUniversity(uni.id)}
+                  >
+                    {uni.logo_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={uni.logo_url}
+                        alt=""
+                        className="size-4 shrink-0 rounded-sm object-contain"
+                        loading="lazy"
+                      />
+                    )}
+                    {uni.short_name || uni.name}
+                  </FilterChip>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>
