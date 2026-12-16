@@ -16,7 +16,10 @@ import {
   type GenderFilter,
   type SizeFilter,
 } from '@/utils/catalogConstants';
-import CatalogFilters from '@/components/catalog/CatalogFilters';
+import CatalogFilters, {
+  type CatalogSortKey,
+  type CatalogViewMode,
+} from '@/components/catalog/CatalogFilters';
 import AdvancedFiltersSheet, {
   type AdvancedFilterValues,
 } from '@/components/catalog/AdvancedFiltersSheet';
@@ -87,6 +90,9 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   >(initial.universities || []);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResetKey, setSearchResetKey] = useState(0);
+  /* Fase 14: orden y vista del catálogo (controles de la barra «Ordenar por»). */
+  const [sortBy, setSortBy] = useState<CatalogSortKey>('destacados');
+  const [viewMode, setViewMode] = useState<CatalogViewMode>('grid');
 
   const [products, setProducts] = useState<Product[]>(initial.products);
   const [totalCount, setTotalCount] = useState(initial.totalCount);
@@ -261,6 +267,18 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     return () => { cancelled = true; };
   }, [fetchProductsPage, reloadKey]);
 
+  /* Fase 14: orden local sobre la página cargada. «Destacados» conserva el
+     orden del servidor (destacados primero, luego order_index y fecha). */
+  const sortedProducts = useMemo(() => {
+    if (sortBy === 'destacados') return products;
+    const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+    return [...products].sort((a, b) =>
+      sortBy === 'nombre-az'
+        ? collator.compare(a.name, b.name)
+        : collator.compare(b.name, a.name)
+    );
+  }, [products, sortBy]);
+
   const hasMore = products.length < totalCount;
 
   const loadMore = async () => {
@@ -327,9 +345,13 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         universities={universities}
         activeUniversity={activeUniversity}
         advancedCount={activeSizes.length + (availableOnly ? 1 : 0)}
+        sortBy={sortBy}
+        viewMode={viewMode}
         onCategoryChange={changeCategory}
         onGenderChange={changeGender}
         onUniversityChange={changeUniversity}
+        onSortChange={setSortBy}
+        onViewChange={setViewMode}
         onOpenAdvanced={() => setIsFiltersOpen(true)}
       />
 
@@ -392,16 +414,26 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-              {products.map((product, i) => (
-                <ProductCard
+            <div
+              className={
+                viewMode === 'list'
+                  ? 'flex flex-col gap-5'
+                  : 'grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4'
+              }
+            >
+              {sortedProducts.map((product, i) => (
+                <div
                   key={product.id}
-                  product={product}
-                  index={i}
-                  isFavorite={favorites.includes(product.id)}
-                  onToggleFavorite={toggleFavorite}
-                  onClick={openProductModal}
-                />
+                  className={viewMode === 'list' ? 'w-full max-w-[320px]' : 'min-w-0'}
+                >
+                  <ProductCard
+                    product={product}
+                    index={i}
+                    isFavorite={favorites.includes(product.id)}
+                    onToggleFavorite={toggleFavorite}
+                    onClick={openProductModal}
+                  />
+                </div>
               ))}
             </div>
           )}

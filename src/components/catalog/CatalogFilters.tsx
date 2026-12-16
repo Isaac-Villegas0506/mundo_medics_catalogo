@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { ClothingIcon } from '@/components/ui/ClothingIcon';
+import React, { useEffect, useRef, useState } from 'react';
+import { CategoryGlyph } from '@/components/catalog/CategoryGlyph';
 import { GENDER_FILTERS, type GenderFilter } from '@/utils/catalogConstants';
+import './catalog-filters.css';
 
 export interface CatalogCategory {
   id: string;
@@ -20,6 +19,15 @@ export interface CatalogUniversity {
   logo_url?: string | null;
 }
 
+export type CatalogSortKey = 'destacados' | 'nombre-az' | 'nombre-za';
+export type CatalogViewMode = 'grid' | 'list';
+
+export const CATALOG_SORT_OPTIONS: { key: CatalogSortKey; label: string }[] = [
+  { key: 'destacados', label: 'Destacados' },
+  { key: 'nombre-az', label: 'Nombre (A–Z)' },
+  { key: 'nombre-za', label: 'Nombre (Z–A)' },
+];
+
 interface CatalogFiltersProps {
   categories: CatalogCategory[];
   activeCategory: string;
@@ -27,33 +35,100 @@ interface CatalogFiltersProps {
   universities?: CatalogUniversity[];
   activeUniversity?: string;
   advancedCount: number;
+  sortBy: CatalogSortKey;
+  viewMode: CatalogViewMode;
   onCategoryChange: (category: string) => void;
   onGenderChange: (gender: GenderFilter) => void;
   onUniversityChange?: (universityId: string) => void;
+  onSortChange: (sort: CatalogSortKey) => void;
+  onViewChange: (view: CatalogViewMode) => void;
   onOpenAdvanced: () => void;
 }
 
-/* Paleta de la sección (identidad Mundo Medic's). Se usa en valores arbitrarios
-   para no alterar los tokens globales del resto del sitio. */
-const BLUE = '#155EEF';
-const BLUE_SOFT = '#EEF3FF';
-const BORDER = '#E9EDF3';
+/* Logos locales de universidad (Fase 12) como respaldo cuando la BD no trae
+   logo_url. Se indexan por nombre corto. */
+const LOCAL_UNI_LOGOS: Record<string, string> = {
+  UTP: '/universities/utp.png',
+  UCV: '/universities/ucv.png',
+  USS: '/universities/uss.png',
+  USAT: '/universities/usat.webp',
+};
 
-/** Icono de categorías: tres formas que representan un catálogo. */
-function CategoryIcon({ className = '' }: { className?: string }) {
+function localLogoFor(uni: CatalogUniversity): string | null {
+  const key = (uni.short_name || '').trim().toUpperCase();
+  return LOCAL_UNI_LOGOS[key] ?? null;
+}
+
+/* ── Iconos lineales (Lucide, trazo 2.3–2.5) ─────────────────────────── */
+function Grid2X2Icon({ className = '', strokeWidth = 2.4 }: { className?: string; strokeWidth?: number }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3 9 8h6l-3-5Z" />
-      <circle cx="6.5" cy="15.5" r="3" />
-      <path d="M15 13.5 18 19h-6l3-5.5Z" />
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z" />
     </svg>
   );
 }
 
-/** Icono de ajustes: dos deslizadores. */
+function GraduationCapIcon({ className = '', strokeWidth = 2.3 }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+      <path d="M22 10v6" />
+      <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+    </svg>
+  );
+}
+
+function FilterIcon({ className = '', strokeWidth = 2.3 }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 3H2l8 9.46V19l4 2v-8.54z" />
+    </svg>
+  );
+}
+
+function ChevronUpIcon({ className = '', strokeWidth = 2.5 }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m18 15-6-6-6 6" />
+    </svg>
+  );
+}
+
+function ChevronDownIcon({ className = '', strokeWidth = 2.3 }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+function ArrowRightIcon({ className = '', strokeWidth = 2.3 }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+function ArrowDownUpIcon({ className = '', strokeWidth = 2.3 }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m3 16 4 4 4-4M7 20V4M21 8l-4-4-4 4M17 4v16" />
+    </svg>
+  );
+}
+
+function ListIcon({ className = '', strokeWidth = 2.3 }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+    </svg>
+  );
+}
+
 function SlidersIcon({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
       <circle cx="16" cy="7" r="2" />
       <circle cx="8" cy="17" r="2" />
@@ -61,47 +136,17 @@ function SlidersIcon({ className = '' }: { className?: string }) {
   );
 }
 
-/** Icono de cuadrícula para «Todas» las universidades. */
-function GridIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
-      <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
-      <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" />
-      <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" />
-      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" />
-    </svg>
-  );
-}
-
-/** Icono de birrete para el selector de universidades. */
-function CapIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M22 10 12 5 2 10l10 5 10-5Z" />
-      <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
-    </svg>
-  );
-}
-
-/** Flecha de navegación de las tarjetas. */
-function ArrowIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
-
 /**
- * Barra de navegación del catálogo.
+ * Bloque de filtros del catálogo — Fase 14.
  *
- * Tres niveles, de arriba abajo:
- *  1. Selector desplegable de categorías + botón de filtros avanzados.
- *  2. Carrusel horizontal de tarjetas de categoría (imagen, nombre, flecha).
- *  3. Selector de universidades con logotipos y filtro de público compacto.
+ * Reproduce la referencia visual en cuatro paneles:
+ *  1. Categorías (4 círculos con icono de prenda y barra de selección).
+ *  2. Universidades (logotipos en botones compactos + «Ver todas»).
+ *  3. Tipo de prenda (píldoras de público: Todas / Hombre / Mujer / Unisex).
+ *  4. Barra «Ordenar por» + selector de vista cuadrícula/lista.
  *
- * En móvil las tarjetas y los logotipos se deslizan horizontalmente y dejan
- * ver parte del siguiente elemento; en escritorio se reparten en una rejilla.
+ * La lógica de filtrado sigue viviendo en CatalogClient: aquí solo se emiten
+ * los cambios por las mismas props de siempre.
  */
 export default function CatalogFilters({
   categories,
@@ -110,59 +155,56 @@ export default function CatalogFilters({
   universities = [],
   activeUniversity = '',
   advancedCount,
+  sortBy,
+  viewMode,
   onCategoryChange,
   onGenderChange,
   onUniversityChange,
+  onSortChange,
+  onViewChange,
   onOpenAdvanced,
 }: CatalogFiltersProps) {
-  const [categoryOpen, setCategoryOpen] = useState(false);
-  const [universityOpen, setUniversityOpen] = useState(false);
-  const categoryRailRef = useRef<HTMLDivElement>(null);
+  const [categoryOpen, setCategoryOpen] = useState(true);
+  const [universityOpen, setUniversityOpen] = useState(true);
+  const [genderOpen, setGenderOpen] = useState(true);
+  const [uniPanelOpen, setUniPanelOpen] = useState(false);
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  const sortWrapRef = useRef<HTMLDivElement>(null);
 
-  const activeUniversityOption = universities.find((uni) => uni.id === activeUniversity);
+  useEffect(() => {
+    if (!sortMenuOpen) return;
+    const onDocPointer = (event: MouseEvent | TouchEvent) => {
+      if (!sortWrapRef.current?.contains(event.target as Node)) setSortMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSortMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDocPointer);
+    document.addEventListener('touchstart', onDocPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocPointer);
+      document.removeEventListener('touchstart', onDocPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [sortMenuOpen]);
 
   const selectCategory = (name: string) => {
-    onCategoryChange(name);
-    setCategoryOpen(false);
+    onCategoryChange(activeCategory === name ? 'Todos' : name);
   };
 
   const selectUniversity = (id: string) => {
     onUniversityChange?.(id);
-    setUniversityOpen(false);
+    setUniPanelOpen(false);
   };
 
-  return (
-    <section aria-label="Filtros del catálogo" className="mb-6">
-      {/* ── 1. Selector principal + filtros avanzados ─────────────────── */}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setCategoryOpen((open) => !open)}
-          aria-expanded={categoryOpen}
-          aria-controls="catalog-category-panel"
-          className="mm-tap flex h-[52px] min-w-0 flex-1 items-center justify-between gap-3 rounded-2xl border bg-white px-4 text-left text-[15px] font-semibold text-[#10234B] shadow-[0_2px_10px_rgba(16,35,75,0.05)] transition-colors hover:border-[#cfd8e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF] dark:bg-zinc-900 dark:text-zinc-100"
-          style={{ borderColor: BORDER }}
-        >
-          <span className="flex min-w-0 items-center gap-2.5">
-            <CategoryIcon className="size-[22px] shrink-0 text-[#155EEF]" />
-            <span className="truncate">
-              {activeCategory === 'Todos' ? 'Todas las categorías' : activeCategory}
-            </span>
-          </span>
-          <svg
-            viewBox="0 0 24 24"
-            className={`size-5 shrink-0 text-[#10234B] transition-transform duration-200 dark:text-zinc-300 ${categoryOpen ? 'rotate-180' : ''}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </button>
+  const activeSortLabel =
+    CATALOG_SORT_OPTIONS.find((option) => option.key === sortBy)?.label ?? 'Destacados';
 
+  return (
+    <section aria-label="Filtros del catálogo" className="mmf-root">
+      {/* Filtros avanzados: control existente, fuera del área rediseñada. */}
+      <div className="flex justify-end">
         <button
           type="button"
           onClick={onOpenAdvanced}
@@ -173,14 +215,13 @@ export default function CatalogFilters({
               : 'Abrir filtros avanzados'
           }
           className={[
-            'mm-tap relative flex size-[52px] shrink-0 items-center justify-center rounded-2xl border shadow-[0_2px_10px_rgba(16,35,75,0.05)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF] active:scale-[0.97]',
+            'mm-tap relative flex size-[44px] shrink-0 items-center justify-center rounded-2xl border shadow-[0_2px_10px_rgba(16,35,75,0.05)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF] active:scale-[0.97]',
             advancedCount > 0
               ? 'border-[#155EEF] bg-[#155EEF] text-white'
-              : 'bg-white text-[#10234B] hover:border-[#cfd8e8] dark:bg-zinc-900 dark:text-zinc-100',
+              : 'border-[#E9EDF3] bg-white text-[#10234B] hover:border-[#cfd8e8]',
           ].join(' ')}
-          style={advancedCount > 0 ? undefined : { borderColor: BORDER }}
         >
-          <SlidersIcon className="size-[22px]" />
+          <SlidersIcon className="size-[20px]" />
           {advancedCount > 0 && (
             <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-[#10234B] text-[10px] font-bold tabular-nums text-white">
               {advancedCount}
@@ -189,281 +230,237 @@ export default function CatalogFilters({
         </button>
       </div>
 
-      {/* Panel desplegable de categorías */}
-      {categoryOpen && (
-        <div
-          id="catalog-category-panel"
-          className="mm-in mt-2 rounded-2xl border bg-white p-3 shadow-[0_8px_24px_rgba(16,35,75,0.08)] dark:bg-zinc-900"
-          style={{ borderColor: BORDER }}
+      {/* ── 1. Categorías ─────────────────────────────────────────────── */}
+      <div className="mmf-panel mmf-panel--cats">
+        <button
+          type="button"
+          className="mmf-head"
+          onClick={() => setCategoryOpen((open) => !open)}
+          aria-expanded={categoryOpen}
+          aria-controls="catalog-category-panel"
         >
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => selectCategory('Todos')}
-              aria-pressed={activeCategory === 'Todos'}
-              className={`min-h-11 rounded-xl px-4 text-sm font-semibold transition-colors ${
-                activeCategory === 'Todos'
-                  ? 'bg-[#10234B] text-white'
-                  : 'bg-[#F7F8FC] text-[#10234B] hover:bg-[#EEF3FF] dark:bg-zinc-800 dark:text-zinc-100'
-              }`}
-            >
-              Todas
-            </button>
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => selectCategory(category.name)}
-                aria-pressed={category.name === activeCategory}
-                className={`min-h-11 rounded-xl px-4 text-sm font-semibold transition-colors ${
-                  category.name === activeCategory
-                    ? 'bg-[#10234B] text-white'
-                    : 'bg-[#F7F8FC] text-[#10234B] hover:bg-[#EEF3FF] dark:bg-zinc-800 dark:text-zinc-100'
-                }`}
-              >
-                {category.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+          <span className="mmf-head-left">
+            <Grid2X2Icon className="mmf-icon size-[clamp(20px,3.8vw,26px)]" />
+            <span className="mmf-title">Categorías</span>
+          </span>
+          <ChevronUpIcon
+            className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
+            strokeWidth={2.5}
+          />
+        </button>
 
-      {/* ── 2. Carrusel de tarjetas de categoría ─────────────────────── */}
-      {categories.length > 0 && (
-        <div className="mt-4">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-[17px] font-bold tracking-tight text-[#10234B] dark:text-zinc-100">
-              <GridIcon className="size-[18px] text-[#155EEF]" />
-              Categorías
-            </h2>
-            <Link
-              href="/categories"
-              className="flex items-center gap-1 text-[13px] font-semibold text-[#155EEF] transition-opacity hover:opacity-80"
-            >
-              Ver todas
-              <ArrowIcon className="size-4" />
-            </Link>
-          </div>
-
-          <div
-            ref={categoryRailRef}
-            className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))] md:overflow-visible md:px-0"
-            role="group"
-            aria-label="Categorías del catálogo"
-          >
+        {categoryOpen && (
+          <div id="catalog-category-panel" className="mmf-cats" role="group" aria-label="Categorías del catálogo">
             {categories.map((category) => {
               const active = category.name === activeCategory;
               return (
                 <button
                   key={category.id}
                   type="button"
-                  onClick={() => selectCategory(active ? 'Todos' : category.name)}
+                  className="mmf-cat"
+                  onClick={() => selectCategory(category.name)}
                   aria-pressed={active}
-                  className={[
-                    'group flex w-[132px] shrink-0 snap-start flex-col items-center gap-2.5 rounded-[20px] border bg-white p-3 pb-3 text-center transition-all duration-200 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF] md:w-auto',
-                    active
-                      ? 'border-[#155EEF] shadow-[0_6px_20px_rgba(21,94,239,0.18)] ring-1 ring-[#155EEF]'
-                      : 'border-[#E9EDF3] shadow-[0_2px_10px_rgba(16,35,75,0.05)] hover:border-[#cfd8e8] hover:shadow-[0_6px_18px_rgba(16,35,75,0.08)] dark:bg-zinc-900 dark:border-white/10',
-                  ].join(' ')}
                 >
-                  <span
-                    className="relative flex size-[72px] items-center justify-center overflow-hidden rounded-full"
-                    style={{ backgroundColor: active ? '#E3ECFF' : BLUE_SOFT }}
-                  >
-                    {category.image_url ? (
-                      <Image
-                        src={category.image_url}
-                        alt=""
-                        fill
-                        sizes="72px"
-                        className="object-contain p-1"
-                      />
-                    ) : (
-                      <ClothingIcon
-                        name={category.name}
-                        className="size-9 text-[#155EEF]"
-                      />
-                    )}
+                  <span className="mmf-cat-circle">
+                    <CategoryGlyph name={category.name} className="mmf-cat-icon" />
                   </span>
-
-                  <span
-                    className="line-clamp-2 min-h-[2.4em] text-[13px] font-bold leading-tight text-[#10234B] dark:text-zinc-100"
-                  >
-                    {category.name}
-                  </span>
-
-                  <span
-                    className="flex size-8 items-center justify-center rounded-full transition-colors"
-                    style={{
-                      backgroundColor: active ? BLUE : BLUE_SOFT,
-                      color: active ? '#FFFFFF' : BLUE,
-                    }}
-                    aria-hidden="true"
-                  >
-                    <ArrowIcon className="size-4" />
-                  </span>
+                  <span className="mmf-cat-name">{category.name}</span>
+                  <span className="mmf-cat-bar" aria-hidden="true" />
                 </button>
               );
             })}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* ── 3. Selector de universidades (logotipos) ─────────────────── */}
+      {/* ── 2. Universidades ──────────────────────────────────────────── */}
       {universities.length > 0 && onUniversityChange && (
-        <div className="mt-4">
+        <div className="mmf-panel">
           <button
             type="button"
+            className="mmf-head"
             onClick={() => setUniversityOpen((open) => !open)}
             aria-expanded={universityOpen}
             aria-controls="catalog-university-panel"
-            className="mm-tap flex h-[52px] w-full items-center justify-between gap-3 rounded-2xl border bg-white px-4 text-left text-[15px] font-semibold text-[#10234B] shadow-[0_2px_10px_rgba(16,35,75,0.05)] transition-colors hover:border-[#cfd8e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF] dark:bg-zinc-900 dark:text-zinc-100"
-            style={{ borderColor: BORDER }}
           >
-            <span className="flex min-w-0 items-center gap-2.5">
-              <CapIcon className="size-[22px] shrink-0 text-[#10234B] dark:text-zinc-300" />
-              <span className="truncate">
-                {activeUniversityOption
-                  ? activeUniversityOption.short_name || activeUniversityOption.name
-                  : 'Todas las universidades'}
-              </span>
+            <span className="mmf-head-left">
+              <GraduationCapIcon className="mmf-icon size-[clamp(22px,4.2vw,29px)]" />
+              <span className="mmf-title">Universidades</span>
             </span>
-            <svg
-              viewBox="0 0 24 24"
-              className={`size-5 shrink-0 text-[#10234B] transition-transform duration-200 dark:text-zinc-300 ${universityOpen ? 'rotate-180' : ''}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
+            <ChevronUpIcon
+              className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
+              strokeWidth={2.5}
+            />
           </button>
 
           {universityOpen && (
             <div
               id="catalog-university-panel"
-              className="mm-in mt-2 rounded-2xl border bg-white p-3 shadow-[0_8px_24px_rgba(16,35,75,0.08)] dark:bg-zinc-900"
-              style={{ borderColor: BORDER }}
+              className="mmf-unis"
+              role="group"
+              aria-label="Universidades"
             >
-              <div className="flex flex-wrap gap-2">
-                {universities.map((uni) => (
+              {universities.map((uni) => {
+                const active = activeUniversity === uni.id;
+                const logoSrc = uni.logo_url || localLogoFor(uni);
+                return (
                   <button
                     key={uni.id}
                     type="button"
-                    onClick={() => selectUniversity(uni.id)}
+                    className="mmf-uni"
+                    onClick={() => selectUniversity(active ? '' : uni.id)}
                     aria-label={uni.short_name || uni.name}
-                    aria-pressed={activeUniversity === uni.id}
-                    className={`flex h-12 min-w-[84px] items-center justify-center rounded-xl border bg-white px-3 transition-colors ${
-                      activeUniversity === uni.id
-                        ? 'border-[#155EEF] ring-1 ring-[#155EEF]'
-                        : 'border-[#E9EDF3] hover:border-[#cfd8e8]'
-                    }`}
+                    aria-pressed={active}
                   >
-                    {uni.logo_url ? (
+                    {logoSrc ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={uni.logo_url}
+                        src={logoSrc}
                         alt={uni.short_name || uni.name}
-                        className="h-7 w-auto max-w-[110px] object-contain"
                         loading="lazy"
                       />
                     ) : (
-                      <span className="text-sm font-semibold text-[#10234B]">
-                        {uni.short_name || uni.name}
-                      </span>
+                      <span className="mmf-uni-fallback">{uni.short_name || uni.name}</span>
                     )}
                   </button>
-                ))}
-              </div>
+                );
+              })}
+
+              <button
+                type="button"
+                className="mmf-ver"
+                onClick={() => setUniPanelOpen((open) => !open)}
+                aria-expanded={uniPanelOpen}
+                aria-controls="catalog-university-list"
+              >
+                Ver todas
+                <ArrowRightIcon className="mmf-ver-icon size-[clamp(13px,2.5vw,17px)]" />
+              </button>
             </div>
           )}
 
-          {/* Carrusel de logotipos: solo imagen, sin nombre en texto */}
-          <div
-            className="no-scrollbar -mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
-            role="group"
-            aria-label="Universidades"
-          >
-            <button
-              type="button"
-              onClick={() => selectUniversity('')}
-              aria-label="Todas las universidades"
-              aria-pressed={!activeUniversity}
-              className={[
-                'flex h-14 shrink-0 snap-start items-center gap-2 rounded-full border px-5 text-sm font-bold transition-all active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]',
-                !activeUniversity
-                  ? 'border-[#10234B] bg-[#10234B] text-white shadow-[0_4px_14px_rgba(16,35,75,0.18)]'
-                  : 'border-[#E9EDF3] bg-white text-[#10234B] hover:border-[#cfd8e8] dark:bg-zinc-900 dark:text-zinc-100',
-              ].join(' ')}
-            >
-              <GridIcon className="size-[18px]" />
-              Todas
-            </button>
-
-            {universities.map((uni) => {
-              const active = activeUniversity === uni.id;
-              return (
+          {universityOpen && uniPanelOpen && (
+            <div id="catalog-university-list" className="mmf-uni-panel">
+              <button
+                type="button"
+                className="mmf-uni-chip"
+                onClick={() => selectUniversity('')}
+                aria-pressed={!activeUniversity}
+              >
+                Todas
+              </button>
+              {universities.map((uni) => (
                 <button
-                  key={uni.id}
+                  key={`chip-${uni.id}`}
                   type="button"
-                  onClick={() => selectUniversity(active ? '' : uni.id)}
-                  aria-label={uni.short_name || uni.name}
-                  aria-pressed={active}
-                  className={[
-                    'flex h-14 shrink-0 snap-start items-center justify-center rounded-full border bg-white px-5 transition-all active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]',
-                    active
-                      ? 'border-[#155EEF] shadow-[0_4px_14px_rgba(21,94,239,0.18)] ring-1 ring-[#155EEF]'
-                      : 'border-[#E9EDF3] hover:border-[#cfd8e8] hover:shadow-[0_4px_12px_rgba(16,35,75,0.06)]',
-                  ].join(' ')}
+                  className="mmf-uni-chip"
+                  onClick={() => selectUniversity(uni.id)}
+                  aria-pressed={activeUniversity === uni.id}
                 >
-                  {uni.logo_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={uni.logo_url}
-                      alt={uni.short_name || uni.name}
-                      className="h-8 w-auto max-w-[116px] object-contain"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="text-sm font-bold text-[#10234B]">
-                      {uni.short_name || uni.name}
-                    </span>
-                  )}
+                  {uni.short_name || uni.name}
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {/* ── 4. Público objetivo: control compacto y discreto ─────────── */}
-      <div className="mt-3 flex items-center gap-2">
-        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-          Público
-        </span>
-        <div className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto">
-          {GENDER_FILTERS.map((gender) => {
-            const active = gender === activeGender;
-            return (
+      {/* ── 3. Tipo de prenda (público) ───────────────────────────────── */}
+      <div className="mmf-panel">
+        <button
+          type="button"
+          className="mmf-head"
+          onClick={() => setGenderOpen((open) => !open)}
+          aria-expanded={genderOpen}
+          aria-controls="catalog-gender-panel"
+        >
+          <span className="mmf-head-left">
+            <FilterIcon className="mmf-icon size-[clamp(21px,4vw,27px)]" />
+            <span className="mmf-title">Tipo de prenda</span>
+          </span>
+          <ChevronUpIcon
+            className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
+            strokeWidth={2.5}
+          />
+        </button>
+
+        {genderOpen && (
+          <div id="catalog-gender-panel" className="mmf-pills" role="group" aria-label="Público objetivo">
+            {GENDER_FILTERS.map((gender) => (
               <button
                 key={gender}
                 type="button"
+                className="mmf-pill"
                 onClick={() => onGenderChange(gender)}
-                aria-pressed={active}
-                className={`min-h-9 shrink-0 rounded-lg px-3 text-[12px] font-semibold transition-colors ${
-                  active
-                    ? 'bg-[#10234B] text-white'
-                    : 'bg-white text-[#10234B] ring-1 ring-[#E9EDF3] hover:bg-[#F7F8FC] dark:bg-zinc-900 dark:text-zinc-100 dark:ring-white/10'
-                }`}
+                aria-pressed={gender === activeGender}
               >
-                {gender}
+                {gender === 'Todos' ? 'Todas' : gender}
               </button>
-            );
-          })}
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ── 4. Ordenar por + vista ────────────────────────────────────── */}
+      <div className="mmf-panel mmf-sort" ref={sortWrapRef}>
+        <button
+          type="button"
+          className="mmf-sort-btn"
+          onClick={() => setSortMenuOpen((open) => !open)}
+          aria-haspopup="listbox"
+          aria-expanded={sortMenuOpen}
+          aria-label={`Ordenar por: ${activeSortLabel}`}
+        >
+          <ArrowDownUpIcon className="mmf-sort-icon size-[clamp(20px,3.8vw,26px)]" />
+          <span>Ordenar por</span>
+          <ChevronDownIcon
+            className="mmf-sort-chevron size-[clamp(16px,3vw,20px)]"
+            strokeWidth={2.3}
+          />
+        </button>
+
+        <span className="mmf-divider" aria-hidden="true" />
+
+        <div className="mmf-views" role="group" aria-label="Vista de productos">
+          <button
+            type="button"
+            className="mmf-view"
+            onClick={() => onViewChange('grid')}
+            aria-pressed={viewMode === 'grid'}
+            aria-label="Vista de cuadrícula"
+          >
+            <Grid2X2Icon className="size-[clamp(19px,3.7vw,25px)]" strokeWidth={2.3} />
+          </button>
+          <button
+            type="button"
+            className="mmf-view"
+            onClick={() => onViewChange('list')}
+            aria-pressed={viewMode === 'list'}
+            aria-label="Vista de lista"
+          >
+            <ListIcon className="size-[clamp(19px,3.7vw,25px)]" strokeWidth={2.3} />
+          </button>
         </div>
+
+        {sortMenuOpen && (
+          <div className="mmf-sort-menu" role="listbox" aria-label="Criterios de orden">
+            {CATALOG_SORT_OPTIONS.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                role="option"
+                className="mmf-sort-option"
+                aria-selected={option.key === sortBy}
+                onClick={() => {
+                  onSortChange(option.key);
+                  setSortMenuOpen(false);
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
