@@ -17,6 +17,7 @@ import ProductEmbroiderySection from '@/components/admin/product-editor/ProductE
 import ProductClassificationSection from '@/components/admin/product-editor/ProductClassificationSection';
 import ProductSidebarSection from '@/components/admin/product-editor/ProductSidebarSection';
 import { useEmbroideryPrice } from '@/hooks/useEmbroideryPrice';
+import { SINGLE_COLOR_TAG } from '@/utils/productColor';
 import type {
   AdminCategoryOption,
   AdminProductSummary,
@@ -375,14 +376,20 @@ export default function ProductEditorPage() {
       return;
     }
 
+    /* Color único y varias variantes son excluyentes: si la casilla está
+       marcada solo se persiste la primera variante (si existe) para no dejar
+       un producto «de color único» con varios colores guardados. */
+    const singleColor = formData.tags.includes(SINGLE_COLOR_TAG);
+
     const variantesLimpias = formData.color_variants
       .filter((v) => v.hex && v.name.trim())
       .map((v) => ({ hex: v.hex, name: v.name.trim(), image: v.image || '' }));
+    const variantesFinales = singleColor ? variantesLimpias.slice(0, 1) : variantesLimpias;
 
     const nombreColor =
-      variantesLimpias.length > 0
-        ? variantesLimpias.map((v) => v.name).join(', ')
-        : formData.color_name?.trim() || '';
+      variantesFinales.length > 0
+        ? variantesFinales.map((v) => v.name).join(', ')
+        : formData.color_name?.trim() || (singleColor ? 'Color único' : '');
 
     if (!nombreColor) {
       setFormError('Indica el color (o añade al menos una variante de color).');
@@ -391,12 +398,12 @@ export default function ProductEditorPage() {
     }
 
     const hexCodes =
-      variantesLimpias.length > 0
-        ? variantesLimpias.map((v) => v.hex)
+      variantesFinales.length > 0
+        ? variantesFinales.map((v) => v.hex)
         : formData.color_hex_codes;
 
     const colorImages: Record<string, string> = {};
-    for (const v of variantesLimpias) {
+    for (const v of variantesFinales) {
       if (v.image) colorImages[v.hex] = v.image;
     }
 
@@ -418,7 +425,7 @@ export default function ProductEditorPage() {
       tags: etiquetasLimpias,
       gallery: galeriaLimpia,
       color_name: nombreColor,
-      color_variants: variantesLimpias,
+      color_variants: variantesFinales,
       color_hex_codes: hexCodes,
       color_images: colorImages,
       image_url: galeriaLimpia.length > 0 ? galeriaLimpia[0] : null,
@@ -524,6 +531,15 @@ export default function ProductEditorPage() {
             sizes={formData.sizes}
             colorVariants={formData.color_variants}
             uploadingColorHex={uploadingColorHex}
+            singleColor={formData.tags.includes(SINGLE_COLOR_TAG)}
+            onToggleSingleColor={(next) => {
+              setFormData((prev) => ({
+                ...prev,
+                tags: next
+                  ? Array.from(new Set([...prev.tags, SINGLE_COLOR_TAG]))
+                  : prev.tags.filter((t) => t !== SINGLE_COLOR_TAG),
+              }));
+            }}
             onToggleSize={(s) => toggleArrayField('sizes', s)}
             onAddColorVariant={addColorVariant}
             onRemoveColorVariant={removeColorVariant}

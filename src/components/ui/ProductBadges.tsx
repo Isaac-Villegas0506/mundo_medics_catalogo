@@ -105,12 +105,14 @@ export default function ProductBadges({
   /* El público objetivo (Hombre/Mujer/Unisex) es una clasificación, no un
      badge: si un producto antiguo aún lo trae en `tags`, no se pinta aquí. */
   const LEGACY_GENDER_TAGS = ['Varón', 'Hombre', 'Mujer', 'Unisex'];
+  /* Marca técnica de «Color único»: se pinta en la tarjeta, nunca como badge. */
+  const HIDDEN_TAGS = [...LEGACY_GENDER_TAGS, 'Color único'];
 
   if (tags && tags.length > 0) {
     const remainingSlots = Math.max(max - (statusMeta ? 1 : 0), 0);
     for (const t of tags) {
       if (t === 'Destacado') continue;
-      if (LEGACY_GENDER_TAGS.includes(t)) continue;
+      if (HIDDEN_TAGS.includes(t)) continue;
       if (visibleTags.length >= remainingSlots) break;
       visibleTags.push(t);
     }

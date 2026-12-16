@@ -6,6 +6,20 @@
  * (color_hex_codes / color_images / color_name).
  */
 
+/**
+ * Marca explícita de «Color único».
+ *
+ * Se guarda como etiqueta técnica dentro de `products.tags` para reutilizar la
+ * estructura existente sin migrar el modelo de datos. No es una etiqueta
+ * decorativa: las tarjetas y los badges la filtran y nunca la pintan como badge.
+ */
+export const SINGLE_COLOR_TAG = 'Color único';
+
+/** ¿El administrador marcó este producto como de color único? */
+export function isSingleColorProduct(product: { tags?: string[] | null }): boolean {
+  return (product.tags || []).includes(SINGLE_COLOR_TAG);
+}
+
 /** Variante de color normalizada para uso interno. */
 export interface ColorVariant {
   hex: string;

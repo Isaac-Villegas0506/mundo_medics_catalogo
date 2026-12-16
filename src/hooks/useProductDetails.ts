@@ -5,6 +5,7 @@ import type { IncludedProductSummary, Product } from '@/types/product';
 import { useWhatsappNumber } from '@/hooks/useWhatsappNumber';
 import { useSwipeGallery } from '@/hooks/useSwipeGallery';
 import { getSelectedColor, getVariantAt, normalizeColorVariants } from '@/utils/productColor';
+import { areSameImage } from '@/utils/imageSignature';
 import { buildProductWhatsappMessage, buildWhatsappUrl } from '@/utils/whatsapp';
 import { locationLabels } from '@/utils/embroidery';
 import {
@@ -185,25 +186,71 @@ export function useProductDetails({
     selectedVariant?.image,
   ]);
 
-  const effectiveImageIndex = currentImageIndex < galleryImages.length ? currentImageIndex : 0;
+  /* Deduplicación por CONTENIDO de la galería.
+
+     La portada (`image_url`) y la foto de una variante de color pueden ser la
+     misma fotografía subida dos veces con URLs distintas: el filtro por URL de
+     arriba no las reconoce como iguales y la galería del modal pintaba la
+     portada dos veces seguidas. Aquí se comparan las firmas visuales y se
+     descarta la repetición conservando el orden original. Si una imagen no se
+     puede leer, se conserva. */
+  const [visualDuplicateKeys, setVisualDuplicateKeys] = useState<string[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (galleryImages.length < 2) {
+      setVisualDuplicateKeys([]);
+      return;
+    }
+
+    (async () => {
+      const duplicates: string[] = [];
+      const kept: string[] = [];
+      for (const url of galleryImages) {
+        let repeated = false;
+        for (const previous of kept) {
+          if (await areSameImage(url, previous)) {
+            repeated = true;
+            break;
+          }
+        }
+        if (repeated) duplicates.push(normalizeImageKey(url));
+        else kept.push(url);
+      }
+      if (!cancelled) setVisualDuplicateKeys(duplicates);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [galleryImages]);
+
+  const visibleGalleryImages = useMemo(() => {
+    if (visualDuplicateKeys.length === 0) return galleryImages;
+    const skip = new Set(visualDuplicateKeys);
+    const filtered = galleryImages.filter((url) => !skip.has(normalizeImageKey(url)));
+    return filtered.length > 0 ? filtered : galleryImages;
+  }, [galleryImages, visualDuplicateKeys]);
+
+  const effectiveImageIndex = currentImageIndex < visibleGalleryImages.length ? currentImageIndex : 0;
 
   const goNextImage = useCallback(
     () =>
       setCurrentImageIndex((prev) =>
-        galleryImages.length <= 1 ? 0 : prev >= galleryImages.length - 1 ? 0 : prev + 1
+        visibleGalleryImages.length <= 1 ? 0 : prev >= visibleGalleryImages.length - 1 ? 0 : prev + 1
       ),
-    [galleryImages.length]
+    [visibleGalleryImages.length]
   );
 
   const goPrevImage = useCallback(
     () =>
       setCurrentImageIndex((prev) =>
-        galleryImages.length <= 1 ? 0 : prev <= 0 ? galleryImages.length - 1 : prev - 1
+        visibleGalleryImages.length <= 1 ? 0 : prev <= 0 ? visibleGalleryImages.length - 1 : prev - 1
       ),
-    [galleryImages.length]
+    [visibleGalleryImages.length]
   );
 
-  const swipeHandlers = useSwipeGallery(goNextImage, goPrevImage, galleryImages.length > 1);
+  const swipeHandlers = useSwipeGallery(goNextImage, goPrevImage, visibleGalleryImages.length > 1);
 
   // Favoritos sincronizados vía store externo.
   const rawFavorites = useSyncExternalStore(
@@ -304,7 +351,7 @@ export function useProductDetails({
     selectedVariant,
     selectedColorLabel,
     selectColor,
-    galleryImages,
+    galleryImages: visibleGalleryImages,
     currentImageIndex: effectiveImageIndex,
     setCurrentImageIndex,
     goNextImage,

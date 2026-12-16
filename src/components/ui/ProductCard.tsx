@@ -4,7 +4,12 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import type { Product } from '@/types/product';
 import ProductBadges from '@/components/ui/ProductBadges';
-import { normalizeColorVariants, isLightHex } from '@/utils/productColor';
+import {
+  normalizeColorVariants,
+  isLightHex,
+  isSingleColorProduct,
+  SINGLE_COLOR_TAG,
+} from '@/utils/productColor';
 
 /** Selección hecha en la tarjeta que se conserva al abrir la ficha. */
 export interface ProductCardSelection {
@@ -87,14 +92,19 @@ function CatalogProductCard({
   const shownColors = variants.slice(0, MAX_COLORS);
   const extraColors = variants.length - shownColors.length;
 
+  /* Color único: la marca explícita del admin o un producto con una sola
+     variante real. En ambos casos se muestra la etiqueta y nunca círculos. */
+  const singleColor = isSingleColorProduct(product) || variants.length === 1;
+  const showColorCircles = !singleColor && variants.length > 1;
+
   return (
-    <article className="group flex h-full min-w-0 flex-col">
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[20px] bg-surface-subtle ring-1 ring-line/80 dark:bg-zinc-800 dark:ring-white/[0.08]">
+    <article className="group flex h-full min-w-0 flex-col rounded-[26px] bg-white p-2.5 shadow-[0_8px_26px_rgba(16,36,77,0.07)] ring-1 ring-line/70 transition-shadow duration-300 [@media(hover:hover)]:hover:shadow-[0_12px_32px_rgba(16,36,77,0.10)] dark:bg-zinc-900 dark:ring-white/[0.08] md:p-3">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[20px] bg-surface-subtle dark:bg-zinc-800">
         <button
           type="button"
           onClick={() => onClick(product, { size: selectedSize, colorIndex: safeColorIndex })}
           aria-label={`Ver ${product.name}${selectedColorLabel ? `, color ${selectedColorLabel}` : ''}`}
-          className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden rounded-2xl focus-visible:outline-offset-[-4px]"
+          className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden rounded-[20px] focus-visible:outline-offset-[-4px]"
         >
           {displayImage ? (
             <Image
@@ -122,7 +132,7 @@ function CatalogProductCard({
 
         {gender && GENDER_STYLES[gender] && (
           <span
-            className={`pointer-events-none absolute left-2 top-2 z-20 rounded-full border px-2 py-[3px] text-[10px] font-semibold leading-none ${GENDER_STYLES[gender]}`}
+            className={`pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-full border px-3 py-1 text-[11px] font-bold leading-none ${GENDER_STYLES[gender]}`}
           >
             {gender}
           </span>
@@ -143,18 +153,18 @@ function CatalogProductCard({
           onClick={(event) => onToggleFavorite(event, product.id)}
           aria-label={isFavorite ? 'Quitar de guardados' : 'Guardar producto'}
           aria-pressed={isFavorite}
-          className="absolute right-1.5 top-1.5 z-20 flex size-11 items-center justify-center rounded-full transition-transform active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB]"
+          className="absolute right-2 top-2 z-20 flex size-10 items-center justify-center rounded-full transition-transform active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB]"
         >
           <span
             className={[
-              'flex size-8 items-center justify-center rounded-full bg-white/90 shadow-sm ring-1 ring-black/[0.06] backdrop-blur-sm transition-colors dark:bg-zinc-900/90 dark:ring-white/10',
-              isFavorite ? 'text-heart' : 'text-ink-secondary dark:text-zinc-300',
+              'flex size-9 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(16,36,77,0.12)] transition-colors dark:bg-zinc-900',
+              isFavorite ? 'text-heart' : 'text-[#2460DB] dark:text-zinc-200',
             ].join(' ')}
           >
             <span
               key={isFavorite ? 'on' : 'off'}
-              className={`material-symbols-outlined mm-in-pop text-[15px] ${isFavorite ? 'text-heart' : ''}`}
-              style={{ fontVariationSettings: isFavorite ? "'FILL' 1, 'wght' 400" : "'FILL' 0, 'wght' 300" }}
+              className={`material-symbols-outlined mm-in-pop text-[18px] ${isFavorite ? 'text-heart' : ''}`}
+              style={{ fontVariationSettings: isFavorite ? "'FILL' 1, 'wght' 400" : "'FILL' 0, 'wght' 400" }}
               aria-hidden="true"
             >
               favorite
@@ -163,88 +173,109 @@ function CatalogProductCard({
         </button>
       </div>
 
-      {/* Bloque inferior: todo sobre el mismo eje central */}
-      <div className="mt-3 flex min-w-0 flex-1 flex-col items-center text-center">
+      {/* Bloque inferior: nombre centrado, color y tallas sobre el mismo eje */}
+      <div className="mt-3 flex min-w-0 flex-1 flex-col items-center px-0.5 pb-1 text-center">
         <button
           type="button"
           onClick={() => onClick(product, { size: selectedSize, colorIndex: safeColorIndex })}
-          className="flex min-h-[2.8em] w-full items-start justify-center rounded-sm px-1 focus-visible:outline-offset-2"
+          className="flex min-h-[2.8em] w-full items-start justify-center rounded-sm focus-visible:outline-offset-2"
         >
-          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink [overflow-wrap:break-word] md:text-[15px] dark:text-zinc-100">
+          <h3 className="line-clamp-2 text-[15px] font-bold leading-snug tracking-[-0.01em] text-ink [overflow-wrap:break-word] md:text-base dark:text-zinc-100">
             {product.name}
           </h3>
         </button>
 
-        {variants.length > 1 && (
-          <div
-            role="group"
-            aria-label="Colores disponibles"
-            className="mt-2 flex items-center justify-center gap-1.5"
-          >
-            {shownColors.map((variant, idx) => {
-              const active = idx === safeColorIndex;
-              const light = isLightHex(variant.hex);
-              return (
-                <button
-                  key={`${variant.hex}-${idx}`}
-                  type="button"
-                  onClick={() => setColorIndex(idx)}
-                  aria-label={`Mostrar color ${variant.name}`}
-                  aria-pressed={active}
-                  title={variant.name}
-                  className="group/color flex size-9 items-center justify-center rounded-full transition-colors hover:bg-surface-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB] dark:hover:bg-zinc-800"
-                >
-                  <span
-                    className={`block size-4 rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
-                      active
-                        ? 'ring-1 ring-[#2460DB] ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-950'
-                        : light
-                          ? 'ring-1 ring-black/[0.14] dark:ring-white/[0.28]'
-                          : ''
-                    }`}
-                    style={{ backgroundColor: variant.hex }}
-                  />
-                </button>
-              );
-            })}
-            {extraColors > 0 && (
-              <span className="text-[10px] font-semibold tabular-nums leading-none text-ink-subtle">
-                +{extraColors}
+        {/* Altura reservada para que todas las tarjetas queden alineadas */}
+        <div className="mt-2 flex min-h-[30px] w-full items-center justify-center">
+          {singleColor && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE9FB] px-3 py-1.5 text-[11px] font-semibold leading-none text-ink dark:bg-zinc-800 dark:text-zinc-100">
+              <span
+                className="material-symbols-outlined text-[15px] text-[#2460DB] dark:text-zinc-300"
+                style={{ fontVariationSettings: "'FILL' 1, 'wght' 400" }}
+                aria-hidden="true"
+              >
+                palette
               </span>
-            )}
-          </div>
-        )}
+              Color único
+            </span>
+          )}
+
+          {showColorCircles && (
+            <div
+              role="group"
+              aria-label="Colores disponibles"
+              className="flex items-center justify-center gap-1.5"
+            >
+              {shownColors.map((variant, idx) => {
+                const active = idx === safeColorIndex;
+                const light = isLightHex(variant.hex);
+                return (
+                  <button
+                    key={`${variant.hex}-${idx}`}
+                    type="button"
+                    onClick={() => setColorIndex(idx)}
+                    aria-label={`Mostrar color ${variant.name}`}
+                    aria-pressed={active}
+                    title={variant.name}
+                    className="group/color flex size-8 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB]"
+                  >
+                    <span
+                      className={`block size-[18px] rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
+                        active
+                          ? 'ring-2 ring-[#2460DB] ring-offset-2 ring-offset-white dark:ring-zinc-100 dark:ring-offset-zinc-900'
+                          : light
+                            ? 'ring-1 ring-black/[0.14] dark:ring-white/[0.28]'
+                            : ''
+                      }`}
+                      style={{ backgroundColor: variant.hex }}
+                    />
+                  </button>
+                );
+              })}
+              {extraColors > 0 && (
+                <span className="text-[10px] font-semibold tabular-nums leading-none text-ink-subtle">
+                  +{extraColors}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
 
         {sizes.length > 0 && (
-          <div
-            role="group"
-            aria-label="Tallas disponibles"
-            className="mt-2 flex flex-wrap items-center justify-center gap-1.5"
-          >
-            {shownSizes.map((size) => {
-              const active = size === selectedSize;
-              return (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => setSelectedSize(active ? null : size)}
-                  aria-pressed={active}
-                  aria-label={`Talla ${size}`}
-                  className={`min-h-8 min-w-8 rounded-lg px-2 text-[11px] font-semibold leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB] ${
-                    active
-                      ? 'bg-[#2460DB] text-white dark:bg-white dark:text-zinc-900'
-                      : 'bg-surface-control text-ink-secondary hover:bg-surface-hover dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
-                  }`}
-                >
-                  {size}
-                </button>
-              );
-            })}
-            {extraSizes > 0 && (
-              <span className="text-[10px] font-semibold tabular-nums leading-none text-ink-subtle">
-                +{extraSizes}
-              </span>
-            )}
+          <div className="mt-1.5 w-full">
+            <p className="mb-1.5 text-left text-[11px] font-semibold leading-none text-ink">
+              Tallas disponibles:
+            </p>
+            <div
+              role="group"
+              aria-label="Tallas disponibles"
+              className="flex flex-wrap items-center justify-start gap-1 sm:gap-1.5"
+            >
+              {shownSizes.map((size) => {
+                const active = size === selectedSize;
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setSelectedSize(active ? null : size)}
+                    aria-pressed={active}
+                    aria-label={`Talla ${size}`}
+                    className={`min-h-8 min-w-0 flex-1 basis-0 rounded-xl border px-1 text-[11px] font-semibold leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB] sm:min-h-9 sm:min-w-9 sm:basis-auto sm:px-2 sm:text-[12px] ${
+                      active
+                        ? 'border-[#2460DB] bg-[#2460DB] text-white dark:border-white dark:bg-white dark:text-zinc-900'
+                        : 'border-[#DCE3F0] bg-white text-ink hover:border-[#C3CCDC] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200'
+                    }`}
+                  >
+                    {size}
+                  </button>
+                );
+              })}
+              {extraSizes > 0 && (
+                <span className="text-[10px] font-semibold tabular-nums leading-none text-ink-subtle">
+                  +{extraSizes}
+                </span>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -306,7 +337,9 @@ function CompactProductCard({
 
         <ProductBadges
           tags={(product.tags || []).filter(
-            (tag) => !(LEGACY_GENDER_TAGS as readonly string[]).includes(tag)
+            (tag) =>
+              !(LEGACY_GENDER_TAGS as readonly string[]).includes(tag) &&
+              tag !== SINGLE_COLOR_TAG
           )}
           status={product.status}
           isFeatured={product.is_featured}

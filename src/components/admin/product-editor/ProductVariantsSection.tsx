@@ -8,6 +8,9 @@ interface ProductVariantsSectionProps {
   sizes: string[];
   colorVariants: ColorVariant[];
   uploadingColorHex: string | null;
+  /** El producto se marca como de un solo color (etiqueta «Color único»). */
+  singleColor: boolean;
+  onToggleSingleColor: (next: boolean) => void;
   onToggleSize: (size: string) => void;
   onAddColorVariant: (hex: string, name: string) => boolean;
   onRemoveColorVariant: (hex: string) => void;
@@ -21,6 +24,8 @@ export default function ProductVariantsSection({
   sizes,
   colorVariants,
   uploadingColorHex,
+  singleColor,
+  onToggleSingleColor,
   onToggleSize,
   onAddColorVariant,
   onRemoveColorVariant,
@@ -74,9 +79,32 @@ export default function ProductVariantsSection({
           <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
             Variantes de color
           </label>
-          <p className="mb-3 text-[11px] leading-relaxed text-[#AAB3C2]">
-            Añade un tono, ponle nombre y sube la foto de la prenda en ese color.
-          </p>
+
+          <label className="mb-3 flex cursor-pointer items-start gap-2.5 rounded-2xl border border-[#E5EAF5] bg-white p-3">
+            <input
+              type="checkbox"
+              checked={singleColor}
+              onChange={(e) => onToggleSingleColor(e.target.checked)}
+              className="mt-0.5 size-4 shrink-0 accent-[#2460DB]"
+            />
+            <span className="min-w-0">
+              <span className="block text-[13px] font-semibold text-[#10244D]">Color único</span>
+              <span className="mt-0.5 block text-[11px] leading-relaxed text-[#AAB3C2]">
+                La tarjeta muestra la etiqueta «Color único» en lugar de círculos de color.
+              </span>
+            </span>
+          </label>
+
+          {singleColor ? (
+            <p className="rounded-xl bg-[#F5F7FC] px-3 py-2.5 text-[12px] text-[#AAB3C2]">
+              Producto marcado como de color único. Desmarca la casilla para gestionar varias
+              variantes de color.
+            </p>
+          ) : (
+            <>
+              <p className="mb-3 text-[11px] leading-relaxed text-[#AAB3C2]">
+                Añade un tono, ponle nombre y sube la foto de la prenda en ese color.
+              </p>
 
           {colorVariants.length > 0 && (
             <div className="mb-4 flex flex-col gap-2">
@@ -223,6 +251,8 @@ export default function ProductVariantsSection({
               Después de añadirla podrás subir la foto de ese color.
             </p>
           </div>
+            </>
+          )}
         </div>
       </div>
     </div>
