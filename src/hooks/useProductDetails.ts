@@ -157,13 +157,29 @@ export function useProductDetails({
      misma foto servida con distintos parámetros de transformación de ImageKit
      es la misma imagen y no debe pintarse dos veces. */
   const galleryImages = useMemo(() => {
-    const base: string[] = [];
-    if (product.image_url) base.push(product.image_url);
-    if (Array.isArray(product.gallery)) {
-      base.push(...product.gallery.filter(Boolean));
-    }
+    const gallery = Array.isArray(product.gallery) ? product.gallery.filter(Boolean) : [];
+    const cover = product.image_url || gallery[0] || '';
     const variantImage = selectedVariant?.image;
-    const ordered = variantImage ? [variantImage, ...base] : base;
+
+    /* La galería suele repetir la portada en su primera posición. Se quita de
+       la lista antes de montar el arreglo: la portada entra una sola vez.
+       La foto del color activo SUSTITUYE a la portada en la primera posición,
+       no se añade delante: antes se anteponía y, como la foto de la variante
+       suele ser la misma imagen con otra URL, el modal pintaba dos veces la
+       misma foto hasta que terminaba la comparación por contenido. */
+    const coverKey = cover ? normalizeImageKey(cover) : '';
+    const rest = gallery.filter((url) => normalizeImageKey(url) !== coverKey);
+
+    const ordered: string[] = [];
+    if (variantImage) {
+      /* Con color activo, su foto ocupa la portada. La portada original no se
+         añade aparte: es la foto del color por defecto y casi siempre la misma
+         imagen, así que meterla aquí la pintaba dos veces. */
+      ordered.push(variantImage);
+    } else if (cover) {
+      ordered.push(cover);
+    }
+    ordered.push(...rest);
 
     const seen = new Set<string>();
     const deduped: string[] = [];

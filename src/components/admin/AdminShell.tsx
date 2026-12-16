@@ -78,10 +78,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <div className="px-5 py-7">
           <Link href="/admin" className="flex items-center gap-2.5">
             <Image
-              src="/logomundomedics.png"
+              src="/logo-mundo-medics.webp"
               alt="Mundo Medics"
-              width={110}
-              height={40}
+              width={1934}
+              height={605}
               className="h-9 w-auto object-contain"
             />
           </Link>
@@ -150,10 +150,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               {/* Logo sólo en móvil (en escritorio está en la barra lateral) */}
               <Link href="/admin" className="flex shrink-0 items-center md:hidden">
                 <Image
-                  src="/logomundomedics.png"
+                  src="/logo-mundo-medics.webp"
                   alt="Mundo Medics"
-                  width={72}
-                  height={28}
+                  width={1934}
+                  height={605}
                   className="h-7 w-auto object-contain"
                 />
               </Link>

@@ -102,25 +102,25 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
         >
           <span className="hidden rounded-md bg-white/95 px-2 py-1 dark:block">
             <Image
-              src="/logonuevo-trim.webp"
+              src="/logo-mundo-medics.webp"
               alt="Mundo Medics"
-              width={1958}
-              height={467}
-              sizes="(max-width: 768px) 196px, 224px"
+              width={1934}
+              height={605}
+              sizes="(max-width: 768px) 180px, 210px"
               quality={90}
               preload
-              className="h-auto w-[196px] object-contain md:w-[224px]"
+              className="h-12 w-auto object-contain md:h-[58px]"
             />
           </span>
           <Image
-            src="/logonuevo-trim.webp"
+            src="/logo-mundo-medics.webp"
             alt=""
-            width={1958}
-            height={467}
-            sizes="(max-width: 768px) 196px, 224px"
+            width={1934}
+            height={605}
+            sizes="(max-width: 768px) 180px, 210px"
             quality={90}
             preload
-            className="h-auto w-[196px] object-contain dark:hidden md:w-[224px]"
+            className="h-12 w-auto object-contain dark:hidden md:h-[58px]"
           />
         </Link>
 
