@@ -1,79 +1,91 @@
-# Seguridad — Fase 1 (Mundo Medics Catálogo)
+# Seguridad — Mundo Medics Catálogo
 
-Este documento acompaña los cambios de la Fase 1 y describe las acciones que
-requieren acceso al panel de Supabase (no se pueden automatizar desde el código).
+Documento operativo. Las tareas marcadas como manuales requieren acceso al panel
+de Supabase y no se pueden hacer desde el código.
 
-## 1. Pasos obligatorios en Supabase (los hace el dueño)
+## 1. Modelo de acceso
 
-### 1.1 Desactivar el registro público de cuentas (hallazgo S4)
+- **Lectura pública** del catálogo (`products`, `categories`, `settings`,
+  `universities`, `careers`) sujeta a RLS. Los productos con estado `Oculto` no
+  se exponen al público.
+- **Escritura solo para administradores**: las políticas comprueban
+  `public.is_admin()` usando la tabla `admin_users` (migración 004). No basta
+  con estar autenticado.
+- **Analítica**: las visitas anónimas entran por RPC `SECURITY DEFINER`
+  (`log_page_view`, `log_product_view`); las tablas base no se escriben
+  directamente desde el cliente.
+- **Panel**: `src/proxy.ts` refresca la sesión y protege `/admin/**` y `/login`;
+  `src/app/admin/layout.tsx` re-verifica el usuario en servidor.
+- **Subidas**: el navegador pide una firma al Route Handler autenticado
+  `/api/imagekit/auth` y sube directo a ImageKit. La clave privada solo existe en
+  el servidor.
 
-Si el registro público está activo, cualquier persona puede crear una cuenta y
-quedar «autenticada», con lo que las políticas de escritura (`authenticated`)
-seguirían siendo alcanzables.
+## 2. Acciones manuales en Supabase (dueño)
 
-1. Entra a **Supabase Dashboard → tu proyecto → Authentication → Providers → Email**.
-2. En **Sign up**, desactiva **"Allow new users to sign up"**.
-3. Guarda. Confirma que solo el administrador tenga cuenta:
-   **Authentication → Users**. Si hay cuentas que no reconoces, elimínalas.
+### 2.1 Desactivar el registro público
 
-### 1.2 Aplicar las migraciones (002 RLS + 003 índices)
+1. Supabase Dashboard → **Authentication → Providers → Email**.
+2. Desactiva **"Allow new users to sign up"** y guarda.
+3. Revisa **Authentication → Users**: solo debe estar la cuenta del
+   administrador. Elimina cuentas que no reconozcas.
+4. Verifica en **Table Editor → admin_users** que los correos autorizados estén
+   ahí. Un usuario autenticado que no figure en `admin_users` no puede escribir.
 
-1. Haz un **respaldo** de la base (Dashboard → Database → Backups, o `pg_dump`).
-2. Prueba primero en el proyecto de **desarrollo**.
-3. Ejecuta el script consolidado `supabase/RUN_ME_SQL.sql` en **SQL Editor**.
-   Incluye la migración 002 (RLS) y la 003 (índices de Fase 4). Es idempotente
-   (usa `IF EXISTS` / `IF NOT EXISTS`), así que se puede correr 2 veces sin error.
-4. Verifica que no haya errores de sintaxis ni políticas duplicadas.
-5. Corre la sección 7 (VERIFICACIÓN) del mismo script y revisa las salidas.
+### 2.2 Migraciones
 
-### 1.3 Verificar que la escritura quedó cerrada
+Ten aplicadas, en orden, las migraciones `002` a `012`
+(`supabase/migrations/`). La `001` es documentación histórica y **no se ejecuta**
+(contiene las políticas abiertas originales). `supabase/RUN_ME_SQL.sql` es el
+script consolidado de las primeras migraciones.
 
-Estado verificado el **6 de noviembre de 2026** contra el proyecto
-`whsonrlkbmnudwmxpfii` con la llave anónima pública:
+Se puede comprobar el estado real con la clave anónima desde `supabase` o por
+REST: por ejemplo, que `products` contenga `embroidery_enabled` y que existan
+`universities` y `careers` (migración 011).
 
-| Operación (anon) | Resultado |
+### 2.3 Bucket `products` (Storage)
+
+Lectura pública; subida/actualización/borrado restringidos a administradores,
+máximo 5 MB y formatos de imagen permitidos. Las imágenes nuevas se sirven desde
+ImageKit; Storage y Cloudinary se conservan para fotos antiguas.
+
+### 2.4 Secretos
+
+- `IMAGEKIT_PRIVATE_KEY` es solo de servidor. Si se compartió por chat o quedó
+  expuesta en algún log, **rótala en ImageKit**.
+- Si en algún momento existió una `SUPABASE_SERVICE_ROLE_KEY`, nunca debe estar
+  en el repo ni llevar prefijo `NEXT_PUBLIC_`. Rótala si se filtró.
+- Los tokens de Supabase (`sbp_…`) y contraseñas de la base deben revocarse si
+  se compartieron.
+- En el repositorio solo se documentan **nombres** de variables
+  (`.env.example`). `.env.local` está ignorado por git.
+
+## 3. Verificación rápida de RLS
+
+Con la clave anónima pública (sin sesión):
+
+| Operación | Resultado esperado |
 |---|---|
-| `SELECT` products / categories / settings | ✅ OK (lectura pública) |
-| `INSERT` en products | ✅ Bloqueado (código 42501) |
-| `UPDATE` sobre una fila real | ✅ Bloqueado (0 filas afectadas) |
-| `DELETE` sobre una fila real | ✅ Bloqueado (0 filas afectadas) |
+| `SELECT` en products / categories / settings | OK (lectura pública) |
+| `INSERT` en products | Bloqueado (código 42501) |
+| `UPDATE` / `DELETE` sobre una fila real | 0 filas afectadas |
 
-Para repetir la comprobación manualmente, desde la consola del navegador de la
-tienda pública (sin sesión):
+Un `UPDATE` sobre un id inexistente devuelve 0 filas sin error; para probar de
+verdad hay que usar una fila existente.
 
-```js
-const { error } = await supabase
-  .from('products')
-  .insert({ name: 'test', color_name: 'test' });
-// Debe devolver error de RLS (código 42501), no insertar.
-```
+## 4. Cabeceras y pendientes
 
-⚠️ Un `UPDATE`/`DELETE` sobre un **id inexistente** no devuelve error aunque RLS
-lo bloquee (afecta 0 filas). Para probar de verdad hay que usar una fila real.
+`next.config.ts` envía `X-Content-Type-Options`, `X-Frame-Options`,
+`Referrer-Policy`, `Permissions-Policy` y HSTS. Como pendiente recomendado:
 
-Si inserta, las políticas no se aplicaron correctamente.
+- **CSP estricta con nonces**: hoy hay estilos inline (`style={{…}}`), por lo que
+  una CSP estricta rompería la UI. Requiere mover estilos y generar nonces en
+  `proxy.ts`.
+- **Backups** periódicos de Supabase y revisión de logs de Auth.
 
-## 2. Cambios hechos en el código (resumen)
+## 5. Buenas prácticas al cambiar código
 
-| Hallazgo | Cambio |
-|----------|--------|
-| S1 | `src/proxy.ts` protege `/admin/*` (redirige a `/login`); `src/app/admin/layout.tsx` re-verifica la sesión en el servidor. |
-| S2 | Migración `002_rls_seguridad.sql`: escritura solo para `authenticated` en products, categories, settings y storage. |
-| S3 | Clientes Supabase con cookies (`@supabase/ssr`): `src/utils/supabase/client.ts` y `server.ts`. |
-| S5 | Se eliminó el número falso de respaldo `1234567890`. El número sale solo de la tabla `settings`; sin número, el botón de WhatsApp queda deshabilitado. |
-| S6 | Validación de subidas (tipo/tamaño) en `src/utils/imageUpload.ts`; URL del mapa saneada en `src/utils/mapUrl.ts`. |
-| S7 | Cabeceras de seguridad en `next.config.ts`. |
-
-## 3. Pendiente (recomendado, no bloquea esta fase)
-
-- **Content-Security-Policy (CSP) estricta con nonces.** Hoy la app usa muchos
-  estilos inline (`style={{...}}`), por lo que una CSP estricta rompería la UI.
-  Requiere nonces en `proxy.ts` y mover estilos; se recomienda como fase aparte.
-- **Lista explícita de administradores** (tabla `admin_users` + `is_admin()`):
-  refuerza S4 si el dueño no quiere depender solo de desactivar el registro.
-
-## 4. Secretos (regla 5 del plan maestro)
-
-- `SUPABASE_SERVICE_ROLE_KEY` y `CLOUDINARY_API_SECRET` **jamás** llevan prefijo
-  `NEXT_PUBLIC_` y **nunca** van en el código ni en commits.
-- Solo se documentan los **nombres** de variables en `.env.example`.
+- No importar `@/utils/supabase/server` en componentes cliente.
+- No usar `SUPABASE_SERVICE_ROLE_KEY` en el cliente ni en variables
+  `NEXT_PUBLIC_`.
+- Validar y sanear cualquier URL externa (mapa, imágenes) antes de mostrarla.
+- No reintroducir números de WhatsApp de ejemplo: el número sale de `settings`.

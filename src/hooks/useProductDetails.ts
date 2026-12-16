@@ -39,6 +39,9 @@ interface UseProductDetailsOptions {
   embroideryLocations?: string[];
   /** Precio del bordado por prenda, leído de settings. */
   embroideryPrice?: number;
+  /** Selección que viene de la tarjeta del catálogo. */
+  initialSize?: string | null;
+  initialColorIndex?: number;
 }
 
 /**
@@ -51,15 +54,22 @@ export function useProductDetails({
   initialIncludedProducts,
   embroideryLocations,
   embroideryPrice,
+  initialSize,
+  initialColorIndex,
 }: UseProductDetailsOptions) {
   const whatsappNumber = useWhatsappNumber();
-  /* La talla NO se preselecciona: el cliente debe elegirla. Si no lo hace, el
-     aviso de talla pendiente se muestra al intentar consultar. */
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  /* La talla no se preselecciona por defecto: el cliente debe elegirla. Si ya
+     la eligió en la tarjeta, llega como selección inicial. Si falta, el aviso
+     de talla pendiente se muestra al intentar consultar. */
+  const [selectedSize, setSelectedSize] = useState<string | null>(() =>
+    initialSize && (product.sizes || []).includes(initialSize) ? initialSize : null
+  );
   /* Aviso de talla pendiente: se activa cuando el cliente intenta consultar
      sin haber elegido talla. Se limpia en cuanto elige una. */
   const [sizeError, setSizeError] = useState<string | null>(null);
-  const [selectedColorIndex, setSelectedColorIndex] = useState<number>(0);
+  const [selectedColorIndex, setSelectedColorIndex] = useState<number>(
+    typeof initialColorIndex === 'number' && initialColorIndex >= 0 ? initialColorIndex : 0
+  );
   const [currentImageIndex, setCurrentImageIndex] = useState<number>(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
@@ -233,7 +243,7 @@ export function useProductDetails({
       name: product.name,
       color_name: selectedColorLabel,
       size: selectedSize || undefined,
-      image_url: product.image_url,
+      image_url: selectedVariant?.image || product.image_url,
       embroidery_locations: embroideryLocations?.length
         ? locationLabels(embroideryLocations)
         : undefined,
@@ -245,6 +255,7 @@ export function useProductDetails({
     product.id,
     product.name,
     product.image_url,
+    selectedVariant?.image,
     selectedColorLabel,
     selectedSize,
     sizeMissing,

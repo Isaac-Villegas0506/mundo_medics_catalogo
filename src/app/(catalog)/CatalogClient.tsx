@@ -8,7 +8,7 @@ import TopAppBar from '@/components/navigation/TopAppBar';
 import UtilityNav from '@/components/navigation/UtilityNav';
 import BottomNav from '@/components/navigation/BottomNav';
 import SiteFooter from '@/components/navigation/SiteFooter';
-import ProductCard from '@/components/ui/ProductCard';
+import ProductCard, { type ProductCardSelection } from '@/components/ui/ProductCard';
 import {
   buildCatalogHref,
   CARD_FIELDS,
@@ -105,6 +105,9 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   const activeModalRequestRef = React.useRef<string | null>(null);
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  /* La talla y el color elegidos en la tarjeta viajan al modal para que la
+     selección no se pierda al abrir la ficha. */
+  const [modalSelection, setModalSelection] = useState<ProductCardSelection | null>(null);
   /* Fase 13: mientras se carga la ficha completa, el modal muestra esqueletos
      en los bloques que aún no tienen datos, en vez de "Sin descripción" y luego
      cambiar de golpe. */
@@ -294,12 +297,13 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     setIsLoadingMore(false);
   };
 
-  const openProductModal = (product: Product) => {
+  const openProductModal = (product: Product, selection?: ProductCardSelection) => {
     // Fase 1: guardamos el id pedido para cancelar fetches anteriores (race condition)
     const requestId = product.id;
     activeModalRequestRef.current = requestId;
 
     setSelectedProduct(product);
+    setModalSelection(selection ?? null);
     setIsModalOpen(true);
     setIsLoadingDetail(true);
     // La tarjeta trae solo los campos básicos; cargamos la ficha completa en paralelo.
@@ -477,6 +481,8 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         onClose={() => setIsModalOpen(false)}
         product={selectedProduct}
         isLoadingDetail={isLoadingDetail}
+        initialSize={modalSelection?.size ?? null}
+        initialColorIndex={modalSelection?.colorIndex ?? 0}
       />
 
       <LocationModal

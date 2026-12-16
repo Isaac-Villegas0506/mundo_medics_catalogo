@@ -8,7 +8,7 @@ import { uploadToImageKit } from '@/utils/imageUploadClient';
 import { invalidateSettingsCache } from '@/utils/settingsCache';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
-import { AdminPageHeader, AdminButton, AdminInput } from '@/components/admin/ui';
+import { AdminPageHeader, AdminButton } from '@/components/admin/ui';
 
 const INITIAL_SETTINGS = {
   whatsapp_number: '',

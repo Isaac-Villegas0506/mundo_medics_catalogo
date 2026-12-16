@@ -66,7 +66,8 @@ export function buildProductWhatsappMessage({
   embroideryPrice,
 }: ProductWhatsappMessageInput): string {
   const baseUrl = (siteUrl ?? process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/+$/, '');
-  let msg = `Hola, estoy interesado en el ${isSet ? 'set completo' : 'producto'}: *${name}*`;
+  const productName = name.trim() || name;
+  let msg = `Hola, estoy interesado en el ${isSet ? 'set completo' : 'producto'}: *${productName}*`;
 
   if (!isSet) {
     if (selectedSize) {

@@ -33,6 +33,10 @@ interface ProductModalProps {
   product: Product | null;
   /** La ficha completa aún se está cargando. */
   isLoadingDetail?: boolean;
+  /** Talla elegida en la tarjeta antes de abrir el modal. */
+  initialSize?: string | null;
+  /** Color (índice de variante) elegido en la tarjeta. */
+  initialColorIndex?: number;
 }
 
 export default function ProductModal({
@@ -40,6 +44,8 @@ export default function ProductModal({
   onClose,
   product,
   isLoadingDetail = false,
+  initialSize = null,
+  initialColorIndex = 0,
 }: ProductModalProps) {
   const { shouldRender, isLeaving } = useDelayedUnmount(!!isOpen && !!product, 230);
 
@@ -47,11 +53,13 @@ export default function ProductModal({
 
   return (
     <ModalContent
-      key={product.id}
+      key={`${product.id}:${initialSize ?? ''}:${initialColorIndex}`}
       onClose={onClose}
       product={product}
       closing={isLeaving}
       isLoadingDetail={isLoadingDetail}
+      initialSize={initialSize}
+      initialColorIndex={initialColorIndex}
     />
   );
 }
@@ -61,11 +69,15 @@ function ModalContent({
   product,
   closing,
   isLoadingDetail,
+  initialSize,
+  initialColorIndex,
 }: {
   onClose: () => void;
   product: Product;
   closing: boolean;
   isLoadingDetail: boolean;
+  initialSize: string | null;
+  initialColorIndex: number;
 }) {
   const router = useRouter();
   const embroideryPrice = useEmbroideryPrice();
@@ -155,7 +167,13 @@ function ModalContent({
     setIsLightboxOpen,
     isSizeGuideOpen,
     setIsSizeGuideOpen,
-  } = useProductDetails({ product, embroideryLocations, embroideryPrice });
+  } = useProductDetails({
+    product,
+    embroideryLocations,
+    embroideryPrice,
+    initialSize,
+    initialColorIndex,
+  });
 
   const toggleRelatedFavorite = (e: React.MouseEvent, targetId: string) => {
     e.stopPropagation();
@@ -393,7 +411,7 @@ function ModalContent({
                   className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-whatsapp px-2 text-[13px] font-semibold text-white transition-colors hover:bg-whatsapp-hover active:scale-[0.97] md:text-sm"
                 >
                   <WhatsappIcon className="h-4 w-4" />
-                  <span className="truncate">Consultar</span>
+                  <span className="truncate">{product.action_text || 'Consultar'}</span>
                 </a>
               ) : sizeMissing ? (
                 <button
@@ -403,11 +421,11 @@ function ModalContent({
                   }}
                   className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-surface-skeleton px-2 text-[13px] font-semibold text-ink-muted md:text-sm"
                 >
-                  Consultar
+                  {product.action_text || 'Consultar'}
                 </button>
               ) : (
                 <span className="flex h-12 min-w-0 flex-1 cursor-not-allowed items-center justify-center rounded-2xl bg-surface-skeleton px-2 text-[13px] font-semibold text-ink-muted md:text-sm">
-                  Consultar
+                  {product.action_text || 'Consultar'}
                 </span>
               )}
 

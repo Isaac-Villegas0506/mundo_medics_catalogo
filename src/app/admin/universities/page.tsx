@@ -61,30 +61,51 @@ export default function UniversitiesPage() {
     body: string;
   } | null>(null);
 
-  const load = useCallback(async () => {
+  const fetchData = useCallback(async () => {
     const [uniRes, careerRes] = await Promise.all([
       supabase.from('universities').select('*').order('order_index'),
       supabase.from('careers').select('*').order('order_index'),
     ]);
 
-    if (uniRes.error || careerRes.error) {
-      setDialog({
-        variant: 'error',
-        title: 'No se pudo cargar',
-        body:
-          'Revisa que la migración 011_rosedu_mejoras.sql esté aplicada en Supabase. ' +
-          (uniRes.error?.message || careerRes.error?.message || ''),
-      });
-    } else {
-      setUniversities((uniRes.data as University[]) || []);
-      setCareers((careerRes.data as Career[]) || []);
-    }
-    setLoading(false);
+    return {
+      universities: (uniRes.data as University[] | null) ?? null,
+      careers: (careerRes.data as Career[] | null) ?? null,
+      errorMessage: uniRes.error?.message || careerRes.error?.message || null,
+    };
   }, []);
 
+  const applyData = useCallback(
+    (result: Awaited<ReturnType<typeof fetchData>>) => {
+      if (result.errorMessage) {
+        setDialog({
+          variant: 'error',
+          title: 'No se pudo cargar',
+          body:
+            'Revisa que la migración 011_rosedu_mejoras.sql esté aplicada en Supabase. ' +
+            result.errorMessage,
+        });
+      } else {
+        setUniversities(result.universities || []);
+        setCareers(result.careers || []);
+      }
+      setLoading(false);
+    },
+    []
+  );
+
+  const load = useCallback(async () => {
+    applyData(await fetchData());
+  }, [applyData, fetchData]);
+
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    fetchData().then((result) => {
+      if (active) applyData(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [applyData, fetchData]);
 
   const addUniversity = async () => {
     const name = newUniversityName.trim();

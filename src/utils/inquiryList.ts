@@ -116,8 +116,10 @@ export function clearInquiry() {
  * Se numera cada producto y se incluyen color y talla cuando existen, para que
  * el dueño pueda responder sin preguntar de nuevo.
  */
-export function buildInquiryMessage(items: InquiryItem[]): string {
+export function buildInquiryMessage(items: InquiryItem[], siteUrl?: string): string {
   if (items.length === 0) return 'Hola, tengo una consulta desde la tienda.';
+
+  const baseUrl = (siteUrl ?? process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/+$/, '');
 
   const lineas = items.map((item, i) => {
     const detalles: string[] = [];
@@ -132,7 +134,11 @@ export function buildInquiryMessage(items: InquiryItem[]): string {
         ? `\n   Bordado: ${item.embroidery_locations.join(', ')} (+S/ ${(item.embroidery_price ?? 0).toFixed(2)})`
         : '';
 
-    return `${i + 1}. ${item.name}${sufijo}${bordado}`;
+    const enlace = baseUrl
+      ? `\n   Ver producto: ${baseUrl}/product?id=${encodeURIComponent(item.id)}`
+      : '';
+
+    return `${i + 1}. ${item.name.trim()}${sufijo}${bordado}${enlace}`;
   });
 
   const conBordado = items.filter(

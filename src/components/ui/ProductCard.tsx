@@ -6,12 +6,19 @@ import type { Product } from '@/types/product';
 import ProductBadges from '@/components/ui/ProductBadges';
 import { normalizeColorVariants, isLightHex } from '@/utils/productColor';
 
+/** Selección hecha en la tarjeta que se conserva al abrir la ficha. */
+export interface ProductCardSelection {
+  size?: string | null;
+  /** Índice dentro de las variantes normalizadas del producto. */
+  colorIndex?: number;
+}
+
 interface ProductCardProps {
   product: Product;
   index: number;
   isFavorite: boolean;
   onToggleFavorite: (e: React.MouseEvent, productId: string) => void;
-  onClick: (product: Product) => void;
+  onClick: (product: Product, selection?: ProductCardSelection) => void;
   /**
    * `catalog` (por defecto): composición centrada y simétrica del catálogo.
    * `compact`: la tarjeta anterior, que se conserva para los productos
@@ -85,7 +92,7 @@ function CatalogProductCard({
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[20px] bg-surface-subtle ring-1 ring-line/80 dark:bg-zinc-800 dark:ring-white/[0.08]">
         <button
           type="button"
-          onClick={() => onClick(product)}
+          onClick={() => onClick(product, { size: selectedSize, colorIndex: safeColorIndex })}
           aria-label={`Ver ${product.name}${selectedColorLabel ? `, color ${selectedColorLabel}` : ''}`}
           className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden rounded-2xl focus-visible:outline-offset-[-4px]"
         >
@@ -160,7 +167,7 @@ function CatalogProductCard({
       <div className="mt-3 flex min-w-0 flex-1 flex-col items-center text-center">
         <button
           type="button"
-          onClick={() => onClick(product)}
+          onClick={() => onClick(product, { size: selectedSize, colorIndex: safeColorIndex })}
           className="flex min-h-[2.8em] w-full items-start justify-center rounded-sm px-1 focus-visible:outline-offset-2"
         >
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink [overflow-wrap:break-word] md:text-[15px] dark:text-zinc-100">
