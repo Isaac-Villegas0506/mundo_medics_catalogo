@@ -13,13 +13,20 @@ const HOME_TITLE = "Uniformes médicos en Chiclayo | Mundo Medic's";
 const HOME_DESCRIPTION =
   "Tienda de uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de psicología, batas y ropa profesional para estudiantes y profesionales del sector salud. Consulta por WhatsApp.";
 
-/* El título y la descripción salen de `settings` si el admin los cambió; si
-   no, se usan los valores por defecto. */
+/* La vista previa al compartir (WhatsApp, Facebook, X) es distinta del SEO:
+   invita a entrar y explorar el catálogo, no a leer una página informativa.
+   El título y la descripción SEO siguen saliendo de `settings` si el admin
+   los cambió. */
+const OG_TITLE = "Mundo Medic's | Catálogo de Uniformes Médicos en Chiclayo";
+const OG_DESCRIPTION =
+  "Explora nuestro catálogo virtual de uniformes médicos en Chiclayo. Descubre scrubs, uniformes de medicina, enfermería, psicología y ropa profesional para el área de salud. ¡Encuentra tu modelo ideal!";
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getCachedSettings().catch(() => ({} as Record<string, string>));
   const seo = resolveSeo(settings);
   const title = seo.homeTitle || HOME_TITLE;
   const description = seo.homeDescription || HOME_DESCRIPTION;
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mundo-medics-catalogo.vercel.app').replace(/\/+$/, '');
 
   return {
     title,
@@ -27,33 +34,37 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: [
       'uniformes médicos Chiclayo',
       'tienda de uniformes médicos Chiclayo',
+      'uniformes de medicina Chiclayo',
       'scrubs médicos Chiclayo',
       'uniformes de enfermería Chiclayo',
       'uniformes de psicología Chiclayo',
-      'uniformes para estudiantes universitarios',
-      'ropa médica Chiclayo',
+      'uniformes clínicos',
+      'batas médicas',
+      'uniformes universitarios para carreras de salud',
+      'ropa profesional para el sector salud',
     ],
     alternates: { canonical: '/' },
     openGraph: {
-      title,
-      description,
+      title: OG_TITLE,
+      description: OG_DESCRIPTION,
+      url: `${base}/`,
       siteName: "Mundo Medic's",
       locale: 'es_PE',
       type: 'website',
       images: [
         {
-          url: '/og-image.jpg',
+          url: `${base}/og-image.jpg`,
           width: 1200,
           height: 630,
-          alt: "Mundo Medic's — Uniformes médicos en Chiclayo",
+          alt: "Mundo Medic's — Catálogo virtual de uniformes médicos en Chiclayo",
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title,
-      description,
-      images: ['/og-image.jpg'],
+      title: OG_TITLE,
+      description: OG_DESCRIPTION,
+      images: [`${base}/og-image.jpg`],
     },
   };
 }

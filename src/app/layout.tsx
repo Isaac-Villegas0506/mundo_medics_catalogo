@@ -36,12 +36,17 @@ const OG_IMAGE = {
   url: "/og-image.jpg",
   width: 1200,
   height: 630,
-  alt: "Mundo Medic's — Uniformes médicos en Chiclayo",
+  alt: "Mundo Medic's — Catálogo virtual de uniformes médicos en Chiclayo",
 };
 
 const DEFAULT_TITLE = "Uniformes médicos en Chiclayo | Mundo Medic's";
 const DEFAULT_DESCRIPTION =
   "Tienda de uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de psicología, batas y ropa profesional para estudiantes y profesionales del sector salud.";
+
+/* Vista previa al compartir: invita a explorar el catálogo virtual. */
+const OG_TITLE = "Mundo Medic's | Catálogo de Uniformes Médicos en Chiclayo";
+const OG_DESCRIPTION =
+  "Explora nuestro catálogo virtual de uniformes médicos en Chiclayo. Descubre scrubs, uniformes de medicina, enfermería, psicología y ropa profesional para el área de salud. ¡Encuentra tu modelo ideal!";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -52,8 +57,8 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   applicationName: "Mundo Medic's",
   openGraph: {
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
+    title: OG_TITLE,
+    description: OG_DESCRIPTION,
     siteName: "Mundo Medic's",
     locale: "es_PE",
     type: "website",
@@ -61,8 +66,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
+    title: OG_TITLE,
+    description: OG_DESCRIPTION,
     images: [OG_IMAGE.url],
   },
 };

@@ -289,17 +289,6 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
  <main className="mx-auto max-w-[1200px] px-4 pt-5 md:pt-6">
  <h1 className="sr-only">Uniformes médicos en Chiclayo — Mundo Medic&apos;s</h1>
 
- {/* Presentación comercial: visible, breve y con las palabras clave reales
-     del catálogo. No es un banner ni tapa los filtros. */}
- <section className="mb-5">
-   <p className="text-[15px] leading-relaxed text-ink-secondary md:text-base">
-     <strong className="font-semibold text-ink">Mundo Medic&apos;s</strong> es tu tienda de
-     uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de
-     psicología, batas y ropa profesional para estudiantes universitarios y
-     profesionales del sector salud.
-   </p>
- </section>
-
  {/* Filtros compactos */}
       <CatalogFilters
         activeGender={activeGender}
@@ -409,6 +398,52 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
               </button>
             </div>
           )}
+        </section>
+
+        {/* Contenido descriptivo al final del catálogo: no estorba la
+            navegación y da a Google el texto real del negocio (Chiclayo,
+            especialidades y tipos de prenda). Es visible, no oculto. */}
+        <section
+          aria-labelledby="catalogo-info-title"
+          className="mt-12 border-t border-line pt-8 dark:border-white/10"
+        >
+          <h2
+            id="catalogo-info-title"
+            className="text-lg font-semibold tracking-[-0.01em] text-ink md:text-xl dark:text-zinc-100"
+          >
+            Uniformes médicos en Chiclayo
+          </h2>
+          <div className="mt-3 grid gap-5 md:grid-cols-2">
+            <div>
+              <p className="text-sm leading-relaxed text-ink-secondary dark:text-zinc-400">
+                <strong className="font-semibold text-ink dark:text-zinc-200">
+                  Mundo Medic&apos;s
+                </strong>{' '}
+                es tu tienda de uniformes médicos en Chiclayo. Reunimos scrubs
+                médicos, uniformes de medicina, enfermería y psicología, batas
+                médicas y ropa profesional para el sector salud, con fotos
+                reales de cada modelo y sus colores y tallas disponibles.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-secondary dark:text-zinc-400">
+                Atendemos a estudiantes universitarios de carreras de salud y a
+                profesionales que buscan uniformes clínicos cómodos y
+                duraderos. Explora el catálogo por categoría, filtra por
+                universidad o público y consulta disponibilidad por WhatsApp.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-ink dark:text-zinc-200">
+                Qué encontrarás en el catálogo
+              </h3>
+              <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-ink-secondary dark:text-zinc-400">
+                <li>Scrubs médicos y uniformes clínicos para hombre y mujer.</li>
+                <li>Uniformes de enfermería y de psicología.</li>
+                <li>Uniformes de medicina y de otras especialidades de la salud.</li>
+                <li>Batas médicas y prendas profesionales.</li>
+                <li>Uniformes universitarios para carreras de salud.</li>
+              </ul>
+            </div>
+          </div>
         </section>
       </main>
 
