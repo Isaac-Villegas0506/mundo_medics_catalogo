@@ -31,13 +31,22 @@ export default async function CategoriesPage() {
       <SettingsHydrator settings={settings} />
       <TopAppBar />
 
-      <main className="mx-auto max-w-[1200px] px-4 pb-10 pt-8 md:px-6 md:pt-10">
-        <header className="mb-8 md:mb-10">
-          <h1 className="text-balance text-3xl font-semibold leading-tight text-ink md:text-4xl">
-            Categorías
-          </h1>
-          <p className="mt-3 max-w-[54ch] text-pretty text-sm leading-relaxed text-ink-secondary md:text-base">
-            Elige el tipo de prenda que buscas. Cada categoría tiene su propio catálogo y filtros.
+      <main className="mx-auto max-w-[720px] px-4 pb-10 pt-6 md:px-6 md:pt-8">
+        <header className="mb-5 md:mb-7">
+          <div className="flex items-center gap-3">
+            <span
+              className="material-symbols-outlined shrink-0 text-[30px] leading-none text-[#2460DB] md:text-[34px]"
+              style={{ fontVariationSettings: "'wght' 500" }}
+              aria-hidden="true"
+            >
+              grid_view
+            </span>
+            <h1 className="text-balance text-[28px] font-bold leading-tight text-ink md:text-[34px]">
+              Categorías
+            </h1>
+          </div>
+          <p className="mt-1 pl-[42px] text-[15px] leading-snug text-ink-secondary md:pl-[46px] md:text-base">
+            Encuentra tu uniforme ideal
           </p>
         </header>
 
@@ -46,7 +55,7 @@ export default async function CategoriesPage() {
             No hay categorías disponibles.
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 md:gap-4">
             {directory.map((entry, index) => (
               <CategoryCard
                 key={entry.slug}

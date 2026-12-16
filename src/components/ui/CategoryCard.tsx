@@ -19,7 +19,10 @@ interface CategoryCardProps {
 }
 
 /**
- * Fase 12 / Fase 3 — Tarjeta de categoría con tokens visuales y feedback inmediato.
+ * Tarjeta del directorio de categorías.
+ *
+ * Reproduce la referencia visual: tarjeta blanca de esquinas muy redondeadas,
+ * fotografía circular sobre fondo azul muy claro y nombre centrado debajo.
  */
 export default function CategoryCard({ category, href, index }: CategoryCardProps) {
   const router = useRouter();
@@ -52,43 +55,35 @@ export default function CategoryCard({ category, href, index }: CategoryCardProp
       prefetch
       onClick={handleClick}
       aria-busy={isLoading}
-      className="group relative aspect-[3/4] w-full min-w-0 overflow-hidden rounded-[20px] border border-line bg-surface-media shadow-[0_8px_24px_rgba(24,55,110,0.08)] transition-transform duration-150 ease-out active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] md:aspect-[4/5] dark:border-white/10 dark:bg-zinc-800"
+      className="group relative flex w-full min-w-0 flex-col items-center rounded-[26px] bg-surface px-3 pb-4 pt-4 shadow-[0_6px_20px_rgba(24,55,110,0.07)] transition-[transform,box-shadow] duration-150 ease-out active:scale-[0.98] active:shadow-[0_2px_10px_rgba(24,55,110,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] dark:bg-zinc-800 sm:px-5 sm:pb-5 sm:pt-5"
     >
-      {category.image_url ? (
-        <Image
-          src={category.image_url}
-          alt={category.name}
-          fill
-          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-          preload={index < 2}
-          fetchPriority={index === 0 ? 'high' : 'auto'}
-          loading={index < 4 ? 'eager' : 'lazy'}
-          className="bg-surface object-cover transition-transform duration-700 [@media(hover:hover)]:group-hover:scale-105"
-        />
-      ) : (
-        <div className="absolute inset-0 flex items-center justify-center bg-surface-skeleton transition-transform duration-700 [@media(hover:hover)]:group-hover:scale-105">
-          <ClothingIcon name={category.name} className="h-[50px] w-[50px] text-ink-subtle" />
-        </div>
-      )}
-
-      {/* Placa inferior translúcida: nombre legible sin degradados */}
-      <div className="absolute inset-x-2 bottom-2 z-10 flex min-h-11 items-center justify-between gap-2 rounded-xl border border-white/70 bg-surface/95 px-3 py-2 dark:border-white/10 dark:bg-zinc-900/95">
-        <span className="min-w-0 truncate text-sm font-semibold leading-tight text-ink dark:text-zinc-100">
-          {category.name}
-        </span>
-        <span
-          className="material-symbols-outlined shrink-0 text-[16px] text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 dark:text-zinc-300"
-          style={{ fontVariationSettings: "'wght' 300" }}
-          aria-hidden="true"
-        >
-          arrow_forward
-        </span>
+      <div className="relative aspect-square w-full overflow-hidden rounded-full bg-[#E8F0FF]">
+        {category.image_url ? (
+          <Image
+            src={category.image_url}
+            alt={category.name}
+            fill
+            sizes="(max-width: 768px) 45vw, 220px"
+            preload={index < 2}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
+            loading={index < 6 ? 'eager' : 'lazy'}
+            className="object-contain transition-transform duration-300 [@media(hover:hover)]:group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <ClothingIcon name={category.name} className="h-[46%] w-[46%] text-ink-subtle" />
+          </div>
+        )}
       </div>
+
+      <span className="mt-3 w-full text-balance text-center text-[15px] font-semibold leading-tight text-ink dark:text-zinc-100 sm:text-base">
+        {category.name}
+      </span>
 
       {/* Indicador de carga */}
       {isLoading && (
         <div
-          className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[1px]"
+          className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-[26px] bg-black/45 backdrop-blur-[1px]"
           role="status"
           aria-live="polite"
         >

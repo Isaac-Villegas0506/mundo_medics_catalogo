@@ -36,7 +36,7 @@ export const PRIMARY_CATEGORY_ENTRIES: CategoryDirectoryEntry[] = [
     name: 'Scrub médico',
     title: 'Scrubs médicos',
     aliases: ['Scrub', 'Scrubs', 'Scrub médico', 'Scrub medico', 'Scrubs médicos', 'Scrubs medicos'],
-    imageUrl: '/categories/scrubs-medicos.webp',
+    imageUrl: '/categories/scrubs-medicos-v2.webp',
     isPrimary: true,
   },
   {
@@ -44,7 +44,7 @@ export const PRIMARY_CATEGORY_ENTRIES: CategoryDirectoryEntry[] = [
     name: 'Camisas médicas',
     title: 'Camisas médicas',
     aliases: ['Camisa', 'Camisas', 'Camisa médica', 'Camisa medica', 'Camisas médicas', 'Camisas medicas'],
-    imageUrl: '/categories/camisas-medicas.webp',
+    imageUrl: '/categories/camisas-medicas-v2.webp',
     isPrimary: true,
   },
   {
@@ -52,7 +52,7 @@ export const PRIMARY_CATEGORY_ENTRIES: CategoryDirectoryEntry[] = [
     name: 'Pantalones médicos',
     title: 'Pantalones médicos',
     aliases: ['Pantalón', 'Pantalon', 'Pantalones', 'Pantalón médico', 'Pantalon medico', 'Pantalones médicos', 'Pantalones medicos'],
-    imageUrl: '/categories/pantalones-medicos.webp',
+    imageUrl: '/categories/pantalones-medicos-v2.webp',
     isPrimary: true,
   },
   {
@@ -60,7 +60,7 @@ export const PRIMARY_CATEGORY_ENTRIES: CategoryDirectoryEntry[] = [
     name: 'Casacas',
     title: 'Casacas',
     aliases: ['Casaca', 'Casacas'],
-    imageUrl: '/categories/casacas.webp',
+    imageUrl: '/categories/casacas-v2.webp',
     isPrimary: true,
   },
   {
@@ -68,7 +68,7 @@ export const PRIMARY_CATEGORY_ENTRIES: CategoryDirectoryEntry[] = [
     name: 'Chaquetas',
     title: 'Chaquetas',
     aliases: ['Chaqueta', 'Chaquetas'],
-    imageUrl: '/categories/chaquetas.webp',
+    imageUrl: '/categories/chaquetas-v2.webp',
     isPrimary: true,
   },
   {
@@ -76,7 +76,7 @@ export const PRIMARY_CATEGORY_ENTRIES: CategoryDirectoryEntry[] = [
     name: 'Buzos',
     title: 'Buzos',
     aliases: ['Buzo', 'Buzos'],
-    imageUrl: '/categories/buzos.webp',
+    imageUrl: '/categories/buzos-v2.webp',
     isPrimary: true,
   },
   {
@@ -84,7 +84,7 @@ export const PRIMARY_CATEGORY_ENTRIES: CategoryDirectoryEntry[] = [
     name: 'Gorros médicos',
     title: 'Gorros médicos',
     aliases: ['Gorro', 'Gorros', 'Gorro médico', 'Gorro medico', 'Gorros médicos', 'Gorros medicos'],
-    imageUrl: '/categories/gorros-medicos.webp',
+    imageUrl: '/categories/gorros-medicos-v2.webp',
     isPrimary: true,
   },
   {
@@ -92,7 +92,7 @@ export const PRIMARY_CATEGORY_ENTRIES: CategoryDirectoryEntry[] = [
     name: 'Uniformes completos',
     title: 'Uniformes completos',
     aliases: ['Uniforme', 'Uniformes', 'Uniforme completo', 'Uniformes completos'],
-    imageUrl: '/categories/uniformes-completos.webp',
+    imageUrl: '/categories/uniformes-completos-v2.webp',
     isPrimary: true,
   },
   {
@@ -100,7 +100,15 @@ export const PRIMARY_CATEGORY_ENTRIES: CategoryDirectoryEntry[] = [
     name: 'Mascarillas',
     title: 'Mascarillas',
     aliases: ['Mascarilla', 'Mascarillas'],
-    imageUrl: '/categories/mascarillas.webp',
+    imageUrl: '/categories/mascarillas-v2.webp',
+    isPrimary: true,
+  },
+  {
+    slug: 'otros',
+    name: 'Otros',
+    title: 'Otros',
+    aliases: ['Otro', 'Otros', 'Accesorios', 'Accesorio', 'Otros accesorios'],
+    imageUrl: '/categories/otros-v2.webp',
     isPrimary: true,
   },
 ];
