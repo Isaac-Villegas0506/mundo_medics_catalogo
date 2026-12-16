@@ -107,11 +107,31 @@ export default function ProductGallery({
   const isModal = variant === 'modal';
   const hasMultiple = images.length > 1;
  const activeImage = images[currentIndex];
- const isEmbroidery = isEmbroideryReference(activeImage, embroideryImages);
  const [stageTint, setStageTint] = useState<{ src: string; color: string } | null>(null);
  const stageColor = stageTint?.src === activeImage ? stageTint.color : null;
   const thumbnailRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const previousIndexRef = useRef(currentIndex);
+
+  /* Burbuja que señala la miniatura con marco dorado. Se muestra la primera
+     vez (igual que la burbuja de la lista) y se descarta con «Entendido». */
+  const [showEmbroideryHint, setShowEmbroideryHint] = useState(() => {
+    try {
+      return !localStorage.getItem('embroideryHintDismissed');
+    } catch {
+      return true;
+    }
+  });
+  const dismissEmbroideryHint = () => {
+    setShowEmbroideryHint(false);
+    try {
+      localStorage.setItem('embroideryHintDismissed', '1');
+    } catch {
+      /* Sin localStorage la burbuja vuelve en la próxima visita. */
+    }
+  };
+  const hasEmbroideryThumb = images.some((image) =>
+    isEmbroideryReference(image, embroideryImages)
+  );
 
    useEffect(() => {
 if (previousIndexRef.current === currentIndex) return;
@@ -135,7 +155,31 @@ miniaturas, para que la foto nunca quede recortada por el pie. */
 : 'relative aspect-[3/4] w-full touch-pan-y overflow-hidden bg-surface-media md:aspect-auto md:min-h-0 md:flex-basis-[calc(100%-112px)] md:grow md:shrink-0';
 
   const thumbnails = hasMultiple ? (
-<div className="shrink-0 border-t border-line/70 bg-surface px-3 pb-2.5 pt-4 dark:border-zinc-800 dark:bg-zinc-900 md:px-4 md:pb-3 md:pt-5">
+<div className="relative shrink-0 border-t border-line/70 bg-surface px-3 pb-2.5 pt-4 dark:border-zinc-800 dark:bg-zinc-900 md:px-4 md:pb-3 md:pt-5">
+{hasEmbroideryThumb && showEmbroideryHint && (
+  <div
+    id="embroidery-hint"
+    role="status"
+    className="mm-in-pop absolute bottom-full right-3 z-30 mb-2 w-[230px] rounded-2xl bg-ink px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800"
+  >
+    <p className="text-[11px] leading-snug">
+      Las fotos con <strong className="font-semibold">marco dorado</strong> muestran la prenda
+      con un <strong className="font-semibold">bordado de ejemplo</strong>.
+    </p>
+    <button
+      type="button"
+      onClick={dismissEmbroideryHint}
+      aria-label="Entendido, ocultar aviso"
+      className="mt-1.5 text-[10px] font-semibold text-white/70 underline underline-offset-2 transition-colors hover:text-white"
+    >
+      Entendido
+    </button>
+    <span
+      aria-hidden="true"
+      className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-ink dark:bg-zinc-800"
+    />
+  </div>
+)}
 <div
 className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 md:gap-2"
 role="group"
@@ -179,15 +223,6 @@ aria-label="Miniaturas del producto"
         />
       </button>
 
-      {/* Burbuja: explica que esta miniatura es la prenda ya bordada. */}
-      {embroidery && (
-        <span
-          role="note"
-          className="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#c9a227] px-2 py-0.5 text-[9px] font-bold leading-none tracking-[0.04em] text-white shadow-sm"
-        >
-          Con bordado
-        </span>
-      )}
     </div>
   );
 })}
@@ -234,14 +269,6 @@ className={stageClassName}
     />
 
   </button>
-
-  {/* La foto principal no lleva marco: el marco dorado vive en la miniatura de
-      la referencia de bordado. Aquí solo se avisa, sin recuadrar la imagen. */}
-  {isEmbroidery && (
-    <span className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-[#c9a227] px-3 py-1 text-[10px] font-bold tracking-[0.06em] text-white shadow-sm">
-      SE VE CON BORDADO
-    </span>
-  )}
 
   {hasMultiple && (
     <>

@@ -185,13 +185,29 @@ export default function CatalogFilters({
             className="mm-tap flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink transition-colors hover:border-line-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:border-white/12 dark:bg-zinc-900 dark:text-zinc-100"
           >
             <span className="flex min-w-0 items-center gap-2">
-              <span
-                className="material-symbols-outlined shrink-0 text-[18px] text-ink-muted"
-                style={{ fontVariationSettings: "'wght' 300" }}
-                aria-hidden="true"
-              >
-                school
-              </span>
+              {activeUniversityOption?.logo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={activeUniversityOption.logo_url}
+                  alt=""
+                  className="size-5 shrink-0 rounded-sm object-contain"
+                  loading="lazy"
+                />
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  className="size-[18px] shrink-0 text-ink-muted"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M22 10 12 5 2 10l10 5 10-5Z" />
+                  <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
+                </svg>
+              )}
               <span className="truncate">
                 {activeUniversityOption
                   ? activeUniversityOption.short_name || activeUniversityOption.name
