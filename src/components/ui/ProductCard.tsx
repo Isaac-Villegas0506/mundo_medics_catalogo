@@ -178,15 +178,14 @@ function CatalogProductCard({
         <button
           type="button"
           onClick={() => onClick(product, { size: selectedSize, colorIndex: safeColorIndex })}
-          className="flex min-h-[2.8em] w-full items-start justify-center rounded-sm focus-visible:outline-offset-2"
+          className="flex w-full items-start justify-center rounded-sm focus-visible:outline-offset-2"
         >
           <h3 className="line-clamp-2 text-[15px] font-bold leading-snug tracking-[-0.01em] text-ink [overflow-wrap:break-word] md:text-base dark:text-zinc-100">
             {product.name}
           </h3>
         </button>
 
-        {/* Altura reservada para que todas las tarjetas queden alineadas */}
-        <div className="mt-2 flex min-h-[30px] w-full items-center justify-center">
+        <div className="mt-2 flex w-full items-center justify-center">
           {singleColor && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE9FB] px-3 py-1.5 text-[11px] font-semibold leading-none text-ink dark:bg-zinc-800 dark:text-zinc-100">
               <span

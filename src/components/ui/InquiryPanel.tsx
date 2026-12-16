@@ -406,13 +406,6 @@ function InquirySheetContent({
                       </span>
                     )}
 
-                    {gender && (
-                      <span
-                        className={`pointer-events-none absolute left-1.5 top-1.5 rounded-full px-2 py-[3px] text-[11px] font-bold leading-none ${genderClass}`}
-                      >
-                        {gender}
-                      </span>
-                    )}
                   </div>
 
                   {/* Datos */}
@@ -422,6 +415,14 @@ function InquirySheetContent({
                     </p>
 
                     <div className="mt-2 flex flex-col items-start gap-1.5">
+                      {gender && (
+                        <span
+                          className={`inline-flex items-center rounded-full px-3 py-1.5 text-[12px] font-semibold leading-none ${genderClass}`}
+                        >
+                          {gender}
+                        </span>
+                      )}
+
                       {item.single_color ? (
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE9FB] px-3 py-1.5 text-[12px] font-semibold leading-none text-[#10244D]">
                           <span
