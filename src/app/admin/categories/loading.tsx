@@ -11,7 +11,7 @@ export default function Loading() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Formulario */}
-        <div className="bg-white rounded-3xl p-6 border border-black/5">
+        <div className="bg-white rounded-3xl p-6 border border-[#E5EAF5]">
           <Skeleton className="h-5 w-32 rounded mb-5" />
           <Skeleton className="h-11 w-full rounded-xl mb-4" />
           <Skeleton className="h-11 w-full rounded-xl mb-4" />
@@ -19,7 +19,7 @@ export default function Loading() {
         </div>
 
         {/* Lista */}
-        <div className="md:col-span-2 bg-white rounded-3xl border border-black/5 overflow-hidden">
+        <div className="md:col-span-2 bg-white rounded-3xl border border-[#E5EAF5] overflow-hidden">
           <div className="p-4 md:p-5 border-b border-[#E5EAF5] bg-[#F5F7FC]">
             <Skeleton className="h-3 w-36 rounded" />
           </div>

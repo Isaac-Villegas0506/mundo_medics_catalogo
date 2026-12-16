@@ -227,11 +227,11 @@ export default function UniversitiesPage() {
                 className={`rounded-2xl border p-3 transition-colors ${
                   selectedUniversity === uni.id
                     ? 'border-[#10244D] bg-[#F5F7FC]'
-                    : 'border-black/5 bg-white'
+                    : 'border-[#E5EAF5] bg-white'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-black/5 bg-[#F0F4FC]">
+                  <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-[#E5EAF5] bg-[#F0F4FC]">
                     {uni.logo_url ? (
                       <Image src={uni.logo_url} alt={`Logo ${uni.name}`} fill sizes="40px" className="object-contain" />
                     ) : (
@@ -297,7 +297,7 @@ export default function UniversitiesPage() {
             <select
               value={selectedUniversity ?? ''}
               onChange={(e) => setSelectedUniversity(e.target.value || null)}
-              className="rounded-xl border border-transparent bg-[#F5F7FC] px-3 py-2 text-xs outline-none focus:border-black/10 focus:bg-white"
+              className="rounded-xl border border-transparent bg-[#F5F7FC] px-3 py-2 text-xs outline-none focus:border-[#E5EAF5] focus:bg-white"
             >
               <option value="">Sin universidad (general)</option>
               {universities.map((u) => (
@@ -327,7 +327,7 @@ export default function UniversitiesPage() {
             {visibleCareers.map((career) => (
               <li
                 key={career.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-black/5 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#E5EAF5] px-3 py-2"
               >
                 <span className="min-w-0 flex-1 truncate text-sm text-[#10244D]">
                   {career.name}

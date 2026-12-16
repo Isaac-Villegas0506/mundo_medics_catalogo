@@ -28,7 +28,7 @@ export default function ProductBasicInfoSection({
   onDescriptionChange,
 }: ProductBasicInfoSectionProps) {
   return (
-    <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+    <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
       <h3 className="mb-5 font-semibold text-[#10244D]">Información General</h3>
 
       <div className="flex flex-col gap-4">
@@ -40,7 +40,7 @@ export default function ProductBasicInfoSection({
             type="text"
             value={name}
             onChange={(e) => onNameChange(e.target.value)}
-            className="w-full rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 text-sm text-[#10244D] outline-none transition-all focus:border-black/10 focus:bg-white"
+            className="w-full rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 text-sm text-[#10244D] outline-none transition-all focus:border-[#E5EAF5] focus:bg-white"
             placeholder="Ej. Bata Premium Elite"
           />
         </div>
@@ -54,7 +54,7 @@ export default function ProductBasicInfoSection({
               type="text"
               value={internalCode}
               onChange={(e) => onInternalCodeChange(e.target.value)}
-              className="w-full rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 font-mono text-sm text-[#10244D] outline-none transition-all focus:border-black/10 focus:bg-white"
+              className="w-full rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 font-mono text-sm text-[#10244D] outline-none transition-all focus:border-[#E5EAF5] focus:bg-white"
               placeholder="SKU-123"
             />
           </div>
@@ -65,7 +65,7 @@ export default function ProductBasicInfoSection({
             <select
               value={category}
               onChange={(e) => onCategoryChange(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 text-sm text-[#10244D] outline-none transition-all focus:border-black/10 focus:bg-white"
+              className="w-full appearance-none rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 text-sm text-[#10244D] outline-none transition-all focus:border-[#E5EAF5] focus:bg-white"
             >
               <option value="">Seleccionar...</option>
               {categories.map((cat) => (
@@ -95,7 +95,7 @@ export default function ProductBasicInfoSection({
             onChange={(e) => onDescriptionChange(e.target.value)}
             maxLength={70}
             rows={4}
-            className="w-full resize-none rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 text-sm text-[#10244D] outline-none transition-all focus:border-black/10 focus:bg-white"
+            className="w-full resize-none rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 text-sm text-[#10244D] outline-none transition-all focus:border-[#E5EAF5] focus:bg-white"
             placeholder="Describe las características principales..."
           />
         </div>

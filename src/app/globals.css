@@ -32,22 +32,22 @@
   /* Semántica de acciones y disponibilidad */
   --color-whatsapp: #25d366;
   --color-whatsapp-hover: #1ebe5d;
-  --color-heart: #e57373;
+  --color-heart: #E57373;
 
   --color-accent: #2460DB;
   --color-accent-soft: #EAF0FF;
   --color-accent-hover: #DCE8FF;
 
-  --color-danger: #b91c1c;
+  --color-danger: #DC4B55;
   --color-danger-soft: #FDF2F3;
-  --color-danger-line: #f0c0c0;
+  --color-danger-line: #F6D5D8;
 
-  --color-success: #256f29;
+  --color-success: #16A36A;
   --color-success-soft: #EAF7F1;
 
   --color-warning: #B07A1E;
   --color-warning-soft: #FFF8E6;
-  --color-warning-line: #f0d9a8;
+  --color-warning-line: #F5E3B8;
 
   --color-trend: #6b3fa0;
   --color-trend-soft: #f1e8ff;

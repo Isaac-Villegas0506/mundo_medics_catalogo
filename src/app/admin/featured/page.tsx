@@ -250,7 +250,7 @@ export default function AdminFeaturedPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         {/* Lista para seleccionar */}
-        <div className="bg-white rounded-3xl p-5 border border-black/5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+        <div className="bg-white rounded-3xl p-5 border border-[#E5EAF5] shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
           <h2 className="mb-4 font-semibold text-[#10244D]">Catálogo</h2>
 
           <div className="max-h-[60vh] overflow-y-auto pr-1 no-scrollbar">
@@ -287,7 +287,7 @@ export default function AdminFeaturedPage() {
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-white">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E5EAF5] bg-white">
                           {product.image_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" />
@@ -326,7 +326,7 @@ export default function AdminFeaturedPage() {
         </div>
 
         {/* Seleccionados, en su orden */}
-        <div className="bg-white rounded-3xl p-5 border border-black/5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+        <div className="bg-white rounded-3xl p-5 border border-[#E5EAF5] shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
           <h2 className="mb-1 font-semibold text-[#10244D]">Destacados</h2>
           <p className="mb-4 text-xs text-[#7B879B]">Usa las flechas para cambiar el orden en que aparecen.</p>
 
@@ -339,7 +339,7 @@ export default function AdminFeaturedPage() {
               {featuredProducts.map((product, index) => (
                 <div
                   key={product.id}
-                  className="flex items-center justify-between gap-2 rounded-2xl border border-black/5 bg-[#F5F7FC] p-3"
+                  className="flex items-center justify-between gap-2 rounded-2xl border border-[#E5EAF5] bg-[#F5F7FC] p-3"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     {/* Controles táctiles subir / bajar */}

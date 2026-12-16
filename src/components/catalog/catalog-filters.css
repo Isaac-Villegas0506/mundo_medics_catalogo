@@ -7,7 +7,7 @@
   --mmf-blue: #2460db;
   --mmf-icon: #1760f5;
   --mmf-ink: #10244d;
-  --mmf-soft: #edf2ff;
+  --mmf-soft: #eaf0ff;
   --mmf-border: #edf0f7;
   --mmf-shadow: 0 4px 16px rgba(20, 40, 80, 0.035);
   display: flex;
@@ -106,7 +106,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #f7f8fe;
+  background: #f0f4fc;
   border: 1.5px solid #e4e9fa;
   transition: background-color 200ms ease-in-out, border-color 200ms ease-in-out;
 }
@@ -168,7 +168,7 @@
   justify-content: center;
   border-radius: clamp(16px, 3.3vw, 23px);
   background: #ffffff;
-  border: 1.5px solid #e8eaf3;
+  border: 1.5px solid #e5eaf5;
   box-shadow: 0 2px 8px rgba(20, 40, 80, 0.03);
   padding: 10px;
   cursor: pointer;
@@ -233,7 +233,7 @@
   margin-top: 12px;
   padding: 12px;
   border-radius: 18px;
-  background: #f7f8fe;
+  background: #f0f4fc;
   border: 1px solid #e8ecf5;
 }
 
@@ -243,7 +243,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 14px;
-  border: 1.5px solid #e8eaf3;
+  border: 1.5px solid #e5eaf5;
   background: #ffffff;
   padding: 6px 14px;
   font-size: 13px;
@@ -407,6 +407,6 @@
 }
 
 .mmf-sort-option[aria-selected='true'] {
-  background: #edf2ff;
+  background: #eaf0ff;
   color: #245ed6;
 }

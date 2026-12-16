@@ -233,7 +233,7 @@ export default function AdminPage() {
       {/* Gráfico de visitas + estado del catálogo */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
         {/* Gráfico */}
-        <section className="lg:col-span-2 rounded-3xl border border-black/5 bg-white p-4 md:p-6">
+        <section className="lg:col-span-2 rounded-3xl border border-[#E5EAF5] bg-white p-4 md:p-6">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
               <h3 className="text-[15px] font-semibold text-[#10244D]">Visitas · últimos 14 días</h3>
@@ -265,7 +265,7 @@ export default function AdminPage() {
                       {c.visits > 0 ? c.visits : ''}
                     </span>
                     <div
-                      className="w-full rounded-t-md bg-[#2460DB] transition-colors group-hover:bg-[#4a4a4a]"
+                      className="w-full rounded-t-md bg-[#2460DB] transition-colors group-hover:bg-[#1D4ED8]"
                       style={{ height: `${Math.max((c.visits / maxVisits) * 100, c.visits > 0 ? 4 : 1)}%` }}
                     />
                   </div>
@@ -280,7 +280,7 @@ export default function AdminPage() {
         </section>
 
         {/* Estado del catálogo */}
-        <section className="rounded-3xl border border-black/5 bg-white p-4 md:p-6">
+        <section className="rounded-3xl border border-[#E5EAF5] bg-white p-4 md:p-6">
           <h3 className="mb-4 text-[15px] font-semibold text-[#10244D]">Estado del catálogo</h3>
 
           <div className="flex flex-col gap-3">
@@ -307,7 +307,7 @@ export default function AdminPage() {
 
       {/* Productos más vistos + actividad reciente */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
-        <section className="rounded-3xl border border-black/5 bg-white p-4 md:p-6">
+        <section className="rounded-3xl border border-[#E5EAF5] bg-white p-4 md:p-6">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-[15px] font-semibold text-[#10244D]">Productos más vistos</h3>
             <span className="material-symbols-outlined text-[18px] text-[#AAB3C2]">trending_up</span>
@@ -354,7 +354,7 @@ export default function AdminPage() {
           )}
         </section>
 
-        <section className="rounded-3xl border border-black/5 bg-white p-4 md:p-6">
+        <section className="rounded-3xl border border-[#E5EAF5] bg-white p-4 md:p-6">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-[15px] font-semibold text-[#10244D]">Actividad reciente</h3>
             <span className="material-symbols-outlined text-[18px] text-[#AAB3C2]">history</span>
@@ -413,7 +413,7 @@ function StatCard({
     : 'bg-[#F0F4FC] text-[#465775]';
 
   return (
-    <div className="rounded-2xl border border-black/5 bg-white p-3.5 md:p-5">
+    <div className="rounded-2xl border border-[#E5EAF5] bg-white p-3.5 md:p-5">
       <div className="mb-2.5 flex items-center justify-between">
         <span className={`flex size-8 items-center justify-center rounded-lg ${accentBg}`}>
           <span className="material-symbols-outlined text-[17px]" style={{ fontVariationSettings: "'wght' 300" }}>
@@ -440,7 +440,7 @@ function ProgressRow({ label, value, total, color }: { label: string; value: num
           {value} <span className="font-normal text-[#AAB3C2]">({pct}%)</span>
         </span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f0eeeb]">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5EAF5]">
         <div
           className="h-full w-full origin-left rounded-full transition-transform duration-500"
           style={{ transform: `scaleX(${pct / 100})`, background: color }}

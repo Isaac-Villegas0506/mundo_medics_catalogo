@@ -19,14 +19,14 @@ export default function Loading() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Columna de datos */}
         <div className="md:col-span-2 flex flex-col gap-6">
-          <div className="bg-white rounded-[24px] p-6 border border-black/5">
+          <div className="bg-white rounded-[24px] p-6 border border-[#E5EAF5]">
             <Skeleton className="h-5 w-32 rounded mb-5" />
             <Skeleton className="h-11 w-full rounded-xl mb-4" />
             <Skeleton className="h-11 w-full rounded-xl mb-4" />
             <Skeleton className="h-24 w-full rounded-xl" />
           </div>
 
-          <div className="bg-white rounded-[24px] p-6 border border-black/5">
+          <div className="bg-white rounded-[24px] p-6 border border-[#E5EAF5]">
             <Skeleton className="h-5 w-40 rounded mb-5" />
             <div className="flex gap-3 flex-wrap">
               {Array.from({ length: 4 }).map((_, i) => (
@@ -38,12 +38,12 @@ export default function Loading() {
 
         {/* Columna lateral */}
         <div className="flex flex-col gap-6">
-          <div className="bg-white rounded-[24px] p-6 border border-black/5">
+          <div className="bg-white rounded-[24px] p-6 border border-[#E5EAF5]">
             <Skeleton className="h-5 w-28 rounded mb-4" />
             <Skeleton className="h-11 w-full rounded-xl mb-3" />
             <Skeleton className="h-11 w-full rounded-xl" />
           </div>
-          <div className="bg-white rounded-[24px] p-6 border border-black/5">
+          <div className="bg-white rounded-[24px] p-6 border border-[#E5EAF5]">
             <Skeleton className="h-5 w-24 rounded mb-4" />
             <div className="grid grid-cols-3 gap-2">
               {Array.from({ length: 6 }).map((_, i) => (

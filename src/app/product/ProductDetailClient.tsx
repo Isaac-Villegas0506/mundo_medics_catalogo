@@ -135,7 +135,7 @@ export default function ProductDetailClient({
         type="button"
         onClick={goBack}
         aria-label="Volver al catálogo"
-        className="fixed left-6 top-6 z-20 hidden h-11 w-11 items-center justify-center rounded-full border border-black/5 bg-surface/85 text-ink shadow-sm transition-colors hover:bg-surface md:flex"
+        className="fixed left-6 top-6 z-20 hidden h-11 w-11 items-center justify-center rounded-full border border-[#E5EAF5] bg-surface/85 text-ink shadow-sm transition-colors hover:bg-surface md:flex"
       >
         <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">
           arrow_back
@@ -238,7 +238,7 @@ export default function ProductDetailClient({
         </div>
 
         {/* Pie CTA */}
-        <footer className="fixed bottom-0 left-0 z-20 w-full border-t border-black/5 bg-surface/95 px-4 pt-4 pb-safe-add backdrop-blur-xl md:relative md:mx-0 md:mt-auto md:w-auto md:border-none md:bg-transparent md:p-0 md:pt-2 md:backdrop-blur-none">
+        <footer className="fixed bottom-0 left-0 z-20 w-full border-t border-[#E5EAF5] bg-surface/95 px-4 pt-4 pb-safe-add backdrop-blur-xl md:relative md:mx-0 md:mt-auto md:w-auto md:border-none md:bg-transparent md:p-0 md:pt-2 md:backdrop-blur-none">
           <div className="mx-auto flex max-w-[480px] items-center gap-2 md:mx-0">
             {whatsappUrl ? (
               <a

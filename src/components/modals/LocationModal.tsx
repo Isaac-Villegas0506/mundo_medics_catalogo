@@ -59,7 +59,7 @@ function LocationDialogContent({
           }`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-black/5 p-4">
+          <div className="flex items-center justify-between border-b border-[#E5EAF5] p-4">
             <h3 id="location-modal-title" className="text-lg font-semibold text-ink">
               Visítanos en Tienda
             </h3>
@@ -98,7 +98,7 @@ function LocationDialogContent({
               </p>
             </div>
 
-            <div className="h-64 w-full overflow-hidden rounded-2xl border border-black/5 bg-surface-muted">
+            <div className="h-64 w-full overflow-hidden rounded-2xl border border-[#E5EAF5] bg-surface-muted">
               <iframe
                 title="Mapa de ubicación de Mundo Medics"
                 src={
@@ -115,7 +115,7 @@ function LocationDialogContent({
             </div>
           </div>
 
-          <div className="border-t border-black/5 bg-canvas p-4">
+          <div className="border-t border-[#E5EAF5] bg-canvas p-4">
             <a
               href={settings.map_directions_url || "https://maps.app.goo.gl/ay9nCUgq9SYtcxGA7"}
               target="_blank"

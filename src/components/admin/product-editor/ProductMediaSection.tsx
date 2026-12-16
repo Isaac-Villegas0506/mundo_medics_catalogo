@@ -19,7 +19,7 @@ export default function ProductMediaSection({
   onUpdateGallery,
 }: ProductMediaSectionProps) {
   return (
-    <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+    <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
       <div className="mb-5 flex items-center justify-between">
         <h3 className="font-semibold text-[#10244D]">Galería de Imágenes</h3>
         <label className="cursor-pointer rounded-lg bg-[#F0F4FC] px-3 py-1.5 text-xs font-semibold text-[#465775] transition-colors hover:bg-[#E8ECF4]">
@@ -32,7 +32,7 @@ export default function ProductMediaSection({
         {gallery.map((url, i) => (
           <li
             key={`${i}-${url}`}
-            className="flex w-28 shrink-0 flex-col overflow-hidden rounded-2xl border border-black/10 bg-[#F5F7FC] sm:w-32"
+            className="flex w-28 shrink-0 flex-col overflow-hidden rounded-2xl border border-[#E5EAF5] bg-[#F5F7FC] sm:w-32"
           >
             <div className="relative aspect-square w-full bg-[#F0F4FC]">
               <Image src={url} alt={`Foto ${i + 1}`} fill sizes="128px" className="object-cover" />
@@ -55,7 +55,7 @@ export default function ProductMediaSection({
               </button>
             </div>
 
-            <div className="flex items-center justify-between border-t border-black/5 bg-white px-1 py-1">
+            <div className="flex items-center justify-between border-t border-[#E5EAF5] bg-white px-1 py-1">
               <button
                 type="button"
                 disabled={i === 0}
@@ -117,7 +117,7 @@ export default function ProductMediaSection({
         {uploadingFiles.map((file) => (
           <li
             key={file.id}
-            className="relative h-28 w-28 flex-shrink-0 overflow-hidden rounded-2xl border border-black/5 bg-[#F0F4FC]"
+            className="relative h-28 w-28 flex-shrink-0 overflow-hidden rounded-2xl border border-[#E5EAF5] bg-[#F0F4FC]"
           >
             {/* Preview local vía blob URL durante subida */}
             {/* eslint-disable-next-line @next/next/no-img-element */}

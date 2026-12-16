@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/Skeletons';
 export default function Loading() {
   return (
     <div className="min-h-screen bg-[#F5F7FC] flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-[400px] bg-white rounded-[28px] p-8 md:p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-black/5">
+      <div className="w-full max-w-[400px] bg-white rounded-[28px] p-8 md:p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-[#E5EAF5]">
         {/* Logo y marca */}
         <div className="flex flex-col items-center mb-6">
           <Skeleton className="h-12 w-12 rounded-2xl mb-3" />

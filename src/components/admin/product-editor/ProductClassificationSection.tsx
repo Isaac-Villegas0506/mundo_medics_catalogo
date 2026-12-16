@@ -52,7 +52,7 @@ export default function ProductClassificationSection({
   );
 
   return (
-    <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+    <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
       <h3 className="mb-1 font-semibold text-[#10244D]">Clasificación</h3>
       <p className="mb-4 text-xs text-[#7B879B]">
         Público objetivo, universidad y carreras. Ningún campo es obligatorio: un
@@ -100,7 +100,7 @@ export default function ProductClassificationSection({
         <select
           value={universityId}
           onChange={(e) => onUniversityChange(e.target.value)}
-          className="w-full rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-2.5 text-sm text-[#10244D] outline-none transition-all focus:border-black/10 focus:bg-white"
+          className="w-full rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-2.5 text-sm text-[#10244D] outline-none transition-all focus:border-[#E5EAF5] focus:bg-white"
         >
           <option value="">Producto general (sin universidad)</option>
           {universities.map((u) => (

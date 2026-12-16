@@ -14,7 +14,7 @@ export default function Loading() {
       </div>
 
       {/* Tabla */}
-      <div className="bg-white rounded-3xl border border-black/5 overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#E5EAF5] overflow-hidden">
         <div className="p-4 md:p-5 border-b border-[#E5EAF5] bg-[#F5F7FC] flex justify-between items-center gap-4">
           <Skeleton className="h-3 w-40 rounded" />
           <Skeleton className="h-9 w-60 rounded-xl" />

@@ -40,7 +40,7 @@ export default function ProductVariantsSection({
   };
 
   return (
-    <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+    <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
       <h3 className="mb-5 font-semibold text-[#10244D]">Variantes</h3>
 
       <div className="flex flex-col gap-6">
@@ -88,14 +88,14 @@ export default function ProductVariantsSection({
                     className="flex items-center gap-2.5 rounded-2xl border border-[#E5EAF5] bg-white p-2.5"
                   >
                     <span
-                      className="size-9 shrink-0 rounded-full border border-black/10 shadow-sm"
+                      className="size-9 shrink-0 rounded-full border border-[#E5EAF5] shadow-sm"
                       style={{ background: v.hex }}
                       title={v.hex}
                     />
 
                     {v.image ? (
                       <div className="relative shrink-0">
-                        <div className="relative size-9 overflow-hidden rounded-lg border border-black/5 bg-[#F0F4FC]">
+                        <div className="relative size-9 overflow-hidden rounded-lg border border-[#E5EAF5] bg-[#F0F4FC]">
                           <Image src={v.image} alt={`Color ${v.name}`} fill sizes="36px" className="object-cover" />
                         </div>
                         <button
@@ -143,7 +143,7 @@ export default function ProductVariantsSection({
                       value={v.name}
                       onChange={(e) => onRenameColorVariant(v.hex, e.target.value)}
                       placeholder="Nombre del color"
-                      className="min-w-0 flex-1 rounded-lg border border-transparent bg-[#F5F7FC] px-2.5 py-2 text-[13px] text-[#10244D] outline-none transition-colors focus:border-black/10 focus:bg-white"
+                      className="min-w-0 flex-1 rounded-lg border border-transparent bg-[#F5F7FC] px-2.5 py-2 text-[13px] text-[#10244D] outline-none transition-colors focus:border-[#E5EAF5] focus:bg-white"
                     />
 
                     <button
@@ -170,7 +170,7 @@ export default function ProductVariantsSection({
 
           <div className="rounded-2xl border border-dashed border-[#DCE3F08d0] bg-[#F5F7FC] p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-black/10 shadow-sm">
+              <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-[#E5EAF5] shadow-sm">
                 <div className="absolute inset-0" style={{ backgroundColor: newColorHex }} />
                 <input
                   type="color"

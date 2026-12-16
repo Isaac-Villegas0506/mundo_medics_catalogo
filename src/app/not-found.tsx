@@ -30,7 +30,7 @@ export default function NotFound() {
         </Link>
         <Link
           href="/categories"
-          className="rounded-xl border border-black/10 bg-surface px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted active:scale-[0.98]"
+          className="rounded-xl border border-[#E5EAF5] bg-surface px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted active:scale-[0.98]"
         >
           Ver colecciones
         </Link>

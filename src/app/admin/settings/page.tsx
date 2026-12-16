@@ -166,7 +166,7 @@ export default function AdminSettingsPage() {
         /* Fase 13: esqueleto de los paneles de ajustes. */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start" aria-hidden="true">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="w-full bg-white rounded-2xl p-6 border border-black/5">
+            <div key={i} className="w-full bg-white rounded-2xl p-6 border border-[#E5EAF5]">
               <div className="h-5 w-36 rounded skeleton-shimmer mb-5" />
               <div className="h-11 w-full rounded-xl skeleton-shimmer mb-3" />
               <div className="h-11 w-full rounded-xl skeleton-shimmer mb-3" />
@@ -177,7 +177,7 @@ export default function AdminSettingsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           {/* Bordado personalizado */}
-          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)] border border-[#E5EAF5] flex flex-col gap-4">
             <div>
               <h3 className="font-semibold text-lg text-[#10244D]">Bordado personalizado</h3>
               <p className="mt-1 text-xs text-[#7B879B]">
@@ -195,14 +195,14 @@ export default function AdminSettingsPage() {
                 step="0.50"
                 value={settings.embroidery_price}
                 onChange={e => handleChange('embroidery_price', e.target.value)}
-                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="5.00"
               />
             </div>
           </div>
 
           {/* Banner superior */}
-          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)] border border-[#E5EAF5] flex flex-col gap-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-semibold text-lg text-[#10244D]">Banner superior</h3>
@@ -229,14 +229,14 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={settings.banner_text}
                 onChange={e => handleChange('banner_text', e.target.value)}
-                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="Ej. Atención por WhatsApp de lunes a sábado"
               />
             </div>
           </div>
 
           {/* Contacto */}
-          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)] border border-[#E5EAF5] flex flex-col gap-4">
             <h3 className="font-semibold text-lg text-[#10244D] mb-2">Contacto General</h3>
             <div>
               <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">Número de WhatsApp</label>
@@ -244,14 +244,14 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={settings.whatsapp_number}
                 onChange={e => handleChange('whatsapp_number', e.target.value)}
-                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="Ej. +51987654321"
               />
             </div>
           </div>
 
           {/* Redes Sociales */}
-          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+          <div className="w-full bg-white rounded-2xl p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)] border border-[#E5EAF5] flex flex-col gap-4">
             <h3 className="font-semibold text-lg text-[#10244D] mb-2">Redes Sociales</h3>
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -270,7 +270,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={settings.instagram_url}
                 onChange={e => handleChange('instagram_url', e.target.value)}
-                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="https://instagram.com/tu_usuario"
               />
             </div>
@@ -291,7 +291,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={settings.tiktok_url}
                 onChange={e => handleChange('tiktok_url', e.target.value)}
-                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="https://tiktok.com/@tu_usuario"
               />
             </div>
@@ -312,14 +312,14 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={settings.facebook_url}
                 onChange={e => handleChange('facebook_url', e.target.value)}
-                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="https://facebook.com/tu_pagina"
               />
             </div>
           </div>
 
           {/* Ubicación y Mapa */}
-          <div className="w-full md:col-span-2 bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
+          <div className="w-full md:col-span-2 bg-white rounded-2xl p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)] border border-[#E5EAF5] flex flex-col gap-4">
             <h3 className="font-semibold text-lg text-[#10244D] mb-2">Ubicación y Mapa</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -329,7 +329,7 @@ export default function AdminSettingsPage() {
                   value={settings.map_iframe_url}
                   onChange={e => handleChange('map_iframe_url', e.target.value)}
                   onBlur={handleMapBlur}
-                  className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white resize-none"
+                  className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white resize-none"
                   placeholder='Copia aquí solo el enlace (src="https://...") del iframe'
                 />
               </div>
@@ -351,7 +351,7 @@ export default function AdminSettingsPage() {
                     type="text"
                     value={settings.map_photo_url}
                     onChange={e => handleChange('map_photo_url', e.target.value)}
-                    className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
+                    className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                     placeholder="Enlace a una imagen (Ej. Unsplash o tu bucket)"
                   />
                 </div>
@@ -361,7 +361,7 @@ export default function AdminSettingsPage() {
                     type="text"
                     value={settings.map_directions_url}
                     onChange={e => handleChange('map_directions_url', e.target.value)}
-                    className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
+                    className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                     placeholder="https://maps.app.goo.gl/..."
                   />
                 </div>

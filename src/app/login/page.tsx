@@ -79,7 +79,7 @@ export default function LoginPage() {
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-canvas p-6 font-sans text-ink antialiased">
       <div
-        className="relative z-10 w-full max-w-[400px] rounded-[28px] border border-black/5 bg-surface p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] md:p-10"
+        className="relative z-10 w-full max-w-[400px] rounded-[28px] border border-[#E5EAF5] bg-surface p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] md:p-10"
       >
         {/* Brand Header Inside Card */}
         <div className="mb-6 flex w-full flex-col items-center">
@@ -154,7 +154,7 @@ export default function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-2xl border border-line-strong bg-surface py-3.5 pl-[44px] pr-4 text-sm text-ink shadow-[0_2px_10px_rgba(0,0,0,0.02)] outline-none transition-colors placeholder:text-ink-subtle focus:border-ink focus:ring-1 focus:ring-ink"
+                  className="w-full rounded-2xl border border-line-strong bg-surface py-3.5 pl-[44px] pr-4 text-sm text-ink shadow-[0_4px_18px_rgba(24,55,110,0.045)] outline-none transition-colors placeholder:text-ink-subtle focus:border-ink focus:ring-1 focus:ring-ink"
                   placeholder="tu@correo.com"
                   required
                 />
@@ -193,7 +193,7 @@ export default function LoginPage() {
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-2xl border border-line-strong bg-surface py-3.5 pl-[44px] pr-4 text-sm text-ink shadow-[0_2px_10px_rgba(0,0,0,0.02)] outline-none transition-colors placeholder:text-ink-subtle focus:border-ink focus:ring-1 focus:ring-ink"
+                    className="w-full rounded-2xl border border-line-strong bg-surface py-3.5 pl-[44px] pr-4 text-sm text-ink shadow-[0_4px_18px_rgba(24,55,110,0.045)] outline-none transition-colors placeholder:text-ink-subtle focus:border-ink focus:ring-1 focus:ring-ink"
                     placeholder="••••••••"
                     required
                   />

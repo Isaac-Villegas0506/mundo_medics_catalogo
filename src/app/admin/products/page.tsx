@@ -36,7 +36,7 @@ interface ProductRow {
 
 const STATUS_META: Record<string, { bg: string; text: string; dot: string }> = {
   Disponible: { bg: 'bg-[#EAF7F1]', text: 'text-[#16A36A]', dot: 'bg-[#16A36A]' },
-  Oculto: { bg: 'bg-[#F0F4FC]', text: 'text-[#7B879B]', dot: 'bg-[#9e9e9e]' },
+  Oculto: { bg: 'bg-[#F0F4FC]', text: 'text-[#7B879B]', dot: 'bg-[#AAB3C2]' },
   Agotado: { bg: 'bg-[#FDF2F3]', text: 'text-[#DC4B55]', dot: 'bg-[#DC4B55]' },
   Próximamente: { bg: 'bg-[#FFF8E6]', text: 'text-[#B07A1E]', dot: 'bg-[#D99A26]' },
 };
@@ -245,7 +245,7 @@ export default function AdminProductsPage() {
           ))}
         </div>
       ) : loadError ? (
-        <div className="flex flex-col items-center rounded-2xl border border-black/5 bg-white py-14 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-[#E5EAF5] bg-white py-14 text-center">
           <span className="material-symbols-outlined mb-2 text-[32px] text-[#DCE3F0]">wifi_off</span>
           <p className="mb-3 text-sm font-medium text-[#465775]">No pudimos cargar los productos.</p>
           <button
@@ -256,7 +256,7 @@ export default function AdminProductsPage() {
           </button>
         </div>
       ) : visible.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border border-black/5 bg-white py-14 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-[#E5EAF5] bg-white py-14 text-center">
           <span className="material-symbols-outlined mb-2 text-[32px] text-[#DCE3F0]">inventory_2</span>
           <p className="mb-1 text-sm font-medium text-[#465775]">
             {products.length === 0 ? 'Aún no hay productos' : 'Ningún producto coincide'}
@@ -286,7 +286,7 @@ export default function AdminProductsPage() {
               return (
                 <article
                   key={p.id}
-                  className="overflow-hidden rounded-2xl border border-black/5 bg-white"
+                  className="overflow-hidden rounded-2xl border border-[#E5EAF5] bg-white"
                 >
                   <div className="flex gap-3 p-3">
                     {/* Foto */}
@@ -339,7 +339,7 @@ export default function AdminProductsPage() {
                   </div>
 
                   {/* Acciones: botones grandes, uno por fila si hace falta */}
-                  <div className="flex items-stretch gap-1.5 border-t border-[#f0eeeb] bg-[#F5F7FC] p-2">
+                  <div className="flex items-stretch gap-1.5 border-t border-[#E5EAF5] bg-[#F5F7FC] p-2">
                     <Link
                       href={`/admin/products/${p.id}`}
                       className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white py-2.5 text-[12px] font-semibold text-[#10244D] ring-1 ring-[#E5EAF5] active:scale-[0.98]"
@@ -386,7 +386,7 @@ export default function AdminProductsPage() {
           </div>
 
           {/* ── ESCRITORIO: tabla ───────────────────────────────────────── */}
-          <div className="hidden overflow-hidden rounded-2xl border border-black/5 bg-white md:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-[#E5EAF5] bg-white md:block">
             {/* Cabecera */}
             <div className="grid grid-cols-[3fr_1.4fr_1fr_1fr_auto] items-center gap-4 border-b border-[#E5EAF5] bg-[#F5F7FC] px-5 py-3">
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAB3C2]">Producto</span>

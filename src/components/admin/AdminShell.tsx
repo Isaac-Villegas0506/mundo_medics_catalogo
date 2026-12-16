@@ -106,7 +106,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </Link>
           <button
             onClick={() => setConfirmLogout(true)}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-medium text-[#b91c1c] transition-colors hover:bg-[#FDF2F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b91c1c]"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-medium text-[#DC4B55] transition-colors hover:bg-[#FDF2F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC4B55]"
           >
             <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'wght' 300" }}>
               logout

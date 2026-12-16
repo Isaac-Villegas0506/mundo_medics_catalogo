@@ -23,13 +23,13 @@ export default function ProductSidebarSection({
 }: ProductSidebarSectionProps) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+      <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
         <h3 className="mb-5 font-semibold text-[#10244D]">Estado</h3>
         <div className="flex flex-col gap-2">
           {STATUS_OPTIONS.map((s) => (
             <label
               key={s}
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-transparent p-3 transition-colors hover:border-black/5 hover:bg-[#F5F7FC]"
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-transparent p-3 transition-colors hover:border-[#E5EAF5] hover:bg-[#F5F7FC]"
             >
               <input
                 type="radio"
@@ -45,7 +45,7 @@ export default function ProductSidebarSection({
         </div>
       </div>
 
-      <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+      <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
         <h3 className="mb-5 font-semibold text-[#10244D]">Etiquetas (Badges)</h3>
         <div className="flex flex-wrap gap-2">
           {AVAILABLE_TAGS.map((tag) => {
@@ -78,7 +78,7 @@ export default function ProductSidebarSection({
         </div>
       </div>
 
-      <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+      <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
         <h3 className="mb-5 font-semibold text-[#10244D]">Personalización</h3>
         <p className="mb-4 text-[11px] leading-relaxed text-[#7B879B]">
           Activa las opciones de personalización disponibles para este producto. Se mostrarán como etiqueta destacada en la tarjeta y vista de detalle.
@@ -92,7 +92,7 @@ export default function ProductSidebarSection({
                 className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors ${
                   active
                     ? 'border-[#2460DB]/20 bg-[#EAF0FF]'
-                    : 'border-transparent bg-[#F5F7FC] hover:border-black/5'
+                    : 'border-transparent bg-[#F5F7FC] hover:border-[#E5EAF5]'
                 }`}
               >
                 <input

@@ -267,7 +267,7 @@ export default function AdminCategoriesPage() {
             AHORA: en escritorio es sticky con el offset correcto (se pega justo
             bajo el header) y en móvil es estático, para que el scroll sea
             natural y nada se monte encima. */}
-        <div className="w-full rounded-2xl border border-black/5 bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] md:col-span-1 md:sticky md:top-[72px] md:p-6 lg:top-[80px]">
+        <div className="w-full rounded-2xl border border-[#E5EAF5] bg-white p-5 shadow-[0_4px_18px_rgba(24,55,110,0.045)] md:col-span-1 md:sticky md:top-[72px] md:p-6 lg:top-[80px]">
           <h3 className="mb-5 text-lg font-semibold text-[#10244D]">
             {editingId ? 'Editar Categoría' : 'Nueva Categoría'}
           </h3>
@@ -279,7 +279,7 @@ export default function AdminCategoriesPage() {
                 type="text"
                 value={formData.name}
                 onChange={e => setFormData({ ...formData, name: e.target.value })}
-                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="Ej. Accesorios"
               />
             </div>
@@ -288,7 +288,7 @@ export default function AdminCategoriesPage() {
               <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">Producto Portada</label>
               
               <div className="flex gap-3 items-center mb-2 w-full">
-                <div className="relative flex h-16 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-[#E5EAF5]">
+                <div className="relative flex h-16 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E5EAF5] bg-[#E5EAF5]">
                   {selectedProduct?.image_url ? (
                     <Image src={selectedProduct.image_url} alt="Vista previa" fill sizes="48px" className="object-cover" />
                   ) : (
@@ -299,7 +299,7 @@ export default function AdminCategoriesPage() {
                 <div className="flex-1 min-w-0 relative">
                   <div 
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="w-full bg-[#F5F7FC] border border-transparent hover:border-black/10 rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all truncate cursor-pointer flex justify-between items-center"
+                    className="w-full bg-[#F5F7FC] border border-transparent hover:border-[#E5EAF5] rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all truncate cursor-pointer flex justify-between items-center"
                   >
                     <span className="truncate">{selectedProduct ? selectedProduct.name : '-- Sin portada --'}</span>
                     <span className="material-symbols-outlined text-[18px] text-[#AAB3C2] shrink-0">expand_more</span>
@@ -308,8 +308,8 @@ export default function AdminCategoriesPage() {
                   {isDropdownOpen && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
-                      <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-black/5 z-50 overflow-hidden flex flex-col">
-                        <div className="p-2 border-b border-black/5 relative">
+                      <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-[#E5EAF5] z-50 overflow-hidden flex flex-col">
+                        <div className="p-2 border-b border-[#E5EAF5] relative">
                           <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[16px] text-[#AAB3C2]">search</span>
                           <input
                             type="text"
@@ -378,7 +378,7 @@ export default function AdminCategoriesPage() {
 
             {/* Fase 7 (1.10): el error se muestra, no se silencia. */}
             {formError && (
-              <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#FDF2F3] px-3 py-2 text-xs text-[#a33]">
+              <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#FDF2F3] px-3 py-2 text-xs text-[#DC4B55]">
                 <span className="material-symbols-outlined text-[16px] shrink-0">error</span>
                 <span>{formError}</span>
               </p>
@@ -391,7 +391,7 @@ export default function AdminCategoriesPage() {
             desplegables y el contenido que sobresalía al hacer scroll, y hacía
             que el recuadro de «Nueva categoría» quedara tapado. Cada zona
             maneja su propio scroll donde de verdad hace falta. */}
-        <div className="w-full md:col-span-2 rounded-3xl border border-black/5 bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+        <div className="w-full md:col-span-2 rounded-3xl border border-[#E5EAF5] bg-white shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
           <div className="flex flex-col justify-between gap-3 border-b border-[#E5EAF5] bg-[#F5F7FC] p-4 md:flex-row md:items-center md:p-5">
             <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-wider text-[#7B879B]">
               {searchTerm.trim()
@@ -419,7 +419,7 @@ export default function AdminCategoriesPage() {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Buscar categoría..."
-                  className="w-full rounded-xl border border-[#E5EAF5] bg-white py-2 pl-10 pr-4 text-sm text-[#10244D] shadow-sm outline-none transition-all focus:border-black/10"
+                  className="w-full rounded-xl border border-[#E5EAF5] bg-white py-2 pl-10 pr-4 text-sm text-[#10244D] shadow-sm outline-none transition-all focus:border-[#E5EAF5]"
                 />
               </div>
             </div>
@@ -488,7 +488,7 @@ export default function AdminCategoriesPage() {
                       )}
 
                       {/* Imagen destacada */}
-                      <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#E5EAF5] md:size-11">
+                      <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E5EAF5] bg-[#E5EAF5] md:size-11">
                         {prod?.image_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={prod.image_url} alt={cat.name} className="size-full object-cover" />

@@ -37,7 +37,7 @@ export function SkeletonTopBar() {
 /** Barra inferior de navegación (móvil). */
 export function SkeletonBottomNav() {
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-10 h-16 md:hidden bg-white/95 dark:bg-zinc-950/95 border-t border-black/5">
+    <div className="fixed bottom-0 left-0 right-0 z-10 h-16 md:hidden bg-white/95 dark:bg-zinc-950/95 border-t border-[#E5EAF5]">
       <div className="flex h-full items-center justify-around px-2">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="flex flex-col items-center gap-1.5">
