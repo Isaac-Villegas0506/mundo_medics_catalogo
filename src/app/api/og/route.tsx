@@ -40,7 +40,7 @@ export async function GET(request: Request) {
           display: 'flex',
           width: '1200px',
           height: '630px',
-          backgroundColor: '#eeecea',
+          backgroundColor: '#EDF0F7',
           alignItems: 'center',
           justifyContent: 'center',
           position: 'relative',
@@ -74,7 +74,7 @@ export async function GET(request: Request) {
                 width: '88px',
                 height: '88px',
                 borderRadius: '24px',
-                backgroundColor: '#1a1a1a',
+                backgroundColor: '#10244D',
                 color: '#ffffff',
                 fontSize: '34px',
                 fontWeight: '700',
@@ -88,7 +88,7 @@ export async function GET(request: Request) {
             </div>
             <div
               style={{
-                color: '#1a1a1a',
+                color: '#10244D',
                 fontSize: '48px',
                 fontWeight: '700',
                 letterSpacing: '-0.02em',
@@ -107,7 +107,7 @@ export async function GET(request: Request) {
             position: 'absolute',
             bottom: '20px',
             right: '24px',
-            backgroundColor: '#1a1a1a',
+            backgroundColor: '#10244D',
             borderRadius: '100px',
             padding: '8px 20px',
             display: 'flex',

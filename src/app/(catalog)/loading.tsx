@@ -14,7 +14,7 @@ import {
  */
 export default function Loading() {
   return (
-    <div className="bg-[#f8f8f6] dark:bg-zinc-950 min-h-screen pb-nav">
+    <div className="bg-[#F5F7FC] dark:bg-zinc-950 min-h-screen pb-nav">
       <SkeletonTopBar />
 
       <main className="pt-5 px-4 max-w-[1200px] mx-auto">

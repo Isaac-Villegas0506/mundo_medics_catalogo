@@ -48,7 +48,7 @@ export default function TopBanner() {
   return (
     <div
       role="status"
-      className="w-full bg-ink px-4 py-2 text-center text-[12px] font-medium leading-snug text-white md:text-[13px]"
+      className="w-full bg-[#2460DB] px-4 py-2 text-center text-[12px] font-medium leading-snug text-white md:text-[13px]"
     >
       <p className="mx-auto max-w-3xl text-balance">{text}</p>
     </div>

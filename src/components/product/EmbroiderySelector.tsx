@@ -42,10 +42,10 @@ export default function EmbroiderySelector({
   const zoneClass = (id: string) =>
     [
       'absolute flex items-center justify-center rounded-full border text-[10px] font-semibold transition-[transform,background-color,color,border-color] duration-150',
-      'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+      'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB]',
       selected.includes(id)
-        ? 'border-ink bg-ink text-white shadow-md scale-105'
-        : 'border-line bg-white/90 text-ink-secondary hover:border-ink/40 hover:bg-white',
+        ? 'border-[#2460DB] bg-[#2460DB] text-white shadow-md scale-105'
+        : 'border-line bg-white/90 text-ink-secondary hover:border-[#2460DB]/40 hover:bg-white',
     ].join(' ');
 
   return (
@@ -131,7 +131,7 @@ export default function EmbroiderySelector({
           className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-colors ${
             hasEmbroidery
               ? 'text-ink-secondary hover:bg-surface-muted'
-              : 'bg-ink text-white'
+              : 'bg-[#2460DB] text-white'
           }`}
         >
           Sin bordado

@@ -386,7 +386,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
               <button
                 type="button"
                 onClick={() => setReloadKey((k) => k + 1)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white dark:bg-white dark:text-zinc-900"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#2460DB] px-5 py-2.5 text-sm font-semibold text-white dark:bg-white dark:text-zinc-900"
               >
                 Reintentar
               </button>
@@ -445,7 +445,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
                 type="button"
                 onClick={loadMore}
                 disabled={isLoadingMore}
-                className="rounded-2xl bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink-secondary active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                className="rounded-2xl bg-[#2460DB] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
               >
                 {isLoadingMore ? 'Cargando…' : 'Ver más productos'}
               </button>

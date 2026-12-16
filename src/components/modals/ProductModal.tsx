@@ -441,7 +441,7 @@ function ModalContent({
                   <div
                     id="inquiry-hint"
                     role="status"
-                    className="mm-in-pop pointer-events-none absolute bottom-full right-0 z-30 mb-2 w-[230px] rounded-2xl bg-ink px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800"
+                    className="mm-in-pop pointer-events-none absolute bottom-full right-0 z-30 mb-2 w-[230px] rounded-2xl bg-[#2460DB] px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800"
                   >
                     <p className="text-[11px] leading-snug">
                       <strong className="font-semibold">Añade a tu lista</strong> y consulta varios
@@ -457,7 +457,7 @@ function ModalContent({
                     </button>
                     <span
                       aria-hidden="true"
-                      className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-ink dark:bg-zinc-800"
+                      className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-[#10244D] dark:bg-zinc-800"
                     />
                   </div>
                 )}

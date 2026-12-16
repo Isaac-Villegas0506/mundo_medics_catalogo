@@ -165,7 +165,7 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
     <>
       {/* Lista en escritorio: misma píldora de siempre, ahora sólo en pantallas amplias */}
       <div className="fixed bottom-5 left-1/2 z-30 hidden w-[calc(100%-1.5rem)] max-w-[420px] -translate-x-1/2 md:block">
-        <div className="mm-in flex items-center gap-2 rounded-full border border-white/10 bg-ink py-1.5 pl-1.5 pr-2 shadow-[0_6px_24px_rgba(0,0,0,0.28)]">
+        <div className="mm-in flex items-center gap-2 rounded-full border border-white/10 bg-[#2460DB] py-1.5 pl-1.5 pr-2 shadow-[0_6px_24px_rgba(0,0,0,0.28)]">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
@@ -203,7 +203,7 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
             role="status"
             className="mm-in-up pointer-events-none absolute bottom-[calc(100%+10px)] right-0 z-10 w-[240px]"
           >
-            <div className="relative rounded-2xl bg-ink px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800">
+            <div className="relative rounded-2xl bg-[#2460DB] px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800">
               <p className="text-[11px] leading-snug">
                 <strong className="font-semibold">Añade a tu lista</strong> y consulta varios
                 productos en <strong className="font-semibold">un solo mensaje</strong>.
@@ -218,7 +218,7 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
               </button>
               <span
                 aria-hidden="true"
-                className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-ink dark:bg-zinc-800"
+                className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-[#10244D] dark:bg-zinc-800"
               />
             </div>
           </div>
@@ -228,7 +228,7 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label={`Ver mi lista: ${items.length} producto${items.length === 1 ? '' : 's'}`}
-          className="mm-in relative flex size-14 items-center justify-center rounded-full border border-white/10 bg-ink text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-transform active:scale-95"
+          className="mm-in relative flex size-14 items-center justify-center rounded-full border border-white/10 bg-[#2460DB] text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-transform active:scale-95"
         >
           <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 300" }} aria-hidden="true">checklist</span>
           <span className="absolute -right-0.5 -top-0.5 flex size-[22px] items-center justify-center rounded-full bg-whatsapp text-[11px] font-bold tabular-nums text-white ring-2 ring-canvas">

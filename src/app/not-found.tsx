@@ -24,7 +24,7 @@ export default function NotFound() {
       <div className="flex flex-col gap-3 sm:flex-row">
         <Link
           href="/"
-          className="rounded-xl bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink-secondary active:scale-[0.98]"
+          className="rounded-xl bg-[#2460DB] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] active:scale-[0.98]"
         >
           Volver al catálogo
         </Link>

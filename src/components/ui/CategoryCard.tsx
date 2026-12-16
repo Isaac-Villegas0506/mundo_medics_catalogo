@@ -51,7 +51,7 @@ export default function CategoryCard({ category, index }: CategoryCardProps) {
       prefetch
       onClick={handleClick}
       aria-busy={isLoading}
-      className="group relative aspect-[3/4] w-full min-w-0 overflow-hidden rounded-[20px] border border-line bg-surface-media transition-transform duration-150 ease-out active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:aspect-[4/5] dark:border-white/10 dark:bg-zinc-800"
+      className="group relative aspect-[3/4] w-full min-w-0 overflow-hidden rounded-[20px] border border-line bg-surface-media transition-transform duration-150 ease-out active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] md:aspect-[4/5] dark:border-white/10 dark:bg-zinc-800"
     >
       {category.image_url ? (
         <Image

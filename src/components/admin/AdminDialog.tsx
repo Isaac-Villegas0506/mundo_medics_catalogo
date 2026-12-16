@@ -23,10 +23,10 @@ interface AdminDialogProps {
 }
 
 const VARIANT_STYLE: Record<Variant, { icon: string; ring: string; iconColor: string }> = {
-  success: { icon: 'check_circle', ring: 'bg-[#eef7ee]', iconColor: 'text-[#2e7d32]' },
-  error: { icon: 'error', ring: 'bg-[#fdf3f3]', iconColor: 'text-[#c62828]' },
-  warning: { icon: 'warning', ring: 'bg-[#fff8e1]', iconColor: 'text-[#f57f17]' },
-  confirm: { icon: 'delete', ring: 'bg-[#fdf3f3]', iconColor: 'text-[#c62828]' },
+  success: { icon: 'check_circle', ring: 'bg-[#EAF7F1]', iconColor: 'text-[#16A36A]' },
+  error: { icon: 'error', ring: 'bg-[#FDF2F3]', iconColor: 'text-[#DC4B55]' },
+  warning: { icon: 'warning', ring: 'bg-[#FFF8E6]', iconColor: 'text-[#D99A26]' },
+  confirm: { icon: 'delete', ring: 'bg-[#FDF2F3]', iconColor: 'text-[#DC4B55]' },
 };
 
 /**
@@ -106,7 +106,7 @@ function AdminDialogContent({
               type="button"
               onClick={handleClose}
               aria-label="Cerrar aviso"
-              className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-full text-[#888] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a] active:scale-90"
+              className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-full text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D] active:scale-90"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
             </button>
@@ -119,12 +119,12 @@ function AdminDialogContent({
               </span>
             </div>
 
-            <h3 id="admin-dialog-title" className="mb-2 text-lg font-semibold text-[#1a1a1a]">
+            <h3 id="admin-dialog-title" className="mb-2 text-lg font-semibold text-[#10244D]">
               {title}
             </h3>
 
             {children && (
-              <div className="mb-6 text-sm leading-relaxed text-[#777]">{children}</div>
+              <div className="mb-6 text-sm leading-relaxed text-[#7B879B]">{children}</div>
             )}
 
             {!children && <div className="mb-6" />}
@@ -134,7 +134,7 @@ function AdminDialogContent({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="flex-1 rounded-2xl bg-[#f2f2f0] py-3 text-sm font-semibold text-[#1a1a1a] transition-colors hover:bg-[#e8e8e4] active:scale-[0.98]"
+                  className="flex-1 rounded-2xl bg-[#F0F4FC] py-3 text-sm font-semibold text-[#10244D] transition-colors hover:bg-[#E5EAF5] active:scale-[0.98]"
                 >
                   {cancelLabel}
                 </button>
@@ -145,7 +145,7 @@ function AdminDialogContent({
                 onClick={onConfirm}
                 disabled={confirmDisabled}
                 className={`flex-1 rounded-2xl py-3 text-sm font-semibold text-white transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
-                  variant === 'success' ? 'bg-[#1a1a1a] hover:bg-[#333]' : 'bg-[#c62828] hover:bg-[#a01f1f]'
+                  variant === 'success' ? 'bg-[#2460DB] hover:bg-[#1D4ED8]' : 'bg-[#DC4B55] hover:bg-[#C03A45]'
                 }`}
               >
                 {confirmLabel}

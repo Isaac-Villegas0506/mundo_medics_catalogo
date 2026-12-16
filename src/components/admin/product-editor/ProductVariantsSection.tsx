@@ -41,11 +41,11 @@ export default function ProductVariantsSection({
 
   return (
     <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-      <h3 className="mb-5 font-semibold text-[#1a1a1a]">Variantes</h3>
+      <h3 className="mb-5 font-semibold text-[#10244D]">Variantes</h3>
 
       <div className="flex flex-col gap-6">
         <div>
-          <label className="mb-3 block text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
+          <label className="mb-3 block text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
             Tallas Disponibles
           </label>
           <div className="flex flex-wrap gap-2">
@@ -59,8 +59,8 @@ export default function ProductVariantsSection({
                   aria-pressed={active}
                   className={`h-10 w-12 rounded-xl text-sm font-semibold transition-all ${
                     active
-                      ? 'bg-[#1a1a1a] text-white shadow-sm'
-                      : 'bg-[#f4f2f0] text-[#555] hover:bg-[#eceae6]'
+                      ? 'bg-[#2460DB] text-white shadow-sm'
+                      : 'bg-[#F0F4FC] text-[#465775] hover:bg-[#E8ECF4]'
                   }`}
                 >
                   {size}
@@ -71,10 +71,10 @@ export default function ProductVariantsSection({
         </div>
 
         <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
+          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
             Variantes de color
           </label>
-          <p className="mb-3 text-[11px] leading-relaxed text-[#999]">
+          <p className="mb-3 text-[11px] leading-relaxed text-[#AAB3C2]">
             Añade un tono, ponle nombre y sube la foto de la prenda en ese color.
           </p>
 
@@ -85,7 +85,7 @@ export default function ProductVariantsSection({
                 return (
                   <div
                     key={v.hex}
-                    className="flex items-center gap-2.5 rounded-2xl border border-[#ece9e2] bg-white p-2.5"
+                    className="flex items-center gap-2.5 rounded-2xl border border-[#E5EAF5] bg-white p-2.5"
                   >
                     <span
                       className="size-9 shrink-0 rounded-full border border-black/10 shadow-sm"
@@ -95,7 +95,7 @@ export default function ProductVariantsSection({
 
                     {v.image ? (
                       <div className="relative shrink-0">
-                        <div className="relative size-9 overflow-hidden rounded-lg border border-black/5 bg-[#f4f2f0]">
+                        <div className="relative size-9 overflow-hidden rounded-lg border border-black/5 bg-[#F0F4FC]">
                           <Image src={v.image} alt={`Color ${v.name}`} fill sizes="36px" className="object-cover" />
                         </div>
                         <button
@@ -111,7 +111,7 @@ export default function ProductVariantsSection({
                       </div>
                     ) : (
                       <label
-                        className={`flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#f4f2f0] px-2 text-[11px] font-medium text-[#666] transition-colors hover:bg-[#eceae6] ${
+                        className={`flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#F0F4FC] px-2 text-[11px] font-medium text-[#465775] transition-colors hover:bg-[#E8ECF4] ${
                           isUploading ? 'pointer-events-none opacity-60' : ''
                         }`}
                         title="Añadir foto de este color"
@@ -128,7 +128,7 @@ export default function ProductVariantsSection({
                           }}
                         />
                         {isUploading ? (
-                          <span className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-[#bbb] border-t-[#555]" />
+                          <span className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-[#AAB3C2] border-t-[#465775]" />
                         ) : (
                           <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                             add_photo_alternate
@@ -143,14 +143,14 @@ export default function ProductVariantsSection({
                       value={v.name}
                       onChange={(e) => onRenameColorVariant(v.hex, e.target.value)}
                       placeholder="Nombre del color"
-                      className="min-w-0 flex-1 rounded-lg border border-transparent bg-[#f8f8f6] px-2.5 py-2 text-[13px] text-[#1a1a1a] outline-none transition-colors focus:border-black/10 focus:bg-white"
+                      className="min-w-0 flex-1 rounded-lg border border-transparent bg-[#F5F7FC] px-2.5 py-2 text-[13px] text-[#10244D] outline-none transition-colors focus:border-black/10 focus:bg-white"
                     />
 
                     <button
                       type="button"
                       onClick={() => onRemoveColorVariant(v.hex)}
                       aria-label={`Quitar ${v.name || v.hex}`}
-                      className="flex size-8 shrink-0 items-center justify-center rounded-full text-[#bbb] transition-colors hover:bg-[#fdf3f3] hover:text-[#c62828]"
+                      className="flex size-8 shrink-0 items-center justify-center rounded-full text-[#AAB3C2] transition-colors hover:bg-[#FDF2F3] hover:text-[#DC4B55]"
                     >
                       <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                         delete
@@ -163,12 +163,12 @@ export default function ProductVariantsSection({
           )}
 
           {colorVariants.length === 0 && (
-            <p className="mb-3 rounded-xl bg-[#f8f8f6] px-3 py-2.5 text-[12px] text-[#999]">
+            <p className="mb-3 rounded-xl bg-[#F5F7FC] px-3 py-2.5 text-[12px] text-[#AAB3C2]">
               Aún no hay variantes. Añade la primera abajo.
             </p>
           )}
 
-          <div className="rounded-2xl border border-dashed border-[#ddd8d0] bg-[#fcfcfb] p-3">
+          <div className="rounded-2xl border border-dashed border-[#DCE3F08d0] bg-[#F5F7FC] p-3">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-black/10 shadow-sm">
                 <div className="absolute inset-0" style={{ backgroundColor: newColorHex }} />
@@ -188,7 +188,7 @@ export default function ProductVariantsSection({
                 onChange={(e) => setNewColorHex(e.target.value)}
                 maxLength={7}
                 aria-label="Código hexadecimal"
-                className="w-[92px] shrink-0 rounded-xl bg-white px-3 py-2.5 font-mono text-[13px] uppercase text-[#1a1a1a] outline-none ring-1 ring-[#ece9e2] transition-colors focus:ring-[#1a1a1a]"
+                className="w-[92px] shrink-0 rounded-xl bg-white px-3 py-2.5 font-mono text-[13px] uppercase text-[#10244D] outline-none ring-1 ring-[#E5EAF5] transition-colors focus:ring-[#10244D]"
                 placeholder="#000000"
               />
 
@@ -204,13 +204,13 @@ export default function ProductVariantsSection({
                 }}
                 placeholder="Nombre · ej. Rojo vino"
                 aria-label="Nombre del color"
-                className="min-w-[140px] flex-1 rounded-xl bg-white px-3 py-2.5 text-[13px] text-[#1a1a1a] outline-none ring-1 ring-[#ece9e2] transition-colors focus:ring-[#1a1a1a]"
+                className="min-w-[140px] flex-1 rounded-xl bg-white px-3 py-2.5 text-[13px] text-[#10244D] outline-none ring-1 ring-[#E5EAF5] transition-colors focus:ring-[#10244D]"
               />
 
               <button
                 type="button"
                 onClick={handleAdd}
-                className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1a1a1a] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#333] active:scale-95"
+                className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#2460DB] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] active:scale-95"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   add
@@ -219,7 +219,7 @@ export default function ProductVariantsSection({
               </button>
             </div>
 
-            <p className="mt-2 text-[10px] text-[#aaa]">
+            <p className="mt-2 text-[10px] text-[#AAB3C2]">
               Después de añadirla podrás subir la foto de ese color.
             </p>
           </div>

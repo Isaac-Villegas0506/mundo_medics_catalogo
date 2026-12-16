@@ -182,7 +182,7 @@ export default function AdminPage() {
           <>
             <Link
               href="/admin/products/new"
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-[#1a1a1a] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#333] active:scale-[0.98]"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-[#2460DB] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#1D4ED8] active:scale-[0.98]"
             >
               <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>add</span>
               Nuevo producto
@@ -190,7 +190,7 @@ export default function AdminPage() {
             <Link
               href="/"
               target="_blank"
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#1a1a1a] ring-1 ring-[#ece9e2] transition-all hover:bg-[#f8f8f6] active:scale-[0.98]"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#10244D] ring-1 ring-[#E5EAF5] transition-all hover:bg-[#F5F7FC] active:scale-[0.98]"
             >
               <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>storefront</span>
               Ver tienda
@@ -236,8 +236,8 @@ export default function AdminPage() {
         <section className="lg:col-span-2 rounded-3xl border border-black/5 bg-white p-4 md:p-6">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-[15px] font-semibold text-[#1a1a1a]">Visitas · últimos 14 días</h3>
-              <p className="text-[11px] text-[#6b6b6b] mt-0.5">
+              <h3 className="text-[15px] font-semibold text-[#10244D]">Visitas · últimos 14 días</h3>
+              <p className="text-[11px] text-[#7B879B] mt-0.5">
                 {stats.metricsUnavailable
                   ? 'Requiere aplicar la migración de métricas'
                   : stats.visitsTotal === 0
@@ -245,7 +245,7 @@ export default function AdminPage() {
                   : `${stats.visitsTotal} visitas en 30 días`}
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-[#f4f2f0] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
+            <span className="shrink-0 rounded-full bg-[#F0F4FC] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#7B879B]">
               Real
             </span>
           </div>
@@ -261,17 +261,17 @@ export default function AdminPage() {
               <div className="flex h-[150px] md:h-[180px] items-end gap-1 md:gap-1.5">
                 {chart.map((c, i) => (
                   <div key={i} className="group flex flex-1 flex-col items-center justify-end h-full">
-                    <span className="mb-1 text-[9px] font-semibold text-[#6b6b6b] transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
+                    <span className="mb-1 text-[9px] font-semibold text-[#7B879B] transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
                       {c.visits > 0 ? c.visits : ''}
                     </span>
                     <div
-                      className="w-full rounded-t-md bg-[#1a1a1a] transition-colors group-hover:bg-[#4a4a4a]"
+                      className="w-full rounded-t-md bg-[#2460DB] transition-colors group-hover:bg-[#4a4a4a]"
                       style={{ height: `${Math.max((c.visits / maxVisits) * 100, c.visits > 0 ? 4 : 1)}%` }}
                     />
                   </div>
                 ))}
               </div>
-              <div className="mt-2 flex justify-between text-[9px] text-[#aaa]">
+              <div className="mt-2 flex justify-between text-[9px] text-[#AAB3C2]">
                 <span>{chart[0]?.label}</span>
                 <span>{chart[chart.length - 1]?.label}</span>
               </div>
@@ -281,23 +281,23 @@ export default function AdminPage() {
 
         {/* Estado del catálogo */}
         <section className="rounded-3xl border border-black/5 bg-white p-4 md:p-6">
-          <h3 className="mb-4 text-[15px] font-semibold text-[#1a1a1a]">Estado del catálogo</h3>
+          <h3 className="mb-4 text-[15px] font-semibold text-[#10244D]">Estado del catálogo</h3>
 
           <div className="flex flex-col gap-3">
-            <ProgressRow label="Publicados" value={stats.activeProducts} total={stats.totalProducts} color="#2e7d32" />
-            <ProgressRow label="Ocultos" value={stats.inactiveProducts} total={stats.totalProducts} color="#f57f17" />
+            <ProgressRow label="Publicados" value={stats.activeProducts} total={stats.totalProducts} color="#16A36A" />
+            <ProgressRow label="Ocultos" value={stats.inactiveProducts} total={stats.totalProducts} color="#D99A26" />
           </div>
 
-          <div className="mt-5 border-t border-[#ece9e2] pt-4">
+          <div className="mt-5 border-t border-[#E5EAF5] pt-4">
             <div className="flex items-baseline justify-between">
-              <span className="text-[12px] text-[#6b6b6b]">Total de productos</span>
-              <span className="text-[20px] font-semibold tabular-nums text-[#1a1a1a]">{stats.totalProducts}</span>
+              <span className="text-[12px] text-[#7B879B]">Total de productos</span>
+              <span className="text-[20px] font-semibold tabular-nums text-[#10244D]">{stats.totalProducts}</span>
             </div>
           </div>
 
           <Link
             href="/admin/products"
-            className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-[#f4f2f0] py-2.5 text-[12px] font-semibold text-[#1a1a1a] transition-colors hover:bg-[#eceae6]"
+            className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-[#F0F4FC] py-2.5 text-[12px] font-semibold text-[#10244D] transition-colors hover:bg-[#E8ECF4]"
           >
             Administrar productos
             <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
@@ -309,8 +309,8 @@ export default function AdminPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
         <section className="rounded-3xl border border-black/5 bg-white p-4 md:p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-[15px] font-semibold text-[#1a1a1a]">Productos más vistos</h3>
-            <span className="material-symbols-outlined text-[18px] text-[#bbb]">trending_up</span>
+            <h3 className="text-[15px] font-semibold text-[#10244D]">Productos más vistos</h3>
+            <span className="material-symbols-outlined text-[18px] text-[#AAB3C2]">trending_up</span>
           </div>
 
           {stats.topProducts.length === 0 ? (
@@ -328,23 +328,23 @@ export default function AdminPage() {
                 <li key={p.id}>
                   <Link
                     href={`/admin/products/${p.id}`}
-                    className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-[#f8f8f6]"
+                    className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-[#F5F7FC]"
                   >
-                    <span className="w-4 shrink-0 text-center text-[12px] font-bold tabular-nums text-[#bbb]">
+                    <span className="w-4 shrink-0 text-center text-[12px] font-bold tabular-nums text-[#AAB3C2]">
                       {i + 1}
                     </span>
-                    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#f4f2f0]">
+                    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#F0F4FC]">
                       {p.image_url ? (
                         <Image src={p.image_url} alt={p.name} width={40} height={40} className="size-full object-cover" />
                       ) : (
-                        <span className="material-symbols-outlined text-[16px] text-[#bbb]">image</span>
+                        <span className="material-symbols-outlined text-[16px] text-[#AAB3C2]">image</span>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium text-[#1a1a1a]">{p.name}</p>
-                      <p className="truncate text-[11px] text-[#6b6b6b]">{p.category || 'General'}</p>
+                      <p className="truncate text-[13px] font-medium text-[#10244D]">{p.name}</p>
+                      <p className="truncate text-[11px] text-[#7B879B]">{p.category || 'General'}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-[#f4f2f0] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#555]">
+                    <span className="shrink-0 rounded-full bg-[#F0F4FC] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#465775]">
                       {p.views}
                     </span>
                   </Link>
@@ -356,8 +356,8 @@ export default function AdminPage() {
 
         <section className="rounded-3xl border border-black/5 bg-white p-4 md:p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-[15px] font-semibold text-[#1a1a1a]">Actividad reciente</h3>
-            <span className="material-symbols-outlined text-[18px] text-[#bbb]">history</span>
+            <h3 className="text-[15px] font-semibold text-[#10244D]">Actividad reciente</h3>
+            <span className="material-symbols-outlined text-[18px] text-[#AAB3C2]">history</span>
           </div>
 
           {stats.activity.length === 0 ? (
@@ -371,14 +371,14 @@ export default function AdminPage() {
             <ul className="flex flex-col gap-1">
               {stats.activity.map((a) => (
                 <li key={a.id} className="flex items-start gap-2.5 rounded-xl px-2 py-2">
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#1a1a1a]" />
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#2460DB]" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] leading-snug text-[#1a1a1a]">
+                    <p className="text-[12px] leading-snug text-[#10244D]">
                       <span className="font-semibold">{ACTION_LABEL[a.action] || a.action}</span>{' '}
                       {ENTITY_LABEL[a.entity] || a.entity}
-                      {a.entity_name ? <span className="text-[#6b6b6b]"> · {a.entity_name}</span> : null}
+                      {a.entity_name ? <span className="text-[#7B879B]"> · {a.entity_name}</span> : null}
                     </p>
-                    <p className="text-[10px] text-[#aaa]">{timeAgo(a.created_at)}</p>
+                    <p className="text-[10px] text-[#AAB3C2]">{timeAgo(a.created_at)}</p>
                   </div>
                 </li>
               ))}
@@ -408,9 +408,9 @@ function StatCard({
   muted?: boolean;
 }) {
   const accentBg =
-    accent === 'green' ? 'bg-[#eef7ee] text-[#2e7d32]'
-    : accent === 'amber' ? 'bg-[#fff8e1] text-[#8a5a00]'
-    : 'bg-[#f4f2f0] text-[#555]';
+    accent === 'green' ? 'bg-[#EAF7F1] text-[#16A36A]'
+    : accent === 'amber' ? 'bg-[#FFF8E6] text-[#B07A1E]'
+    : 'bg-[#F0F4FC] text-[#465775]';
 
   return (
     <div className="rounded-2xl border border-black/5 bg-white p-3.5 md:p-5">
@@ -421,11 +421,11 @@ function StatCard({
           </span>
         </span>
       </div>
-      <p className="text-[22px] md:text-[28px] font-semibold leading-none tabular-nums text-[#1a1a1a]">
+      <p className="text-[22px] md:text-[28px] font-semibold leading-none tabular-nums text-[#10244D]">
         {muted ? '—' : value}
       </p>
-      <p className="mt-1.5 text-[11px] md:text-[12px] font-medium text-[#1a1a1a]">{label}</p>
-      {hint && <p className="mt-0.5 text-[10px] md:text-[11px] text-[#6b6b6b]">{hint}</p>}
+      <p className="mt-1.5 text-[11px] md:text-[12px] font-medium text-[#10244D]">{label}</p>
+      {hint && <p className="mt-0.5 text-[10px] md:text-[11px] text-[#7B879B]">{hint}</p>}
     </div>
   );
 }
@@ -435,9 +435,9 @@ function ProgressRow({ label, value, total, color }: { label: string; value: num
   return (
     <div>
       <div className="mb-1 flex items-baseline justify-between">
-        <span className="text-[12px] text-[#555]">{label}</span>
-        <span className="text-[12px] font-semibold tabular-nums text-[#1a1a1a]">
-          {value} <span className="font-normal text-[#aaa]">({pct}%)</span>
+        <span className="text-[12px] text-[#465775]">{label}</span>
+        <span className="text-[12px] font-semibold tabular-nums text-[#10244D]">
+          {value} <span className="font-normal text-[#AAB3C2]">({pct}%)</span>
         </span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f0eeeb]">
@@ -463,9 +463,9 @@ function EmptyBlock({
 }) {
   return (
     <div className={`flex flex-col items-center justify-center text-center ${compact ? 'py-8' : 'py-12'}`}>
-      <span className="material-symbols-outlined mb-2 text-[28px] text-[#ddd]">{icon}</span>
-      <p className="text-[12px] font-medium text-[#6b6b6b]">{title}</p>
-      <p className="mt-0.5 max-w-[240px] text-[11px] leading-relaxed text-[#aaa]">{text}</p>
+      <span className="material-symbols-outlined mb-2 text-[28px] text-[#DCE3F0]">{icon}</span>
+      <p className="text-[12px] font-medium text-[#7B879B]">{title}</p>
+      <p className="mt-0.5 max-w-[240px] text-[11px] leading-relaxed text-[#AAB3C2]">{text}</p>
     </div>
   );
 }

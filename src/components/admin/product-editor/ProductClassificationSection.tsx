@@ -53,18 +53,18 @@ export default function ProductClassificationSection({
 
   return (
     <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-      <h3 className="mb-1 font-semibold text-[#1a1a1a]">Clasificación</h3>
-      <p className="mb-4 text-xs text-[#6b6b6b]">
+      <h3 className="mb-1 font-semibold text-[#10244D]">Clasificación</h3>
+      <p className="mb-4 text-xs text-[#7B879B]">
         Público objetivo, universidad y carreras. Ningún campo es obligatorio: un
         producto general puede quedarse sin universidad.
       </p>
 
       {/* Público objetivo: clasificación obligatoria, no una etiqueta */}
       <fieldset className="mb-5">
-        <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
-          Público objetivo <span className="text-[#c62828]">*</span>
+        <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
+          Público objetivo <span className="text-[#DC4B55]">*</span>
         </legend>
-        <p className="mb-2.5 text-[11px] text-[#6b6b6b]">
+        <p className="mb-2.5 text-[11px] text-[#7B879B]">
           ¿Para quién es la prenda? Es una clasificación del producto, no una
           etiqueta: el cliente la usa para filtrar en el catálogo.
         </p>
@@ -77,8 +77,8 @@ export default function ProductClassificationSection({
               aria-pressed={audience === option}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 audience === option
-                  ? 'bg-[#1a1a1a] text-white'
-                  : 'bg-[#f4f2f0] text-[#555] hover:bg-[#eceae6]'
+                  ? 'bg-[#2460DB] text-white'
+                  : 'bg-[#F0F4FC] text-[#465775] hover:bg-[#E8ECF4]'
               }`}
             >
               {option}
@@ -86,7 +86,7 @@ export default function ProductClassificationSection({
           ))}
         </div>
         {!audience && (
-          <p className="mt-2 text-[11px] font-medium text-[#c62828]">
+          <p className="mt-2 text-[11px] font-medium text-[#DC4B55]">
             Elige Hombre, Mujer o Unisex antes de guardar.
           </p>
         )}
@@ -94,13 +94,13 @@ export default function ProductClassificationSection({
 
       {/* Universidad */}
       <div className="mb-5">
-        <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
+        <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
           Universidad
         </label>
         <select
           value={universityId}
           onChange={(e) => onUniversityChange(e.target.value)}
-          className="w-full rounded-xl border border-transparent bg-[#f8f8f6] px-4 py-2.5 text-sm text-[#1a1a1a] outline-none transition-all focus:border-black/10 focus:bg-white"
+          className="w-full rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-2.5 text-sm text-[#10244D] outline-none transition-all focus:border-black/10 focus:bg-white"
         >
           <option value="">Producto general (sin universidad)</option>
           {universities.map((u) => (
@@ -110,7 +110,7 @@ export default function ProductClassificationSection({
           ))}
         </select>
         {!universityId && (
-          <p className="mt-1.5 text-[11px] text-[#6b6b6b]">
+          <p className="mt-1.5 text-[11px] text-[#7B879B]">
             Producto general: aparecerá en las categorías que elijas, sin filtro de
             universidad.
           </p>
@@ -120,7 +120,7 @@ export default function ProductClassificationSection({
       {/* Carreras: solo si hay universidad o si existen carreras genéricas */}
       {availableCareers.length > 0 && (
         <div>
-          <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
+          <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
             Carreras profesionales
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -134,8 +134,8 @@ export default function ProductClassificationSection({
                   aria-pressed={active}
                   className={`rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                     active
-                      ? 'bg-[#1a1a1a] text-white'
-                      : 'bg-[#f4f2f0] text-[#555] hover:bg-[#eceae6]'
+                      ? 'bg-[#2460DB] text-white'
+                      : 'bg-[#F0F4FC] text-[#465775] hover:bg-[#E8ECF4]'
                   }`}
                 >
                   {career.name}
@@ -147,7 +147,7 @@ export default function ProductClassificationSection({
             })}
           </div>
           {careerIds.length > 0 && (
-            <p className="mt-2 text-[11px] text-[#6b6b6b]">
+            <p className="mt-2 text-[11px] text-[#7B879B]">
               {careerIds.length} carrera{careerIds.length === 1 ? '' : 's'} seleccionada
               {careerIds.length === 1 ? '' : 's'}.
             </p>

@@ -186,7 +186,7 @@ export default function UniversitiesPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <span className="text-sm text-[#6b6b6b]">Cargando universidades…</span>
+        <span className="text-sm text-[#7B879B]">Cargando universidades…</span>
       </div>
     );
   }
@@ -226,16 +226,16 @@ export default function UniversitiesPage() {
                 key={uni.id}
                 className={`rounded-2xl border p-3 transition-colors ${
                   selectedUniversity === uni.id
-                    ? 'border-[#1a1a1a] bg-[#f8f8f6]'
+                    ? 'border-[#10244D] bg-[#F5F7FC]'
                     : 'border-black/5 bg-white'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-black/5 bg-[#f4f2f0]">
+                  <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-black/5 bg-[#F0F4FC]">
                     {uni.logo_url ? (
                       <Image src={uni.logo_url} alt={`Logo ${uni.name}`} fill sizes="40px" className="object-contain" />
                     ) : (
-                      <span className="flex size-full items-center justify-center text-[9px] text-[#aaa]">
+                      <span className="flex size-full items-center justify-center text-[9px] text-[#AAB3C2]">
                         Sin logo
                       </span>
                     )}
@@ -246,13 +246,13 @@ export default function UniversitiesPage() {
                     onClick={() => setSelectedUniversity(uni.id)}
                     className="min-w-0 flex-1 text-left"
                   >
-                    <p className="truncate text-sm font-semibold text-[#1a1a1a]">
+                    <p className="truncate text-sm font-semibold text-[#10244D]">
                       {uni.short_name || uni.name}
                     </p>
-                    <p className="truncate text-[11px] text-[#6b6b6b]">{uni.name}</p>
+                    <p className="truncate text-[11px] text-[#7B879B]">{uni.name}</p>
                   </button>
 
-                  <label className="cursor-pointer rounded-lg bg-[#f4f2f0] px-2 py-1 text-[10px] font-semibold text-[#555] hover:bg-[#eceae6]">
+                  <label className="cursor-pointer rounded-lg bg-[#F0F4FC] px-2 py-1 text-[10px] font-semibold text-[#465775] hover:bg-[#E8ECF4]">
                     {uploadingLogo ? '…' : 'Logo'}
                     <input
                       type="file"
@@ -293,11 +293,11 @@ export default function UniversitiesPage() {
         {/* ── Carreras ──────────────────────────────────────────────────── */}
         <AdminCard>
           <div className="mb-4 flex items-center justify-between gap-2">
-            <h2 className="font-semibold text-[#1a1a1a]">Carreras</h2>
+            <h2 className="font-semibold text-[#10244D]">Carreras</h2>
             <select
               value={selectedUniversity ?? ''}
               onChange={(e) => setSelectedUniversity(e.target.value || null)}
-              className="rounded-xl border border-transparent bg-[#f8f8f6] px-3 py-2 text-xs outline-none focus:border-black/10 focus:bg-white"
+              className="rounded-xl border border-transparent bg-[#F5F7FC] px-3 py-2 text-xs outline-none focus:border-black/10 focus:bg-white"
             >
               <option value="">Sin universidad (general)</option>
               {universities.map((u) => (
@@ -329,14 +329,14 @@ export default function UniversitiesPage() {
                 key={career.id}
                 className="flex items-center justify-between gap-2 rounded-xl border border-black/5 px-3 py-2"
               >
-                <span className="min-w-0 flex-1 truncate text-sm text-[#1a1a1a]">
+                <span className="min-w-0 flex-1 truncate text-sm text-[#10244D]">
                   {career.name}
                 </span>
                 <button
                   type="button"
                   onClick={() => deleteCareer(career)}
                   aria-label={`Eliminar ${career.name}`}
-                  className="shrink-0 rounded-lg px-2 py-1 text-[10px] font-semibold text-[#c62828] hover:bg-[#fdeaea]"
+                  className="shrink-0 rounded-lg px-2 py-1 text-[10px] font-semibold text-[#DC4B55] hover:bg-[#fdeaea]"
                 >
                   Eliminar
                 </button>
@@ -365,7 +365,7 @@ export default function UniversitiesPage() {
           onConfirm={() => setDialog(null)}
           onCancel={() => setDialog(null)}
         >
-          <p className="text-sm text-[#6b6b6b]">{dialog.body}</p>
+          <p className="text-sm text-[#7B879B]">{dialog.body}</p>
         </AdminDialog>
       )}
     </div>

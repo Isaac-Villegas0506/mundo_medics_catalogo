@@ -189,7 +189,7 @@ export default function FavoritesPage() {
                   setIsLoading(true);
                   setReloadKey((k) => k + 1);
                 }}
-                className="rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white"
+                className="rounded-xl bg-[#2460DB] px-5 py-2.5 text-sm font-semibold text-white"
               >
                 Reintentar
               </button>
@@ -214,7 +214,7 @@ export default function FavoritesPage() {
               {!normalizedQuery && (
                 <Link
                   href="/"
-                  className="mm-tap mt-5 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ink px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-ink-secondary active:scale-[0.98] dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                  className="mm-tap mt-5 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#2460DB] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] active:scale-[0.98] dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                 >
                   Explorar catálogo
                 </Link>

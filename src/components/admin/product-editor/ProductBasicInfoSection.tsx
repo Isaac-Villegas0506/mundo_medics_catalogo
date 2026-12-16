@@ -29,43 +29,43 @@ export default function ProductBasicInfoSection({
 }: ProductBasicInfoSectionProps) {
   return (
     <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-      <h3 className="mb-5 font-semibold text-[#1a1a1a]">Información General</h3>
+      <h3 className="mb-5 font-semibold text-[#10244D]">Información General</h3>
 
       <div className="flex flex-col gap-4">
         <div>
-          <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
+          <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
             Nombre del producto
           </label>
           <input
             type="text"
             value={name}
             onChange={(e) => onNameChange(e.target.value)}
-            className="w-full rounded-xl border border-transparent bg-[#f8f8f6] px-4 py-3 text-sm text-[#1a1a1a] outline-none transition-all focus:border-black/10 focus:bg-white"
+            className="w-full rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 text-sm text-[#10244D] outline-none transition-all focus:border-black/10 focus:bg-white"
             placeholder="Ej. Bata Premium Elite"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
+            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
               Código Interno (SKU)
             </label>
             <input
               type="text"
               value={internalCode}
               onChange={(e) => onInternalCodeChange(e.target.value)}
-              className="w-full rounded-xl border border-transparent bg-[#f8f8f6] px-4 py-3 font-mono text-sm text-[#1a1a1a] outline-none transition-all focus:border-black/10 focus:bg-white"
+              className="w-full rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 font-mono text-sm text-[#10244D] outline-none transition-all focus:border-black/10 focus:bg-white"
               placeholder="SKU-123"
             />
           </div>
           <div>
-            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
+            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
               Categoría
             </label>
             <select
               value={category}
               onChange={(e) => onCategoryChange(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-transparent bg-[#f8f8f6] px-4 py-3 text-sm text-[#1a1a1a] outline-none transition-all focus:border-black/10 focus:bg-white"
+              className="w-full appearance-none rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 text-sm text-[#10244D] outline-none transition-all focus:border-black/10 focus:bg-white"
             >
               <option value="">Seleccionar...</option>
               {categories.map((cat) => (
@@ -79,12 +79,12 @@ export default function ProductBasicInfoSection({
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#aaa]">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
               Descripción
             </label>
             <span
               className={`text-[10px] font-medium ${
-                description.length >= 70 ? 'text-red-400' : 'text-[#aaa]'
+                description.length >= 70 ? 'text-red-400' : 'text-[#AAB3C2]'
               }`}
             >
               {description.length}/70
@@ -95,7 +95,7 @@ export default function ProductBasicInfoSection({
             onChange={(e) => onDescriptionChange(e.target.value)}
             maxLength={70}
             rows={4}
-            className="w-full resize-none rounded-xl border border-transparent bg-[#f8f8f6] px-4 py-3 text-sm text-[#1a1a1a] outline-none transition-all focus:border-black/10 focus:bg-white"
+            className="w-full resize-none rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 text-sm text-[#10244D] outline-none transition-all focus:border-black/10 focus:bg-white"
             placeholder="Describe las características principales..."
           />
         </div>

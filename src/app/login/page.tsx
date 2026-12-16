@@ -83,7 +83,7 @@ export default function LoginPage() {
       >
         {/* Brand Header Inside Card */}
         <div className="mb-6 flex w-full flex-col items-center">
-          <div className="mb-3 flex h-12 w-12 rotate-3 items-center justify-center rounded-2xl bg-ink shadow-md">
+          <div className="mb-3 flex h-12 w-12 rotate-3 items-center justify-center rounded-2xl bg-[#2460DB] shadow-md">
             <span className="material-symbols-outlined text-[24px] text-white" style={{ fontVariationSettings: "'wght' 300" }} aria-hidden="true">
               medical_services
             </span>
@@ -125,7 +125,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => switchMode('login')}
-              className="w-full rounded-2xl bg-ink py-4 text-sm font-semibold text-white transition-colors hover:bg-ink-secondary"
+              className="w-full rounded-2xl bg-[#2460DB] py-4 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
             >
               Volver a iniciar sesión
             </button>
@@ -209,7 +209,7 @@ export default function LoginPage() {
             <button
               disabled={loading}
               className={`mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-sm font-semibold shadow-[0_4px_20px_rgba(0,0,0,0.08)] transition-colors ${
-                loading ? 'cursor-wait bg-ink-secondary text-white/80' : 'bg-ink text-white hover:bg-ink-secondary'
+                loading ? 'cursor-wait bg-ink-secondary text-white/80' : 'bg-[#2460DB] text-white hover:bg-[#1D4ED8]'
               }`}
               type="submit"
             >

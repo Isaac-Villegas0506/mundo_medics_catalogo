@@ -160,7 +160,7 @@ miniaturas, para que la foto nunca quede recortada por el pie. */
   <div
     id="embroidery-hint"
     role="status"
-    className="mm-in-pop absolute bottom-full right-3 z-30 mb-2 w-[230px] rounded-2xl bg-ink px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800"
+    className="mm-in-pop absolute bottom-full right-3 z-30 mb-2 w-[230px] rounded-2xl bg-[#2460DB] px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800"
   >
     <p className="text-[11px] leading-snug">
       Las fotos con <strong className="font-semibold">marco dorado</strong> muestran la prenda
@@ -176,7 +176,7 @@ miniaturas, para que la foto nunca quede recortada por el pie. */
     </button>
     <span
       aria-hidden="true"
-      className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-ink dark:bg-zinc-800"
+      className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-[#10244D] dark:bg-zinc-800"
     />
   </div>
 )}
@@ -209,7 +209,7 @@ aria-label="Miniaturas del producto"
               ? 'border-[#c9a227] ring-2 ring-[#c9a227]/35 ring-offset-1 ring-offset-surface dark:ring-offset-zinc-900'
               : 'border-[#c9a227] ring-1 ring-[#c9a227]/25'
             : active
-              ? 'border-ink dark:border-zinc-100'
+              ? 'border-[#2460DB] dark:border-zinc-100'
               : 'border-transparent ring-1 ring-line hover:border-line-strong dark:ring-white/10 dark:hover:border-white/25',
         ].join(' ')}
       >

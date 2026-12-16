@@ -146,7 +146,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
                   onChange={handleSearchChange}
                   placeholder="Buscar prendas…"
                   autoComplete="off"
-                  className="h-10 w-full rounded-xl border border-line bg-surface pl-10 pr-9 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted hover:border-line-strong focus:border-ink-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-search-cancel-button]:appearance-none"
+                  className="h-10 w-full rounded-xl border border-line bg-surface pl-10 pr-9 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted hover:border-line-strong focus:border-ink-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] [&::-webkit-search-cancel-button]:appearance-none"
                 />
                 {searchValue && (
                   <button
@@ -208,7 +208,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
               placeholder="Buscar prendas, colores, categorías…"
               autoComplete="off"
               enterKeyHint="search"
-              className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-ink-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-search-cancel-button]:appearance-none"
+              className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-ink-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] [&::-webkit-search-cancel-button]:appearance-none"
             />
           </div>
         </div>

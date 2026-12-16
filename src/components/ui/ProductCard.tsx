@@ -136,7 +136,7 @@ function CatalogProductCard({
           onClick={(event) => onToggleFavorite(event, product.id)}
           aria-label={isFavorite ? 'Quitar de guardados' : 'Guardar producto'}
           aria-pressed={isFavorite}
-          className="absolute right-1.5 top-1.5 z-20 flex size-11 items-center justify-center rounded-full transition-transform active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
+          className="absolute right-1.5 top-1.5 z-20 flex size-11 items-center justify-center rounded-full transition-transform active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB]"
         >
           <span
             className={[
@@ -185,12 +185,12 @@ function CatalogProductCard({
                   aria-label={`Mostrar color ${variant.name}`}
                   aria-pressed={active}
                   title={variant.name}
-                  className="group/color flex size-9 items-center justify-center rounded-full transition-colors hover:bg-surface-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink dark:hover:bg-zinc-800"
+                  className="group/color flex size-9 items-center justify-center rounded-full transition-colors hover:bg-surface-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB] dark:hover:bg-zinc-800"
                 >
                   <span
                     className={`block size-4 rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
                       active
-                        ? 'ring-1 ring-ink ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-950'
+                        ? 'ring-1 ring-[#2460DB] ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-950'
                         : light
                           ? 'ring-1 ring-black/[0.14] dark:ring-white/[0.28]'
                           : ''
@@ -223,9 +223,9 @@ function CatalogProductCard({
                   onClick={() => setSelectedSize(active ? null : size)}
                   aria-pressed={active}
                   aria-label={`Talla ${size}`}
-                  className={`min-h-8 min-w-8 rounded-lg px-2 text-[11px] font-semibold leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink ${
+                  className={`min-h-8 min-w-8 rounded-lg px-2 text-[11px] font-semibold leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB] ${
                     active
-                      ? 'bg-ink text-white dark:bg-white dark:text-zinc-900'
+                      ? 'bg-[#2460DB] text-white dark:bg-white dark:text-zinc-900'
                       : 'bg-surface-control text-ink-secondary hover:bg-surface-hover dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
                   }`}
                 >
@@ -372,7 +372,7 @@ function CompactProductCard({
                       <span
                         className={`block rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
                           active
-                            ? 'ring-1 ring-ink ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-900'
+                            ? 'ring-1 ring-[#2460DB] ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-900'
                             : light
                               ? 'ring-1 ring-black/[0.14] dark:ring-white/[0.28]'
                               : ''

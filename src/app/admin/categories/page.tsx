@@ -268,41 +268,41 @@ export default function AdminCategoriesPage() {
             bajo el header) y en móvil es estático, para que el scroll sea
             natural y nada se monte encima. */}
         <div className="w-full rounded-2xl border border-black/5 bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] md:col-span-1 md:sticky md:top-[72px] md:p-6 lg:top-[80px]">
-          <h3 className="mb-5 text-lg font-semibold text-[#1a1a1a]">
+          <h3 className="mb-5 text-lg font-semibold text-[#10244D]">
             {editingId ? 'Editar Categoría' : 'Nueva Categoría'}
           </h3>
 
           <div className="flex flex-col gap-4 w-full">
             <div className="w-full">
-              <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">Nombre</label>
+              <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">Nombre</label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={e => setFormData({ ...formData, name: e.target.value })}
-                className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="Ej. Accesorios"
               />
             </div>
 
             <div className="w-full">
-              <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">Producto Portada</label>
+              <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">Producto Portada</label>
               
               <div className="flex gap-3 items-center mb-2 w-full">
-                <div className="relative flex h-16 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-[#e8e8e4]">
+                <div className="relative flex h-16 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-[#E5EAF5]">
                   {selectedProduct?.image_url ? (
                     <Image src={selectedProduct.image_url} alt="Vista previa" fill sizes="48px" className="object-cover" />
                   ) : (
-                    <span className="material-symbols-outlined text-[20px] text-[#aaa]">image</span>
+                    <span className="material-symbols-outlined text-[20px] text-[#AAB3C2]">image</span>
                   )}
                 </div>
                 
                 <div className="flex-1 min-w-0 relative">
                   <div 
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="w-full bg-[#f8f8f6] border border-transparent hover:border-black/10 rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all truncate cursor-pointer flex justify-between items-center"
+                    className="w-full bg-[#F5F7FC] border border-transparent hover:border-black/10 rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all truncate cursor-pointer flex justify-between items-center"
                   >
                     <span className="truncate">{selectedProduct ? selectedProduct.name : '-- Sin portada --'}</span>
-                    <span className="material-symbols-outlined text-[18px] text-[#aaa] shrink-0">expand_more</span>
+                    <span className="material-symbols-outlined text-[18px] text-[#AAB3C2] shrink-0">expand_more</span>
                   </div>
 
                   {isDropdownOpen && (
@@ -310,13 +310,13 @@ export default function AdminCategoriesPage() {
                       <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
                       <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-black/5 z-50 overflow-hidden flex flex-col">
                         <div className="p-2 border-b border-black/5 relative">
-                          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[16px] text-[#aaa]">search</span>
+                          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[16px] text-[#AAB3C2]">search</span>
                           <input
                             type="text"
                             value={productSearch}
                             onChange={e => setProductSearch(e.target.value)}
                             placeholder="Buscar..."
-                            className="w-full bg-[#f4f2f0] border-none outline-none rounded-lg pl-9 pr-3 py-2 text-sm focus:bg-[#eceae6] transition-colors"
+                            className="w-full bg-[#F0F4FC] border-none outline-none rounded-lg pl-9 pr-3 py-2 text-sm focus:bg-[#E8ECF4] transition-colors"
                             autoFocus
                           />
                         </div>
@@ -327,7 +327,7 @@ export default function AdminCategoriesPage() {
                               setIsDropdownOpen(false);
                               setProductSearch('');
                             }}
-                            className="px-4 py-2.5 text-sm text-[#555] hover:bg-[#f8f8f6] cursor-pointer transition-colors"
+                            className="px-4 py-2.5 text-sm text-[#465775] hover:bg-[#F5F7FC] cursor-pointer transition-colors"
                           >
                             -- Sin portada --
                           </div>
@@ -339,13 +339,13 @@ export default function AdminCategoriesPage() {
                                 setIsDropdownOpen(false);
                                 setProductSearch('');
                               }}
-                              className="px-4 py-2.5 text-sm text-[#1a1a1a] hover:bg-[#f8f8f6] cursor-pointer transition-colors truncate"
+                              className="px-4 py-2.5 text-sm text-[#10244D] hover:bg-[#F5F7FC] cursor-pointer transition-colors truncate"
                             >
                               {p.name}
                             </div>
                           ))}
                           {products.filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase())).length === 0 && (
-                            <div className="px-4 py-4 text-xs text-center text-[#aaa]">No se encontraron resultados</div>
+                            <div className="px-4 py-4 text-xs text-center text-[#AAB3C2]">No se encontraron resultados</div>
                           )}
                         </div>
                       </div>
@@ -353,7 +353,7 @@ export default function AdminCategoriesPage() {
                   )}
                 </div>
               </div>
-              <p className="text-[10px] text-[#888] mt-1">
+              <p className="text-[10px] text-[#7B879B] mt-1">
                 La imagen principal de este producto será la portada de la categoría en la tienda.
               </p>
             </div>
@@ -362,7 +362,7 @@ export default function AdminCategoriesPage() {
               {editingId && (
                 <button
                   onClick={cancelEdit}
-                  className="flex-1 bg-[#f4f2f0] text-[#555] font-semibold text-sm px-4 py-3 rounded-xl hover:bg-[#eceae6] transition-colors"
+                  className="flex-1 bg-[#F0F4FC] text-[#465775] font-semibold text-sm px-4 py-3 rounded-xl hover:bg-[#E8ECF4] transition-colors"
                 >
                   Cancelar
                 </button>
@@ -370,7 +370,7 @@ export default function AdminCategoriesPage() {
               <button
                 onClick={handleSave}
                 disabled={!formData.name.trim() || saving}
-                className="flex-1 bg-[#1a1a1a] text-white font-semibold text-sm px-4 py-3 rounded-xl hover:bg-[#333] transition-colors disabled:opacity-50"
+                className="flex-1 bg-[#2460DB] text-white font-semibold text-sm px-4 py-3 rounded-xl hover:bg-[#1D4ED8] transition-colors disabled:opacity-50"
               >
                 {saving ? 'Guardando…' : editingId ? 'Actualizar' : 'Crear'}
               </button>
@@ -378,7 +378,7 @@ export default function AdminCategoriesPage() {
 
             {/* Fase 7 (1.10): el error se muestra, no se silencia. */}
             {formError && (
-              <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#fdf3f3] px-3 py-2 text-xs text-[#a33]">
+              <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#FDF2F3] px-3 py-2 text-xs text-[#a33]">
                 <span className="material-symbols-outlined text-[16px] shrink-0">error</span>
                 <span>{formError}</span>
               </p>
@@ -392,8 +392,8 @@ export default function AdminCategoriesPage() {
             que el recuadro de «Nueva categoría» quedara tapado. Cada zona
             maneja su propio scroll donde de verdad hace falta. */}
         <div className="w-full md:col-span-2 rounded-3xl border border-black/5 bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <div className="flex flex-col justify-between gap-3 border-b border-[#ece9e2] bg-[#fcfcfb] p-4 md:flex-row md:items-center md:p-5">
-            <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
+          <div className="flex flex-col justify-between gap-3 border-b border-[#E5EAF5] bg-[#F5F7FC] p-4 md:flex-row md:items-center md:p-5">
+            <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-wider text-[#7B879B]">
               {searchTerm.trim()
                 ? 'Resultados de búsqueda'
                 : `Tus categorías · ${categories.length}`}
@@ -405,7 +405,7 @@ export default function AdminCategoriesPage() {
                 <button
                   onClick={saveOrder}
                   disabled={savingOrder}
-                  className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1a1a1a] px-3.5 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#333] active:scale-95 disabled:opacity-50"
+                  className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#2460DB] px-3.5 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] active:scale-95 disabled:opacity-50"
                 >
                   <span className="material-symbols-outlined text-[15px]">save</span>
                   {savingOrder ? 'Guardando…' : 'Guardar orden'}
@@ -413,13 +413,13 @@ export default function AdminCategoriesPage() {
               )}
 
               <div className="relative w-full md:w-56 md:shrink-0">
-                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-[#aaa]">search</span>
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-[#AAB3C2]">search</span>
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Buscar categoría..."
-                  className="w-full rounded-xl border border-[#ece9e2] bg-white py-2 pl-10 pr-4 text-sm text-[#1a1a1a] shadow-sm outline-none transition-all focus:border-black/10"
+                  className="w-full rounded-xl border border-[#E5EAF5] bg-white py-2 pl-10 pr-4 text-sm text-[#10244D] shadow-sm outline-none transition-all focus:border-black/10"
                 />
               </div>
             </div>
@@ -428,7 +428,7 @@ export default function AdminCategoriesPage() {
           {loading ? (
             <div aria-hidden="true">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 border-b border-[#ece9e2] last:border-none">
+                <div key={i} className="flex items-center gap-4 p-4 border-b border-[#E5EAF5] last:border-none">
                   <div className="h-5 w-5 rounded skeleton-shimmer shrink-0" />
                   <div className="flex-1">
                     <div className="h-3.5 w-2/5 rounded skeleton-shimmer mb-2" />
@@ -439,7 +439,7 @@ export default function AdminCategoriesPage() {
               ))}
             </div>
           ) : categories.length === 0 ? (
-            <div className="p-10 text-center text-[#888]">No hay categorías. Crea una.</div>
+            <div className="p-10 text-center text-[#7B879B]">No hay categorías. Crea una.</div>
           ) : (
             /* Fase 33: se sustituye el arrastre por botones subir/bajar.
                El arrastre en listas largas y en móvil era poco fiable (el dedo
@@ -459,7 +459,7 @@ export default function AdminCategoriesPage() {
                 return (
                   <div
                     key={cat.id}
-                    className="flex items-center justify-between gap-2 border-b border-[#ece9e2] bg-white p-3 transition-colors last:border-none hover:bg-[#fcfcfb] md:p-4"
+                    className="flex items-center justify-between gap-2 border-b border-[#E5EAF5] bg-white p-3 transition-colors last:border-none hover:bg-[#F5F7FC] md:p-4"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       {/* Orden + botones subir/bajar */}
@@ -469,16 +469,16 @@ export default function AdminCategoriesPage() {
                             onClick={() => moveCategory(idx, -1)}
                             disabled={!puedeSubir}
                             aria-label={`Subir ${cat.name}`}
-                            className="flex size-6 items-center justify-center rounded text-[#bbb] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a] disabled:opacity-25 disabled:hover:bg-transparent"
+                            className="flex size-6 items-center justify-center rounded text-[#AAB3C2] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D] disabled:opacity-25 disabled:hover:bg-transparent"
                           >
                             <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
                           </button>
-                          <span className="text-[10px] font-bold tabular-nums text-[#ccc]">{idx + 1}</span>
+                          <span className="text-[10px] font-bold tabular-nums text-[#C3CCDC]">{idx + 1}</span>
                           <button
                             onClick={() => moveCategory(idx, 1)}
                             disabled={!puedeBajar}
                             aria-label={`Bajar ${cat.name}`}
-                            className="flex size-6 items-center justify-center rounded text-[#bbb] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a] disabled:opacity-25 disabled:hover:bg-transparent"
+                            className="flex size-6 items-center justify-center rounded text-[#AAB3C2] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D] disabled:opacity-25 disabled:hover:bg-transparent"
                           >
                             <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
                           </button>
@@ -488,20 +488,20 @@ export default function AdminCategoriesPage() {
                       )}
 
                       {/* Imagen destacada */}
-                      <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#e8e8e4] md:size-11">
+                      <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-[#E5EAF5] md:size-11">
                         {prod?.image_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={prod.image_url} alt={cat.name} className="size-full object-cover" />
                         ) : (
-                          <span className="material-symbols-outlined text-[16px] text-[#aaa]">image</span>
+                          <span className="material-symbols-outlined text-[16px] text-[#AAB3C2]">image</span>
                         )}
                       </div>
 
                       <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold text-[#1a1a1a] md:text-sm">
+                        <p className="truncate text-[13px] font-semibold text-[#10244D] md:text-sm">
                           {cat.name}
                         </p>
-                        <p className="truncate text-[11px] text-[#6b6b6b]">
+                        <p className="truncate text-[11px] text-[#7B879B]">
                           {prod ? prod.name : 'Sin producto destacado'}
                         </p>
                       </div>
@@ -511,7 +511,7 @@ export default function AdminCategoriesPage() {
                       <button
                         onClick={() => startEdit(cat)}
                         aria-label={`Editar ${cat.name}`}
-                        className="flex size-9 items-center justify-center rounded-full text-[#777] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a]"
+                        className="flex size-9 items-center justify-center rounded-full text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D]"
                       >
                         <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>
                           edit
@@ -520,7 +520,7 @@ export default function AdminCategoriesPage() {
                       <button
                         onClick={() => deleteCategory(cat.id)}
                         aria-label={`Eliminar ${cat.name}`}
-                        className="flex size-9 items-center justify-center rounded-full text-[#c62828] transition-colors hover:bg-[#fdf3f3]"
+                        className="flex size-9 items-center justify-center rounded-full text-[#DC4B55] transition-colors hover:bg-[#FDF2F3]"
                       >
                         <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>
                           delete

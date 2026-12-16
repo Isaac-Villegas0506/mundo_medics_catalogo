@@ -35,10 +35,10 @@ interface ProductRow {
 }
 
 const STATUS_META: Record<string, { bg: string; text: string; dot: string }> = {
-  Disponible: { bg: 'bg-[#eef7ee]', text: 'text-[#2e7d32]', dot: 'bg-[#2e7d32]' },
-  Oculto: { bg: 'bg-[#f4f2f0]', text: 'text-[#6b6b6b]', dot: 'bg-[#9e9e9e]' },
-  Agotado: { bg: 'bg-[#fdf3f3]', text: 'text-[#c62828]', dot: 'bg-[#c62828]' },
-  Próximamente: { bg: 'bg-[#fff8e1]', text: 'text-[#8a5a00]', dot: 'bg-[#f57f17]' },
+  Disponible: { bg: 'bg-[#EAF7F1]', text: 'text-[#16A36A]', dot: 'bg-[#16A36A]' },
+  Oculto: { bg: 'bg-[#F0F4FC]', text: 'text-[#7B879B]', dot: 'bg-[#9e9e9e]' },
+  Agotado: { bg: 'bg-[#FDF2F3]', text: 'text-[#DC4B55]', dot: 'bg-[#DC4B55]' },
+  Próximamente: { bg: 'bg-[#FFF8E6]', text: 'text-[#B07A1E]', dot: 'bg-[#D99A26]' },
 };
 
 export default function AdminProductsPage() {
@@ -187,7 +187,7 @@ export default function AdminProductsPage() {
         actions={
           <Link
             href="/admin/products/new"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1a1a1a] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#333] active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2460DB] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#1D4ED8] active:scale-[0.98]"
           >
             <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>
               add
@@ -200,7 +200,7 @@ export default function AdminProductsPage() {
       {/* Buscador y filtros */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-[#aaa]">
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-[#AAB3C2]">
             search
           </span>
           <input
@@ -208,7 +208,7 @@ export default function AdminProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nombre, código o categoría…"
-            className="w-full rounded-xl border border-[#ece9e2] bg-white py-2.5 pl-10 pr-3 text-sm text-[#1a1a1a] outline-none transition-colors focus:border-[#1a1a1a]"
+            className="w-full rounded-xl border border-[#E5EAF5] bg-white py-2.5 pl-10 pr-3 text-sm text-[#10244D] outline-none transition-colors focus:border-[#10244D]"
           />
         </div>
 
@@ -221,7 +221,7 @@ export default function AdminProductsPage() {
                 onClick={() => setStatusFilter(s)}
                 aria-pressed={active}
                 className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-semibold transition-colors ${
-                  active ? 'bg-[#1a1a1a] text-white' : 'bg-white text-[#555] hover:bg-[#f4f2f0]'
+                  active ? 'bg-[#2460DB] text-white' : 'bg-white text-[#465775] hover:bg-[#F0F4FC]'
                 }`}
               >
                 {s}
@@ -246,22 +246,22 @@ export default function AdminProductsPage() {
         </div>
       ) : loadError ? (
         <div className="flex flex-col items-center rounded-2xl border border-black/5 bg-white py-14 text-center">
-          <span className="material-symbols-outlined mb-2 text-[32px] text-[#ddd]">wifi_off</span>
-          <p className="mb-3 text-sm font-medium text-[#555]">No pudimos cargar los productos.</p>
+          <span className="material-symbols-outlined mb-2 text-[32px] text-[#DCE3F0]">wifi_off</span>
+          <p className="mb-3 text-sm font-medium text-[#465775]">No pudimos cargar los productos.</p>
           <button
             onClick={() => { setLoadError(false); fetchProducts(); }}
-            className="rounded-xl bg-[#1a1a1a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#333]"
+            className="rounded-xl bg-[#2460DB] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
           >
             Reintentar
           </button>
         </div>
       ) : visible.length === 0 ? (
         <div className="flex flex-col items-center rounded-2xl border border-black/5 bg-white py-14 text-center">
-          <span className="material-symbols-outlined mb-2 text-[32px] text-[#ddd]">inventory_2</span>
-          <p className="mb-1 text-sm font-medium text-[#555]">
+          <span className="material-symbols-outlined mb-2 text-[32px] text-[#DCE3F0]">inventory_2</span>
+          <p className="mb-1 text-sm font-medium text-[#465775]">
             {products.length === 0 ? 'Aún no hay productos' : 'Ningún producto coincide'}
           </p>
-          <p className="mb-4 max-w-[260px] text-[12px] leading-relaxed text-[#999]">
+          <p className="mb-4 max-w-[260px] text-[12px] leading-relaxed text-[#AAB3C2]">
             {products.length === 0
               ? 'Crea el primero para que aparezca en el catálogo.'
               : 'Prueba con otra búsqueda o cambia el filtro de estado.'}
@@ -269,7 +269,7 @@ export default function AdminProductsPage() {
           {products.length === 0 && (
             <Link
               href="/admin/products/new"
-              className="rounded-xl bg-[#1a1a1a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#333]"
+              className="rounded-xl bg-[#2460DB] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
             >
               Crear producto
             </Link>
@@ -292,7 +292,7 @@ export default function AdminProductsPage() {
                     {/* Foto */}
                     <Link
                       href={`/admin/products/${p.id}`}
-                      className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-[#f4f2f0]"
+                      className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-[#F0F4FC]"
                     >
                       {p.image_url ? (
                         <Image
@@ -304,7 +304,7 @@ export default function AdminProductsPage() {
                         />
                       ) : (
                         <span className="flex size-full items-center justify-center">
-                          <span className="material-symbols-outlined text-[20px] text-[#ccc]">image</span>
+                          <span className="material-symbols-outlined text-[20px] text-[#C3CCDC]">image</span>
                         </span>
                       )}
                     </Link>
@@ -312,12 +312,12 @@ export default function AdminProductsPage() {
                     {/* Datos */}
                     <div className="min-w-0 flex-1">
                       <Link href={`/admin/products/${p.id}`} className="block">
-                        <h3 className="line-clamp-2 text-[14px] font-semibold leading-snug text-[#1a1a1a]">
+                        <h3 className="line-clamp-2 text-[14px] font-semibold leading-snug text-[#10244D]">
                           {p.name}
                         </h3>
                       </Link>
 
-                      <p className="mt-0.5 truncate text-[11px] text-[#6b6b6b]">
+                      <p className="mt-0.5 truncate text-[11px] text-[#7B879B]">
                         {p.category || 'Sin categoría'}
                         {p.color_name ? ` · ${p.color_name}` : ''}
                       </p>
@@ -330,7 +330,7 @@ export default function AdminProductsPage() {
                           {p.status || 'Disponible'}
                         </span>
                         {p.sizes && p.sizes.length > 0 && (
-                          <span className="rounded-full bg-[#f4f2f0] px-2 py-0.5 text-[10px] font-medium text-[#6b6b6b]">
+                          <span className="rounded-full bg-[#F0F4FC] px-2 py-0.5 text-[10px] font-medium text-[#7B879B]">
                             {p.sizes.length} tallas
                           </span>
                         )}
@@ -339,10 +339,10 @@ export default function AdminProductsPage() {
                   </div>
 
                   {/* Acciones: botones grandes, uno por fila si hace falta */}
-                  <div className="flex items-stretch gap-1.5 border-t border-[#f0eeeb] bg-[#fcfcfb] p-2">
+                  <div className="flex items-stretch gap-1.5 border-t border-[#f0eeeb] bg-[#F5F7FC] p-2">
                     <Link
                       href={`/admin/products/${p.id}`}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white py-2.5 text-[12px] font-semibold text-[#1a1a1a] ring-1 ring-[#ece9e2] active:scale-[0.98]"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white py-2.5 text-[12px] font-semibold text-[#10244D] ring-1 ring-[#E5EAF5] active:scale-[0.98]"
                     >
                       <span className="material-symbols-outlined text-[16px]">edit</span>
                       Editar
@@ -352,7 +352,7 @@ export default function AdminProductsPage() {
                       href={`/product?id=${p.id}`}
                       target="_blank"
                       aria-label={`Ver ${p.name} en la tienda`}
-                      className="flex items-center justify-center gap-1.5 rounded-lg bg-white px-3 py-2.5 text-[12px] font-semibold text-[#555] ring-1 ring-[#ece9e2] active:scale-[0.98]"
+                      className="flex items-center justify-center gap-1.5 rounded-lg bg-white px-3 py-2.5 text-[12px] font-semibold text-[#465775] ring-1 ring-[#E5EAF5] active:scale-[0.98]"
                     >
                       <span className="material-symbols-outlined text-[16px]">visibility</span>
                     </Link>
@@ -363,8 +363,8 @@ export default function AdminProductsPage() {
                       aria-pressed={!activo}
                       className={`flex items-center justify-center rounded-lg px-3 py-2.5 ring-1 active:scale-[0.98] ${
                         activo
-                          ? 'bg-white text-[#8a5a00] ring-[#f0e0b8]'
-                          : 'bg-white text-[#2e7d32] ring-[#d6e9d6]'
+                          ? 'bg-white text-[#B07A1E] ring-[#f0e0b8]'
+                          : 'bg-white text-[#16A36A] ring-[#d6e9d6]'
                       }`}
                     >
                       <span className="material-symbols-outlined text-[16px]">
@@ -375,7 +375,7 @@ export default function AdminProductsPage() {
                     <button
                       onClick={() => { setProductToDelete(p); setDeleteModalOpen(true); }}
                       aria-label={`Eliminar ${p.name}`}
-                      className="flex items-center justify-center rounded-lg bg-white px-3 py-2.5 text-[#c62828] ring-1 ring-[#f2d6d6] active:scale-[0.98]"
+                      className="flex items-center justify-center rounded-lg bg-white px-3 py-2.5 text-[#DC4B55] ring-1 ring-[#F6D5D8] active:scale-[0.98]"
                     >
                       <span className="material-symbols-outlined text-[16px]">delete</span>
                     </button>
@@ -388,12 +388,12 @@ export default function AdminProductsPage() {
           {/* ── ESCRITORIO: tabla ───────────────────────────────────────── */}
           <div className="hidden overflow-hidden rounded-2xl border border-black/5 bg-white md:block">
             {/* Cabecera */}
-            <div className="grid grid-cols-[3fr_1.4fr_1fr_1fr_auto] items-center gap-4 border-b border-[#ece9e2] bg-[#fcfcfb] px-5 py-3">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#999]">Producto</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#999]">Categoría</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#999]">Estado</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#999]">Tallas</span>
-              <span className="w-[150px] text-right text-[10px] font-bold uppercase tracking-widest text-[#999]">
+            <div className="grid grid-cols-[3fr_1.4fr_1fr_1fr_auto] items-center gap-4 border-b border-[#E5EAF5] bg-[#F5F7FC] px-5 py-3">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAB3C2]">Producto</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAB3C2]">Categoría</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAB3C2]">Estado</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAB3C2]">Tallas</span>
+              <span className="w-[150px] text-right text-[10px] font-bold uppercase tracking-widest text-[#AAB3C2]">
                 Acciones
               </span>
             </div>
@@ -405,27 +405,27 @@ export default function AdminProductsPage() {
               return (
                 <div
                   key={p.id}
-                  className="grid grid-cols-[3fr_1.4fr_1fr_1fr_auto] items-center gap-4 border-b border-[#f2f0ed] px-5 py-3 last:border-none hover:bg-[#fcfcfb]"
+                  className="grid grid-cols-[3fr_1.4fr_1fr_1fr_auto] items-center gap-4 border-b border-[#f2f0ed] px-5 py-3 last:border-none hover:bg-[#F5F7FC]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-[#f4f2f0]">
+                    <div className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-[#F0F4FC]">
                       {p.image_url ? (
                         <Image src={p.image_url} alt={p.name} fill sizes="44px" className="object-cover" />
                       ) : (
                         <span className="flex size-full items-center justify-center">
-                          <span className="material-symbols-outlined text-[16px] text-[#ccc]">image</span>
+                          <span className="material-symbols-outlined text-[16px] text-[#C3CCDC]">image</span>
                         </span>
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-[13px] font-semibold text-[#1a1a1a]">{p.name}</p>
-                      <p className="truncate text-[11px] text-[#999]">
+                      <p className="truncate text-[13px] font-semibold text-[#10244D]">{p.name}</p>
+                      <p className="truncate text-[11px] text-[#AAB3C2]">
                         {p.internal_code || 'Sin código'}
                       </p>
                     </div>
                   </div>
 
-                  <span className="truncate text-[12px] text-[#555]">{p.category || '—'}</span>
+                  <span className="truncate text-[12px] text-[#465775]">{p.category || '—'}</span>
 
                   <span
                     className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.bg} ${meta.text}`}
@@ -434,7 +434,7 @@ export default function AdminProductsPage() {
                     {p.status || 'Disponible'}
                   </span>
 
-                  <span className="text-[12px] text-[#555]">
+                  <span className="text-[12px] text-[#465775]">
                     {p.sizes?.length ? p.sizes.join(' · ') : '—'}
                   </span>
 
@@ -444,7 +444,7 @@ export default function AdminProductsPage() {
                       target="_blank"
                       aria-label={`Ver ${p.name} en la tienda`}
                       title="Ver en la tienda"
-                      className="flex size-8 items-center justify-center rounded-lg text-[#777] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a]"
+                      className="flex size-8 items-center justify-center rounded-lg text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D]"
                     >
                       <span className="material-symbols-outlined text-[17px]">visibility</span>
                     </Link>
@@ -452,7 +452,7 @@ export default function AdminProductsPage() {
                       onClick={() => toggleStatus(p)}
                       aria-label={activo ? `Ocultar ${p.name}` : `Publicar ${p.name}`}
                       title={activo ? 'Ocultar' : 'Publicar'}
-                      className="flex size-8 items-center justify-center rounded-lg text-[#777] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a]"
+                      className="flex size-8 items-center justify-center rounded-lg text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D]"
                     >
                       <span className="material-symbols-outlined text-[17px]">
                         {activo ? 'visibility_off' : 'visibility'}
@@ -462,7 +462,7 @@ export default function AdminProductsPage() {
                       href={`/admin/products/${p.id}`}
                       aria-label={`Editar ${p.name}`}
                       title="Editar"
-                      className="flex size-8 items-center justify-center rounded-lg text-[#777] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a]"
+                      className="flex size-8 items-center justify-center rounded-lg text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D]"
                     >
                       <span className="material-symbols-outlined text-[17px]">edit</span>
                     </Link>
@@ -470,7 +470,7 @@ export default function AdminProductsPage() {
                       onClick={() => { setProductToDelete(p); setDeleteModalOpen(true); }}
                       aria-label={`Eliminar ${p.name}`}
                       title="Eliminar"
-                      className="flex size-8 items-center justify-center rounded-lg text-[#c62828] transition-colors hover:bg-[#fdf3f3]"
+                      className="flex size-8 items-center justify-center rounded-lg text-[#DC4B55] transition-colors hover:bg-[#FDF2F3]"
                     >
                       <span className="material-symbols-outlined text-[17px]">delete</span>
                     </button>

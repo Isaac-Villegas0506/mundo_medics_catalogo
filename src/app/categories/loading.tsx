@@ -5,7 +5,7 @@ import { SkeletonTopBar, SkeletonBottomNav } from '@/components/ui/Skeletons';
  */
 export default function Loading() {
   return (
-    <div className="bg-[#f8f8f6] dark:bg-zinc-950 min-h-screen pb-nav">
+    <div className="bg-[#F5F7FC] dark:bg-zinc-950 min-h-screen pb-nav">
       <SkeletonTopBar />
 
       <main className="pt-6 px-5 max-w-[1200px] mx-auto pb-8">
@@ -16,7 +16,7 @@ export default function Loading() {
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="aspect-[3/4] md:aspect-[4/5] bg-[#e8e8e4] dark:bg-zinc-800 rounded-[24px] skeleton-shimmer"
+              className="aspect-[3/4] md:aspect-[4/5] bg-[#E5EAF5] dark:bg-zinc-800 rounded-[24px] skeleton-shimmer"
             />
           ))}
         </div>

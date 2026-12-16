@@ -51,9 +51,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f8f8f6] font-sans antialiased text-[#1a1a1a] md:flex-row">
+    <div className="flex min-h-dvh flex-col bg-[#F5F7FC] font-sans antialiased text-[#10244D] md:flex-row">
       {/* ── Barra lateral (escritorio) ─────────────────────────────────── */}
-      <nav aria-label="Navegación del panel" className="fixed left-0 top-0 z-50 hidden h-dvh w-[248px] flex-col border-r border-[#ece9e2] bg-white md:flex">
+      <nav aria-label="Navegación del panel" className="fixed left-0 top-0 z-50 hidden h-dvh w-[248px] flex-col border-r border-[#E5EAF5] bg-white md:flex">
         <div className="px-5 py-7">
           <Link href="/admin" className="flex items-center gap-2.5">
             <Image
@@ -74,10 +74,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a1a1a] ${
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10244D] ${
                   active
-                    ? 'bg-[#1a1a1a] text-white'
-                    : 'text-[#555] hover:bg-[#f4f2f0] hover:text-[#1a1a1a]'
+                    ? 'bg-[#EAF0FF] text-[#245ED6]'
+                    : 'text-[#465775] hover:bg-[#F0F4FC] hover:text-[#10244D]'
                 }`}
               >
                 <span
@@ -97,7 +97,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <Link
             href="/"
             target="_blank"
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-[#555] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a1a1a]"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-[#465775] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10244D]"
           >
             <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'wght' 300" }}>
               storefront
@@ -106,7 +106,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </Link>
           <button
             onClick={() => setConfirmLogout(true)}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-medium text-[#b91c1c] transition-colors hover:bg-[#fdf3f3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b91c1c]"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-medium text-[#b91c1c] transition-colors hover:bg-[#FDF2F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b91c1c]"
           >
             <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'wght' 300" }}>
               logout
@@ -119,7 +119,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       {/* ── Contenido ─────────────────────────────────────────────────── */}
       <div className="relative flex w-full min-w-0 flex-1 flex-col md:ml-[260px]">
         {/* Header. En móvil es más bajo (h-14) para no robar espacio. */}
-        <header className="sticky top-0 z-40 border-b border-[#ece9e2] bg-white/90 backdrop-blur-xl">
+        <header className="sticky top-0 z-40 border-b border-[#E5EAF5] bg-white/90 backdrop-blur-xl">
           <div className="mx-auto flex h-14 w-full items-center justify-between gap-2 px-3 md:h-16 md:px-8">
             <div className="flex min-w-0 items-center gap-2">
               {/* Logo sólo en móvil (en escritorio está en la barra lateral) */}
@@ -132,7 +132,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                   className="h-7 w-auto object-contain"
                 />
               </Link>
-              <h1 className="truncate text-[15px] font-semibold tracking-tight text-[#1a1a1a] md:text-[20px]">
+              <h1 className="truncate text-[15px] font-semibold tracking-tight text-[#10244D] md:text-[20px]">
                 {title}
               </h1>
             </div>
@@ -144,7 +144,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 target="_blank"
                 aria-label="Ver la tienda como cliente"
                 title="Ver tienda"
-                className="flex size-10 items-center justify-center rounded-full bg-[#f4f2f0] text-[#555] transition-colors hover:bg-[#eceae6] hover:text-[#1a1a1a] active:scale-95"
+                className="flex size-10 items-center justify-center rounded-full bg-[#F0F4FC] text-[#465775] transition-colors hover:bg-[#E8ECF4] hover:text-[#10244D] active:scale-95"
               >
                 <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'wght' 300" }}>
                   storefront
@@ -155,7 +155,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 onClick={() => setConfirmLogout(true)}
                 aria-label="Cerrar sesión"
                 title="Cerrar sesión"
-                className="flex size-10 items-center justify-center rounded-full bg-[#f4f2f0] text-[#555] transition-colors hover:bg-[#fdf3f3] hover:text-[#c62828] active:scale-95"
+                className="flex size-10 items-center justify-center rounded-full bg-[#F0F4FC] text-[#465775] transition-colors hover:bg-[#FDF2F3] hover:text-[#DC4B55] active:scale-95"
               >
                 <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'wght' 300" }}>
                   logout
@@ -169,7 +169,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       </div>
 
       {/* ── Barra inferior (móvil) ────────────────────────────────────── */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#ece9e2] bg-white/95 backdrop-blur-xl pb-safe md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#E5EAF5] bg-white/95 backdrop-blur-xl pb-safe md:hidden">
         <div className="flex h-16 items-center justify-around px-1">
           {navLinks.map((item) => {
             const active = pathname === item.href;
@@ -179,10 +179,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex h-full w-16 flex-col items-center justify-center transition-colors ${
-                  active ? 'text-[#1a1a1a]' : 'text-[#b5b5b5]'
+                  active ? 'text-[#245ED6]' : 'text-[#AAB3C2]'
                 }`}
               >
-                {active && <span className="absolute -top-px h-0.5 w-5 rounded-b-full bg-[#1a1a1a]" />}
+                {active && <span className="absolute -top-px h-0.5 w-5 rounded-b-full bg-[#2460DB]" />}
                 <span
                   className="material-symbols-outlined text-[22px]"
                   style={{ fontVariationSettings: active ? "'FILL' 1, 'wght' 300" : "'wght' 300" }}

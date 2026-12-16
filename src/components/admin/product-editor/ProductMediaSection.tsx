@@ -21,8 +21,8 @@ export default function ProductMediaSection({
   return (
     <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
       <div className="mb-5 flex items-center justify-between">
-        <h3 className="font-semibold text-[#1a1a1a]">Galería de Imágenes</h3>
-        <label className="cursor-pointer rounded-lg bg-[#f4f2f0] px-3 py-1.5 text-xs font-semibold text-[#555] transition-colors hover:bg-[#eceae6]">
+        <h3 className="font-semibold text-[#10244D]">Galería de Imágenes</h3>
+        <label className="cursor-pointer rounded-lg bg-[#F0F4FC] px-3 py-1.5 text-xs font-semibold text-[#465775] transition-colors hover:bg-[#E8ECF4]">
           Subir Fotos
           <input type="file" multiple accept="image/*" className="hidden" onChange={onUpload} />
         </label>
@@ -32,9 +32,9 @@ export default function ProductMediaSection({
         {gallery.map((url, i) => (
           <li
             key={`${i}-${url}`}
-            className="flex w-28 shrink-0 flex-col overflow-hidden rounded-2xl border border-black/10 bg-[#f8f8f6] sm:w-32"
+            className="flex w-28 shrink-0 flex-col overflow-hidden rounded-2xl border border-black/10 bg-[#F5F7FC] sm:w-32"
           >
-            <div className="relative aspect-square w-full bg-[#f4f2f0]">
+            <div className="relative aspect-square w-full bg-[#F0F4FC]">
               <Image src={url} alt={`Foto ${i + 1}`} fill sizes="128px" className="object-cover" />
 
               {i === 0 && (
@@ -47,7 +47,7 @@ export default function ProductMediaSection({
                 type="button"
                 onClick={() => onUpdateGallery(gallery.filter((_, idx) => idx !== i))}
                 aria-label={`Eliminar foto ${i + 1}`}
-                className="absolute right-1.5 top-1.5 flex size-8 items-center justify-center rounded-full bg-[#c62828] text-white shadow-sm transition-colors hover:bg-[#a01f1f] active:scale-90"
+                className="absolute right-1.5 top-1.5 flex size-8 items-center justify-center rounded-full bg-[#DC4B55] text-white shadow-sm transition-colors hover:bg-[#C03A45] active:scale-90"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   close
@@ -66,7 +66,7 @@ export default function ProductMediaSection({
                   onUpdateGallery(next);
                 }}
                 aria-label={`Mover foto ${i + 1} a la izquierda`}
-                className="flex size-8 items-center justify-center rounded-lg text-[#555] transition-colors hover:bg-[#f4f2f0] disabled:opacity-25"
+                className="flex size-8 items-center justify-center rounded-lg text-[#465775] transition-colors hover:bg-[#F0F4FC] disabled:opacity-25"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   chevron_left
@@ -84,14 +84,14 @@ export default function ProductMediaSection({
                   }}
                   aria-label={`Usar foto ${i + 1} como principal`}
                   title="Usar como principal"
-                  className="flex size-8 items-center justify-center rounded-lg text-[#8a5a00] transition-colors hover:bg-[#fff8e1]"
+                  className="flex size-8 items-center justify-center rounded-lg text-[#B07A1E] transition-colors hover:bg-[#FFF8E6]"
                 >
                   <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                     star
                   </span>
                 </button>
               ) : (
-                <span className="text-[10px] font-semibold text-[#6b6b6b]">#1</span>
+                <span className="text-[10px] font-semibold text-[#7B879B]">#1</span>
               )}
 
               <button
@@ -104,7 +104,7 @@ export default function ProductMediaSection({
                   onUpdateGallery(next);
                 }}
                 aria-label={`Mover foto ${i + 1} a la derecha`}
-                className="flex size-8 items-center justify-center rounded-lg text-[#555] transition-colors hover:bg-[#f4f2f0] disabled:opacity-25"
+                className="flex size-8 items-center justify-center rounded-lg text-[#465775] transition-colors hover:bg-[#F0F4FC] disabled:opacity-25"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   chevron_right
@@ -117,7 +117,7 @@ export default function ProductMediaSection({
         {uploadingFiles.map((file) => (
           <li
             key={file.id}
-            className="relative h-28 w-28 flex-shrink-0 overflow-hidden rounded-2xl border border-black/5 bg-[#f4f2f0]"
+            className="relative h-28 w-28 flex-shrink-0 overflow-hidden rounded-2xl border border-black/5 bg-[#F0F4FC]"
           >
             {/* Preview local vía blob URL durante subida */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -129,11 +129,11 @@ export default function ProductMediaSection({
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
               <div className="h-1.5 w-16 overflow-hidden rounded-full bg-black/20">
                 <div
-                  className="h-full bg-[#1a1a1a] transition-[width] duration-300"
+                  className="h-full bg-[#2460DB] transition-[width] duration-300"
                   style={{ width: `${file.progress}%` }}
                 />
               </div>
-              <span className="rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-bold text-[#1a1a1a] shadow-sm">
+              <span className="rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-bold text-[#10244D] shadow-sm">
                 {Math.round(file.progress)}%
               </span>
             </div>
@@ -141,7 +141,7 @@ export default function ProductMediaSection({
         ))}
 
         <li className="shrink-0">
-          <label className="flex h-28 w-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#ece9e2] bg-[#f8f8f6] text-[#888] transition-colors hover:border-[#ccc] hover:bg-[#f4f2f0]">
+          <label className="flex h-28 w-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#E5EAF5] bg-[#F5F7FC] text-[#7B879B] transition-colors hover:border-[#C3CCDC] hover:bg-[#F0F4FC]">
             <span
               className="material-symbols-outlined mb-1 text-[24px]"
               style={{ fontVariationSettings: "'wght' 300" }}

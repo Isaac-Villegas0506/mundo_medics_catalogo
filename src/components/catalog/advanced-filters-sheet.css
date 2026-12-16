@@ -1,0 +1,335 @@
+/* Fase 15 — Hoja inferior de filtros (tallas + disponibilidad).
+   Reproduce la referencia visual sobre la nueva identidad azul. */
+
+.mmf-sheet-backdrop {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+@media (min-width: 768px) {
+  .mmf-sheet-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+}
+
+.mmf-sheet {
+  display: flex;
+  max-height: 85dvh;
+  width: 100%;
+  max-width: 560px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+  background: #ffffff;
+  box-shadow: 0 -8px 32px rgba(24, 55, 110, 0.12);
+}
+
+@media (min-width: 768px) {
+  .mmf-sheet {
+    max-height: min(85dvh, 760px);
+    border-radius: 28px;
+  }
+}
+
+.mmf-sheet-grab {
+  display: flex;
+  height: 32px;
+  width: 100%;
+  flex-shrink: 0;
+  cursor: grab;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: none;
+}
+
+.mmf-sheet-grab:active {
+  cursor: grabbing;
+}
+
+.mmf-sheet-handle {
+  display: block;
+  width: 70px;
+  height: 9px;
+  margin-top: 18px;
+  border-radius: 20px;
+  background: #d9d7d2;
+}
+
+.mmf-sheet-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px clamp(20px, 5.5vw, 36px) 0;
+}
+
+.mmf-sheet-title {
+  font-size: clamp(26px, 6.2vw, 42px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #10244d;
+}
+
+.mmf-sheet-subtitle {
+  margin-top: clamp(6px, 1.6vw, 12px);
+  font-size: clamp(14px, 3.2vw, 23px);
+  font-weight: 400;
+  line-height: 1.35;
+  color: #7b879b;
+}
+
+.mmf-sheet-close {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #7b879b;
+  cursor: pointer;
+  transition: background-color 180ms ease-in-out, color 180ms ease-in-out;
+}
+
+.mmf-sheet-close:hover {
+  background: #f0f4fc;
+  color: #10244d;
+}
+
+.mmf-sheet-close svg {
+  width: 23px;
+  height: 23px;
+}
+
+.mmf-sheet-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 clamp(20px, 5.5vw, 36px) 8px;
+}
+
+.mmf-sheet-body > section:first-child {
+  margin-top: clamp(18px, 4vw, 32px);
+  padding-top: clamp(18px, 4vw, 32px);
+  border-top: 1px solid #e8ecf4;
+}
+
+.mmf-size-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(14px, 3vw, 24px);
+}
+
+.mmf-size-title {
+  font-size: clamp(16px, 3.4vw, 20px);
+  font-weight: 600;
+  color: #10244d;
+}
+
+.mmf-size-optional {
+  font-size: clamp(13px, 2.8vw, 18px);
+  font-weight: 400;
+  color: #7b879b;
+}
+
+.mmf-size-row {
+  display: flex;
+  gap: clamp(6px, 1.8vw, 12px);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.mmf-size-row::-webkit-scrollbar {
+  display: none;
+}
+
+.mmf-size-btn {
+  display: flex;
+  flex: 0 0 auto;
+  height: clamp(52px, 12vw, 78px);
+  min-width: clamp(48px, 12.4vw, 92px);
+  align-items: center;
+  justify-content: center;
+  border-radius: clamp(14px, 3.2vw, 21px);
+  border: 1.5px solid #e5eaf5;
+  background: #ffffff;
+  font-size: clamp(16px, 3.8vw, 24px);
+  font-weight: 600;
+  color: #465775;
+  cursor: pointer;
+  transition: background-color 200ms ease-in-out, color 200ms ease-in-out,
+    border-color 200ms ease-in-out;
+}
+
+.mmf-size-btn[aria-pressed='true'] {
+  border-color: #245ed6;
+  background: #245ed6;
+  color: #ffffff;
+}
+
+.mmf-sheet-divider {
+  height: 1px;
+  margin: clamp(20px, 4.5vw, 35px) 0;
+  background: #e8ecf4;
+}
+
+.mmf-avail-title {
+  margin-bottom: clamp(14px, 3.2vw, 25px);
+  font-size: clamp(16px, 3.6vw, 21px);
+  font-weight: 600;
+  color: #10244d;
+}
+
+.mmf-avail-card {
+  display: flex;
+  width: 100%;
+  min-height: clamp(88px, 20vw, 128px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-radius: clamp(18px, 4.4vw, 27px);
+  border: 1.5px solid #e5eaf5;
+  background: #ffffff;
+  padding: clamp(16px, 4vw, 22px);
+  cursor: pointer;
+  transition: border-color 200ms ease-in-out, background-color 200ms ease-in-out;
+}
+
+.mmf-avail-card[aria-checked='true'] {
+  border-color: #2460db;
+  background: #f7f9ff;
+}
+
+.mmf-avail-main {
+  display: block;
+  font-size: clamp(15px, 3.4vw, 21px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #10244d;
+}
+
+.mmf-avail-sub {
+  display: block;
+  margin-top: clamp(5px, 1.2vw, 9px);
+  font-size: clamp(12px, 2.8vw, 18px);
+  font-weight: 400;
+  line-height: 1.35;
+  color: #7b879b;
+}
+
+.mmf-toggle {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  width: clamp(56px, 13.5vw, 84px);
+  height: clamp(34px, 8.2vw, 50px);
+  align-items: center;
+  border-radius: 30px;
+  background: #d8d5cf;
+  transition: background-color 200ms ease-in-out;
+}
+
+.mmf-toggle[data-on='true'] {
+  background: #245ed6;
+}
+
+.mmf-toggle-knob {
+  position: absolute;
+  left: 4px;
+  width: clamp(28px, 6.8vw, 42px);
+  height: clamp(28px, 6.8vw, 42px);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(24, 55, 110, 0.18);
+  transition: transform 200ms ease-in-out;
+}
+
+.mmf-toggle[data-on='true'] .mmf-toggle-knob {
+  transform: translateX(calc(clamp(56px, 13.5vw, 84px) - clamp(28px, 6.8vw, 42px) - 8px));
+}
+
+.mmf-sheet-footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #e5eaf5;
+  padding: 12px clamp(20px, 5.5vw, 36px) max(16px, env(safe-area-inset-bottom));
+}
+
+.mmf-sheet-clear {
+  min-height: 48px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  padding: 0 14px;
+  font-size: clamp(15px, 3.4vw, 23px);
+  font-weight: 600;
+  color: #465775;
+  cursor: pointer;
+  transition: color 180ms ease-in-out, background-color 180ms ease-in-out;
+}
+
+.mmf-sheet-clear:hover:not(:disabled) {
+  background: #f0f4fc;
+}
+
+.mmf-sheet-clear:disabled {
+  color: #bdbdbd;
+  cursor: default;
+}
+
+.mmf-sheet-apply {
+  display: flex;
+  height: clamp(54px, 12.5vw, 86px);
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: clamp(16px, 3.6vw, 23px);
+  background: #2460db;
+  padding: 0 16px;
+  font-size: clamp(16px, 3.8vw, 24px);
+  font-weight: 600;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(36, 96, 219, 0.24);
+  cursor: pointer;
+  transition: background-color 180ms ease-in-out, transform 150ms ease-out;
+}
+
+.mmf-sheet-apply:hover {
+  background: #1d4ed8;
+}
+
+.mmf-sheet-apply:active {
+  transform: scale(0.99);
+}
+
+.mmf-sheet-badge {
+  display: flex;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+}

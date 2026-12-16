@@ -20,7 +20,7 @@ export default function Loading() {
 
         {/* Lista */}
         <div className="md:col-span-2 bg-white rounded-3xl border border-black/5 overflow-hidden">
-          <div className="p-4 md:p-5 border-b border-[#ece9e2] bg-[#fcfcfb]">
+          <div className="p-4 md:p-5 border-b border-[#E5EAF5] bg-[#F5F7FC]">
             <Skeleton className="h-3 w-36 rounded" />
           </div>
           <SkeletonAdminList count={5} />

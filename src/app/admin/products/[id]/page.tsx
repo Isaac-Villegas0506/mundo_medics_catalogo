@@ -471,7 +471,7 @@ export default function ProductEditorPage() {
       {formError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-2xl bg-[#fdf3f3] px-4 py-3 text-sm text-[#a33]"
+          className="flex items-start gap-2 rounded-2xl bg-[#FDF2F3] px-4 py-3 text-sm text-[#a33]"
         >
           <span className="material-symbols-outlined shrink-0 text-[18px]" aria-hidden="true">
             error

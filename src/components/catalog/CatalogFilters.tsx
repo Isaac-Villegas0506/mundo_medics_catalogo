@@ -215,15 +215,15 @@ export default function CatalogFilters({
               : 'Abrir filtros avanzados'
           }
           className={[
-            'mm-tap relative flex size-[44px] shrink-0 items-center justify-center rounded-2xl border shadow-[0_2px_10px_rgba(16,35,75,0.05)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF] active:scale-[0.97]',
+            'mm-tap relative flex size-[clamp(48px,11.5vw,76px)] shrink-0 items-center justify-center rounded-[clamp(16px,3.6vw,25px)] border shadow-[0_4px_18px_rgba(24,55,110,0.045)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] active:scale-[0.97]',
             advancedCount > 0
-              ? 'border-[#155EEF] bg-[#155EEF] text-white'
-              : 'border-[#E9EDF3] bg-white text-[#10234B] hover:border-[#cfd8e8]',
+              ? 'border-[#2460DB] bg-[#2460DB] text-white'
+              : 'border-[#E8ECF5] bg-white text-[#10244D] hover:border-[#DCE3F0]',
           ].join(' ')}
         >
-          <SlidersIcon className="size-[20px]" />
+          <SlidersIcon className="size-[clamp(18px,4.1vw,27px)]" />
           {advancedCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-[#10234B] text-[10px] font-bold tabular-nums text-white">
+            <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-[#10244D] text-[10px] font-bold tabular-nums text-white">
               {advancedCount}
             </span>
           )}

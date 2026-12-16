@@ -191,10 +191,10 @@ export default function AdminFeaturedPage() {
       {/* Cabecera */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-5">
         <div>
-          <h1 className="text-[26px] md:text-[30px] font-semibold tracking-tight text-[#1a1a1a] mb-1">
+          <h1 className="text-[26px] md:text-[30px] font-semibold tracking-tight text-[#10244D] mb-1">
             Productos Destacados
           </h1>
-          <p className="text-sm text-[#888]">
+          <p className="text-sm text-[#7B879B]">
             Toca los productos que quieras destacar. Se mostrarán primero en el catálogo.
           </p>
         </div>
@@ -202,7 +202,7 @@ export default function AdminFeaturedPage() {
           <button
             onClick={handleSave}
             disabled={saving || loading}
-            className="flex-1 md:flex-none bg-[#1a1a1a] text-white font-semibold text-sm px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 hover:bg-[#333] transition-colors shadow-[0_4px_16px_rgba(0,0,0,0.08)] active:scale-95 disabled:opacity-50"
+            className="flex-1 md:flex-none bg-[#2460DB] text-white font-semibold text-sm px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 hover:bg-[#1D4ED8] transition-colors shadow-[0_4px_16px_rgba(0,0,0,0.08)] active:scale-95 disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>
               save
@@ -218,8 +218,8 @@ export default function AdminFeaturedPage() {
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
               featuredProducts.length >= MAX_FEATURED
-                ? 'bg-[#fff8e1] text-[#8a5a00]'
-                : 'bg-[#eef7ee] text-[#2e7d32]'
+                ? 'bg-[#FFF8E6] text-[#B07A1E]'
+                : 'bg-[#EAF7F1] text-[#16A36A]'
             }`}
           >
             <span className="material-symbols-outlined text-[15px]">star</span>
@@ -228,7 +228,7 @@ export default function AdminFeaturedPage() {
           {featuredProducts.length > 0 && (
             <button
               onClick={() => setFeaturedProducts([])}
-              className="text-xs font-medium text-[#888] underline underline-offset-2 hover:text-[#1a1a1a]"
+              className="text-xs font-medium text-[#7B879B] underline underline-offset-2 hover:text-[#10244D]"
             >
               Quitar todos
             </button>
@@ -236,14 +236,14 @@ export default function AdminFeaturedPage() {
         </div>
 
         <div className="relative md:w-64">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-[#aaa]">
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-[#AAB3C2]">
             search
           </span>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar producto..."
-            className="w-full rounded-xl border border-[#ece9e2] bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#1a1a1a]"
+            className="w-full rounded-xl border border-[#E5EAF5] bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#10244D]"
           />
         </div>
       </div>
@@ -251,7 +251,7 @@ export default function AdminFeaturedPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         {/* Lista para seleccionar */}
         <div className="bg-white rounded-3xl p-5 border border-black/5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <h2 className="mb-4 font-semibold text-[#1a1a1a]">Catálogo</h2>
+          <h2 className="mb-4 font-semibold text-[#10244D]">Catálogo</h2>
 
           <div className="max-h-[60vh] overflow-y-auto pr-1 no-scrollbar">
             {loading ? (
@@ -267,7 +267,7 @@ export default function AdminFeaturedPage() {
                 ))}
               </div>
             ) : visibleProducts.length === 0 ? (
-              <p className="py-10 text-center text-sm text-[#888]">
+              <p className="py-10 text-center text-sm text-[#7B879B]">
                 {search.trim() ? 'Ningún producto coincide con la búsqueda.' : 'No hay productos.'}
               </p>
             ) : (
@@ -282,8 +282,8 @@ export default function AdminFeaturedPage() {
                       aria-pressed={isFeatured}
                       className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition-colors active:scale-[0.99] ${
                         isFeatured
-                          ? 'border-[#1a1a1a] bg-[#f4f2f0]'
-                          : 'border-transparent hover:bg-[#f8f8f6]'
+                          ? 'border-[#10244D] bg-[#F0F4FC]'
+                          : 'border-transparent hover:bg-[#F5F7FC]'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
@@ -292,14 +292,14 @@ export default function AdminFeaturedPage() {
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" />
                           ) : (
-                            <span className="material-symbols-outlined text-[16px] text-[#aaa]">image</span>
+                            <span className="material-symbols-outlined text-[16px] text-[#AAB3C2]">image</span>
                           )}
                         </div>
                         <div className="min-w-0">
-                          <span className="block truncate text-sm font-semibold leading-none text-[#1a1a1a]">
+                          <span className="block truncate text-sm font-semibold leading-none text-[#10244D]">
                             {product.name}
                           </span>
-                          <span className="mt-1 block truncate text-[10px] uppercase tracking-wider text-[#aaa]">
+                          <span className="mt-1 block truncate text-[10px] uppercase tracking-wider text-[#AAB3C2]">
                             {product.category || 'General'}
                           </span>
                         </div>
@@ -309,8 +309,8 @@ export default function AdminFeaturedPage() {
                       <span
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors ${
                           isFeatured
-                            ? 'bg-[#1a1a1a] text-white'
-                            : 'border-2 border-[#ece9e2] text-transparent'
+                            ? 'bg-[#2460DB] text-white'
+                            : 'border-2 border-[#E5EAF5] text-transparent'
                         }`}
                       >
                         <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'wght' 600" }}>
@@ -327,11 +327,11 @@ export default function AdminFeaturedPage() {
 
         {/* Seleccionados, en su orden */}
         <div className="bg-white rounded-3xl p-5 border border-black/5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <h2 className="mb-1 font-semibold text-[#1a1a1a]">Destacados</h2>
-          <p className="mb-4 text-xs text-[#888]">Usa las flechas para cambiar el orden en que aparecen.</p>
+          <h2 className="mb-1 font-semibold text-[#10244D]">Destacados</h2>
+          <p className="mb-4 text-xs text-[#7B879B]">Usa las flechas para cambiar el orden en que aparecen.</p>
 
           {featuredProducts.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[#888]">
+            <p className="py-10 text-center text-sm text-[#7B879B]">
               Aún no has destacado ningún producto.
             </p>
           ) : (
@@ -339,7 +339,7 @@ export default function AdminFeaturedPage() {
               {featuredProducts.map((product, index) => (
                 <div
                   key={product.id}
-                  className="flex items-center justify-between gap-2 rounded-2xl border border-black/5 bg-[#fcfcfb] p-3"
+                  className="flex items-center justify-between gap-2 rounded-2xl border border-black/5 bg-[#F5F7FC] p-3"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     {/* Controles táctiles subir / bajar */}
@@ -349,7 +349,7 @@ export default function AdminFeaturedPage() {
                         onClick={() => moveFeatured(index, -1)}
                         disabled={index === 0}
                         aria-label={`Subir ${product.name}`}
-                        className="flex size-8 items-center justify-center rounded-lg text-[#777] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a] disabled:opacity-25 disabled:hover:bg-transparent"
+                        className="flex size-8 items-center justify-center rounded-lg text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D] disabled:opacity-25 disabled:hover:bg-transparent"
                       >
                         <span className="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_upward</span>
                       </button>
@@ -358,13 +358,13 @@ export default function AdminFeaturedPage() {
                         onClick={() => moveFeatured(index, 1)}
                         disabled={index === featuredProducts.length - 1}
                         aria-label={`Bajar ${product.name}`}
-                        className="flex size-8 items-center justify-center rounded-lg text-[#777] transition-colors hover:bg-[#f4f2f0] hover:text-[#1a1a1a] disabled:opacity-25 disabled:hover:bg-transparent"
+                        className="flex size-8 items-center justify-center rounded-lg text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D] disabled:opacity-25 disabled:hover:bg-transparent"
                       >
                         <span className="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_downward</span>
                       </button>
                     </div>
 
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[11px] font-bold text-white">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2460DB] text-[11px] font-bold text-white">
                       {index + 1}
                     </span>
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
@@ -372,17 +372,17 @@ export default function AdminFeaturedPage() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" />
                       ) : (
-                        <span className="material-symbols-outlined text-[14px] text-[#aaa]" aria-hidden="true">image</span>
+                        <span className="material-symbols-outlined text-[14px] text-[#AAB3C2]" aria-hidden="true">image</span>
                       )}
                     </div>
-                    <span className="truncate text-sm font-medium text-[#1a1a1a]">{product.name}</span>
+                    <span className="truncate text-sm font-medium text-[#10244D]">{product.name}</span>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => toggleProduct(product)}
                     aria-label={`Quitar ${product.name} de destacados`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#888] transition-colors hover:bg-[#f4f2f0] hover:text-[#c62828] active:scale-90"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#DC4B55] active:scale-90"
                   >
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
                   </button>

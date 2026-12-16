@@ -157,7 +157,7 @@ export default function AdminSettingsPage() {
       {/* Fase 17: los avisos de validación siguen inline (son de campo);
           el resultado de guardar se muestra en un modal cerrable. */}
       {saveMessage && (
-        <div className="bg-[#fff8e1] border border-[#f57f17]/30 text-[#8a5a00] p-3 rounded-xl text-sm font-medium">
+        <div className="bg-[#FFF8E6] border border-[#D99A26]/30 text-[#B07A1E] p-3 rounded-xl text-sm font-medium">
           {saveMessage}
         </div>
       )}
@@ -179,14 +179,14 @@ export default function AdminSettingsPage() {
           {/* Bordado personalizado */}
           <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
             <div>
-              <h3 className="font-semibold text-lg text-[#1a1a1a]">Bordado personalizado</h3>
-              <p className="mt-1 text-xs text-[#6b6b6b]">
+              <h3 className="font-semibold text-lg text-[#10244D]">Bordado personalizado</h3>
+              <p className="mt-1 text-xs text-[#7B879B]">
                 Se cobra una vez por prenda, sin importar cuántas ubicaciones elija el
                 cliente. Cambiar este valor actualiza la ficha y el mensaje de WhatsApp.
               </p>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">
+              <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">
                 Precio por prenda (S/)
               </label>
               <input
@@ -195,7 +195,7 @@ export default function AdminSettingsPage() {
                 step="0.50"
                 value={settings.embroidery_price}
                 onChange={e => handleChange('embroidery_price', e.target.value)}
-                className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="5.00"
               />
             </div>
@@ -205,31 +205,31 @@ export default function AdminSettingsPage() {
           <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="font-semibold text-lg text-[#1a1a1a]">Banner superior</h3>
-                <p className="mt-1 text-xs text-[#6b6b6b]">
+                <h3 className="font-semibold text-lg text-[#10244D]">Banner superior</h3>
+                <p className="mt-1 text-xs text-[#7B879B]">
                   Franja informativa encima de la cabecera. Si se deja vacía, no se
                   muestra aunque esté activada.
                 </p>
               </div>
               <label className="flex shrink-0 items-center gap-2 cursor-pointer">
-                <span className="text-xs font-medium text-[#555]">Mostrar</span>
+                <span className="text-xs font-medium text-[#465775]">Mostrar</span>
                 <input
                   type="checkbox"
                   checked={settings.banner_enabled === 'true'}
                   onChange={e => handleChange('banner_enabled', e.target.checked ? 'true' : 'false')}
-                  className="w-4 h-4 text-[#1a1a1a] rounded focus:ring-[#1a1a1a] border-gray-300"
+                  className="w-4 h-4 text-[#10244D] rounded focus:ring-[#10244D] border-gray-300"
                 />
               </label>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">
+              <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">
                 Texto del banner
               </label>
               <input
                 type="text"
                 value={settings.banner_text}
                 onChange={e => handleChange('banner_text', e.target.value)}
-                className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="Ej. Atención por WhatsApp de lunes a sábado"
               />
             </div>
@@ -237,14 +237,14 @@ export default function AdminSettingsPage() {
 
           {/* Contacto */}
           <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
-            <h3 className="font-semibold text-lg text-[#1a1a1a] mb-2">Contacto General</h3>
+            <h3 className="font-semibold text-lg text-[#10244D] mb-2">Contacto General</h3>
             <div>
-              <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">Número de WhatsApp</label>
+              <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">Número de WhatsApp</label>
               <input
                 type="text"
                 value={settings.whatsapp_number}
                 onChange={e => handleChange('whatsapp_number', e.target.value)}
-                className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="Ej. +51987654321"
               />
             </div>
@@ -252,17 +252,17 @@ export default function AdminSettingsPage() {
 
           {/* Redes Sociales */}
           <div className="w-full bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
-            <h3 className="font-semibold text-lg text-[#1a1a1a] mb-2">Redes Sociales</h3>
+            <h3 className="font-semibold text-lg text-[#10244D] mb-2">Redes Sociales</h3>
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-[11px] font-semibold text-[#aaa] uppercase tracking-wider">Instagram</label>
+                <label className="text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider">Instagram</label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <span className="text-xs font-medium text-[#555]">Mostrar</span>
+                  <span className="text-xs font-medium text-[#465775]">Mostrar</span>
                   <input 
                     type="checkbox" 
                     checked={settings.show_instagram !== 'false'} 
                     onChange={e => handleChange('show_instagram', e.target.checked ? 'true' : 'false')}
-                    className="w-4 h-4 text-[#1a1a1a] rounded focus:ring-[#1a1a1a] border-gray-300"
+                    className="w-4 h-4 text-[#10244D] rounded focus:ring-[#10244D] border-gray-300"
                   />
                 </label>
               </div>
@@ -270,20 +270,20 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={settings.instagram_url}
                 onChange={e => handleChange('instagram_url', e.target.value)}
-                className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="https://instagram.com/tu_usuario"
               />
             </div>
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-[11px] font-semibold text-[#aaa] uppercase tracking-wider">TikTok</label>
+                <label className="text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider">TikTok</label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <span className="text-xs font-medium text-[#555]">Mostrar</span>
+                  <span className="text-xs font-medium text-[#465775]">Mostrar</span>
                   <input 
                     type="checkbox" 
                     checked={settings.show_tiktok !== 'false'} 
                     onChange={e => handleChange('show_tiktok', e.target.checked ? 'true' : 'false')}
-                    className="w-4 h-4 text-[#1a1a1a] rounded focus:ring-[#1a1a1a] border-gray-300"
+                    className="w-4 h-4 text-[#10244D] rounded focus:ring-[#10244D] border-gray-300"
                   />
                 </label>
               </div>
@@ -291,20 +291,20 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={settings.tiktok_url}
                 onChange={e => handleChange('tiktok_url', e.target.value)}
-                className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="https://tiktok.com/@tu_usuario"
               />
             </div>
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-[11px] font-semibold text-[#aaa] uppercase tracking-wider">Facebook</label>
+                <label className="text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider">Facebook</label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <span className="text-xs font-medium text-[#555]">Mostrar</span>
+                  <span className="text-xs font-medium text-[#465775]">Mostrar</span>
                   <input 
                     type="checkbox" 
                     checked={settings.show_facebook !== 'false'} 
                     onChange={e => handleChange('show_facebook', e.target.checked ? 'true' : 'false')}
-                    className="w-4 h-4 text-[#1a1a1a] rounded focus:ring-[#1a1a1a] border-gray-300"
+                    className="w-4 h-4 text-[#10244D] rounded focus:ring-[#10244D] border-gray-300"
                   />
                 </label>
               </div>
@@ -312,7 +312,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={settings.facebook_url}
                 onChange={e => handleChange('facebook_url', e.target.value)}
-                className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                 placeholder="https://facebook.com/tu_pagina"
               />
             </div>
@@ -320,24 +320,24 @@ export default function AdminSettingsPage() {
 
           {/* Ubicación y Mapa */}
           <div className="w-full md:col-span-2 bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/5 flex flex-col gap-4">
-            <h3 className="font-semibold text-lg text-[#1a1a1a] mb-2">Ubicación y Mapa</h3>
+            <h3 className="font-semibold text-lg text-[#10244D] mb-2">Ubicación y Mapa</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">URL del Iframe (Google Maps Embed)</label>
+                <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">URL del Iframe (Google Maps Embed)</label>
                 <textarea
                   rows={3}
                   value={settings.map_iframe_url}
                   onChange={e => handleChange('map_iframe_url', e.target.value)}
                   onBlur={handleMapBlur}
-                  className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white resize-none"
+                  className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white resize-none"
                   placeholder='Copia aquí solo el enlace (src="https://...") del iframe'
                 />
               </div>
               <div className="flex flex-col gap-4">
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider">URL de la Foto del Local</label>
-                    <label className={`cursor-pointer text-[10px] font-semibold bg-[#f4f2f0] hover:bg-[#eceae6] px-2 py-1 rounded transition-colors flex items-center gap-1 ${isUploading ? 'text-[#aaa]' : 'text-[#1a1a1a]'}`}>
+                    <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider">URL de la Foto del Local</label>
+                    <label className={`cursor-pointer text-[10px] font-semibold bg-[#F0F4FC] hover:bg-[#E8ECF4] px-2 py-1 rounded transition-colors flex items-center gap-1 ${isUploading ? 'text-[#AAB3C2]' : 'text-[#10244D]'}`}>
                       {isUploading ? 'Subiendo...' : (
                         <>
                           <span className="material-symbols-outlined text-[12px]">upload</span>
@@ -351,17 +351,17 @@ export default function AdminSettingsPage() {
                     type="text"
                     value={settings.map_photo_url}
                     onChange={e => handleChange('map_photo_url', e.target.value)}
-                    className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                    className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                     placeholder="Enlace a una imagen (Ej. Unsplash o tu bucket)"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#aaa] uppercase tracking-wider mb-2">Enlace de «Ver Ruta» (Google Maps Compartir)</label>
+                  <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">Enlace de «Ver Ruta» (Google Maps Compartir)</label>
                   <input
                     type="text"
                     value={settings.map_directions_url}
                     onChange={e => handleChange('map_directions_url', e.target.value)}
-                    className="w-full bg-[#f8f8f6] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#1a1a1a] transition-all focus:bg-white"
+                    className="w-full bg-[#F5F7FC] border border-transparent focus:border-black/10 outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
                     placeholder="https://maps.app.goo.gl/..."
                   />
                 </div>

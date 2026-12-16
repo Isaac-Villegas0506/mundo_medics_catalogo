@@ -24,12 +24,12 @@ export default function ProductSidebarSection({
   return (
     <div className="flex flex-col gap-6">
       <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-        <h3 className="mb-5 font-semibold text-[#1a1a1a]">Estado</h3>
+        <h3 className="mb-5 font-semibold text-[#10244D]">Estado</h3>
         <div className="flex flex-col gap-2">
           {STATUS_OPTIONS.map((s) => (
             <label
               key={s}
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-transparent p-3 transition-colors hover:border-black/5 hover:bg-[#f8f8f6]"
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-transparent p-3 transition-colors hover:border-black/5 hover:bg-[#F5F7FC]"
             >
               <input
                 type="radio"
@@ -37,16 +37,16 @@ export default function ProductSidebarSection({
                 value={s}
                 checked={status === s}
                 onChange={() => onStatusChange(s)}
-                className="h-4 w-4 text-[#1a1a1a] focus:ring-[#1a1a1a]"
+                className="h-4 w-4 text-[#10244D] focus:ring-[#10244D]"
               />
-              <span className="text-sm font-medium text-[#1a1a1a]">{s}</span>
+              <span className="text-sm font-medium text-[#10244D]">{s}</span>
             </label>
           ))}
         </div>
       </div>
 
       <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-        <h3 className="mb-5 font-semibold text-[#1a1a1a]">Etiquetas (Badges)</h3>
+        <h3 className="mb-5 font-semibold text-[#10244D]">Etiquetas (Badges)</h3>
         <div className="flex flex-wrap gap-2">
           {AVAILABLE_TAGS.map((tag) => {
             const active = tags.includes(tag);
@@ -58,8 +58,8 @@ export default function ProductSidebarSection({
                 aria-pressed={active}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
                   active
-                    ? 'border-[#1a1a1a] bg-[#1a1a1a] text-white'
-                    : 'border-[#e0e0e0] bg-white text-[#555] hover:bg-[#f8f8f6]'
+                    ? 'border-[#10244D] bg-[#2460DB] text-white'
+                    : 'border-[#E5EAF5] bg-white text-[#465775] hover:bg-[#F5F7FC]'
                 }`}
               >
                 {active && (
@@ -79,8 +79,8 @@ export default function ProductSidebarSection({
       </div>
 
       <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-        <h3 className="mb-5 font-semibold text-[#1a1a1a]">Personalización</h3>
-        <p className="mb-4 text-[11px] leading-relaxed text-[#888]">
+        <h3 className="mb-5 font-semibold text-[#10244D]">Personalización</h3>
+        <p className="mb-4 text-[11px] leading-relaxed text-[#7B879B]">
           Activa las opciones de personalización disponibles para este producto. Se mostrarán como etiqueta destacada en la tarjeta y vista de detalle.
         </p>
         <div className="flex flex-col gap-2">
@@ -91,17 +91,17 @@ export default function ProductSidebarSection({
                 key={option}
                 className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors ${
                   active
-                    ? 'border-[#1f4ed8]/20 bg-[#e8f1ff]'
-                    : 'border-transparent bg-[#f8f8f6] hover:border-black/5'
+                    ? 'border-[#2460DB]/20 bg-[#EAF0FF]'
+                    : 'border-transparent bg-[#F5F7FC] hover:border-black/5'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={active}
                   onChange={() => onToggleCustomization(option)}
-                  className="h-4 w-4 rounded text-[#1f4ed8] focus:ring-[#1f4ed8]"
+                  className="h-4 w-4 rounded text-[#2460DB] focus:ring-[#2460DB]"
                 />
-                <span className={`text-sm font-medium ${active ? 'text-[#1f4ed8]' : 'text-[#1a1a1a]'}`}>
+                <span className={`text-sm font-medium ${active ? 'text-[#2460DB]' : 'text-[#10244D]'}`}>
                   {option}
                 </span>
               </label>
@@ -110,14 +110,14 @@ export default function ProductSidebarSection({
         </div>
       </div>
 
-      <div className="rounded-[24px] border border-[#ece9e2] bg-gradient-to-br from-[#f8f8f6] to-[#f4f2f0] p-6">
+      <div className="rounded-[24px] border border-[#E5EAF5] bg-gradient-to-br from-[#F5F7FC] to-[#F0F4FC] p-6">
         <div className="mb-2 flex items-center gap-3">
-          <span className="material-symbols-outlined text-[20px] text-[#aaa]" aria-hidden="true">
+          <span className="material-symbols-outlined text-[20px] text-[#AAB3C2]" aria-hidden="true">
             info
           </span>
-          <h3 className="text-sm font-semibold text-[#555]">Auditoría</h3>
+          <h3 className="text-sm font-semibold text-[#465775]">Auditoría</h3>
         </div>
-        <p className="text-[11px] leading-relaxed text-[#888]">
+        <p className="text-[11px] leading-relaxed text-[#7B879B]">
           Los cambios se guardarán en la base de datos central. Las imágenes se subirán y alojarán en ImageKit y se servirán optimizadas.
         </p>
       </div>

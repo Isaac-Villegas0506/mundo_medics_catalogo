@@ -93,7 +93,7 @@ export default function BottomNav() {
               : Boolean(item.path) && pathname.startsWith(item.path);
 
           const sharedClass = [
-            'mm-tap relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-xl transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink',
+            'mm-tap relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-xl transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB]',
             active
               ? 'bg-ink/[0.06] text-ink dark:bg-white/10 dark:text-zinc-50'
               : 'text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-100',

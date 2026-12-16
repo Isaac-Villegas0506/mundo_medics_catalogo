@@ -29,19 +29,19 @@ export default async function AdminLayout({
     // Mostrar pantalla de aviso en lugar de acceso parcial.
     const isDbError = auth.status === 503;
     return (
-      <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[#f8f8f6] px-5 text-center">
-        <span className="material-symbols-outlined mb-4 text-[48px] text-[#ddd]">lock</span>
-        <h1 className="mb-2 text-xl font-semibold text-[#1a1a1a]">
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[#F5F7FC] px-5 text-center">
+        <span className="material-symbols-outlined mb-4 text-[48px] text-[#DCE3F0]">lock</span>
+        <h1 className="mb-2 text-xl font-semibold text-[#10244D]">
           {isDbError ? 'Error de verificación' : 'Sin permiso de administración'}
         </h1>
-        <p className="mb-8 max-w-sm text-sm leading-relaxed text-[#888]">
+        <p className="mb-8 max-w-sm text-sm leading-relaxed text-[#7B879B]">
           {isDbError
             ? 'No se pudo verificar tu permiso de administración. Intenta de nuevo en unos momentos.'
             : 'Tu cuenta está activa, pero no tiene permisos para administrar el catálogo. Si crees que es un error, contacta con el responsable del sitio.'}
         </p>
         <Link
           href="/"
-          className="rounded-xl bg-[#1a1a1a] px-6 py-3 text-sm font-semibold text-white hover:bg-[#333]"
+          className="rounded-xl bg-[#2460DB] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
         >
           Volver al catálogo
         </Link>

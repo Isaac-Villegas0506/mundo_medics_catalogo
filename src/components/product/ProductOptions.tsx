@@ -76,7 +76,7 @@ export default function ProductOptions({
  <span
  className={`block rounded-full transition-transform duration-150 group-hover/color:scale-110 group-active/color:scale-95 ${
  isActive
- ? 'ring-1 ring-ink ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-900'
+ ? 'ring-1 ring-[#2460DB] ring-offset-2 ring-offset-surface dark:ring-zinc-100 dark:ring-offset-zinc-900'
  : light
  ? 'ring-1 ring-black/[0.16] dark:ring-white/[0.28]'
  : ''
@@ -133,12 +133,12 @@ export default function ProductOptions({
                   isModal
                     ? `mm-tap h-11 min-w-[44px] rounded-xl px-3 text-sm font-semibold transition-colors ${
                         s === selectedSize
-                          ? 'bg-ink text-white dark:bg-white dark:text-zinc-900'
+                          ? 'bg-[#2460DB] text-white dark:bg-white dark:text-zinc-900'
                           : 'bg-surface-control text-ink-secondary hover:bg-surface-hover dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
                       }`
                     : `min-w-[44px] rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors active:scale-95 md:py-3 ${
                         s === selectedSize
-                          ? 'bg-ink text-white shadow-sm'
+                          ? 'bg-[#2460DB] text-white shadow-sm'
                           : 'bg-surface-muted text-ink-secondary hover:bg-surface-hover'
                       }`
                 }

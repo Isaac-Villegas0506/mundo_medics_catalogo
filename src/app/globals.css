@@ -8,45 +8,45 @@
   --font-sans: 'Inter', sans-serif;
 
   /* Superficies del catálogo */
-  --color-canvas: #f8f8f6;
-  --color-background: #f8f8f6;
+  --color-canvas: #F5F7FC;
+  --color-background: #F5F7FC;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f8f6f2;
-  --color-surface-muted: #f4f2f0;
-  --color-surface-control: #f2f2f0;
-  --color-surface-hover: #eceae6;
-  --color-surface-media: #eeecea;
-  --color-surface-skeleton: #e8e8e4;
+  --color-surface-subtle: #F0F4FC;
+  --color-surface-muted: #F0F4FC;
+  --color-surface-control: #F0F4FC;
+  --color-surface-hover: #E8ECF4;
+  --color-surface-media: #EDF0F7;
+  --color-surface-skeleton: #E5EAF5;
 
   /* Tintas y contraste AA (>= 4.5:1 sobre blanco y canvas) */
-  --color-ink: #1a1a1a;
-  --color-ink-secondary: #4a4a46;
-  --color-ink-muted: #63635e;
-  --color-ink-subtle: #757570;
+  --color-ink: #10244D;
+  --color-ink-secondary: #465775;
+  --color-ink-muted: #7B879B;
+  --color-ink-subtle: #7B879B;
 
   /* Bordes */
-  --color-line: #ece9e2;
-  --color-line-subtle: #f0f0ee;
-  --color-line-strong: #d8d5ce;
+  --color-line: #E5EAF5;
+  --color-line-subtle: #EDF0F7;
+  --color-line-strong: #DCE3F0;
 
   /* Semántica de acciones y disponibilidad */
   --color-whatsapp: #25d366;
   --color-whatsapp-hover: #1ebe5d;
   --color-heart: #e57373;
 
-  --color-accent: #1f4ed8;
-  --color-accent-soft: #e8f1ff;
-  --color-accent-hover: #dbeafe;
+  --color-accent: #2460DB;
+  --color-accent-soft: #EAF0FF;
+  --color-accent-hover: #DCE8FF;
 
   --color-danger: #b91c1c;
-  --color-danger-soft: #fdf3f3;
+  --color-danger-soft: #FDF2F3;
   --color-danger-line: #f0c0c0;
 
   --color-success: #256f29;
-  --color-success-soft: #eef7ee;
+  --color-success-soft: #EAF7F1;
 
-  --color-warning: #8a5a00;
-  --color-warning-soft: #fff8e1;
+  --color-warning: #B07A1E;
+  --color-warning-soft: #FFF8E6;
   --color-warning-line: #f0d9a8;
 
   --color-trend: #6b3fa0;
@@ -204,7 +204,7 @@
 
   /* Skeleton shimmer animation */
   .skeleton-shimmer {
-    background: linear-gradient(90deg, #e8e8e4 25%, #f0f0ec 50%, #e8e8e4 75%);
+    background: linear-gradient(90deg, #E5EAF5 25%, #F0F4FC 50%, #E5EAF5 75%);
     background-size: 800px 100%;
     animation: shimmer 1.4s infinite linear;
   }

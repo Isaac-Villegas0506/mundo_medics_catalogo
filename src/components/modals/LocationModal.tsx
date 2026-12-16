@@ -120,7 +120,7 @@ function LocationDialogContent({
               href={settings.map_directions_url || "https://maps.app.goo.gl/ay9nCUgq9SYtcxGA7"}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink py-3.5 font-semibold text-white shadow-md transition-colors hover:bg-ink-secondary active:scale-[0.98]"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#2460DB] py-3.5 font-semibold text-white shadow-md transition-colors hover:bg-[#1D4ED8] active:scale-[0.98]"
             >
               Ver ruta en Google Maps
             </a>
