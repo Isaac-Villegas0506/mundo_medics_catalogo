@@ -36,6 +36,10 @@ export interface Product {
   university_id?: string | null;
   /** Carreras asociadas (puede ser ninguna, una o varias). */
   career_ids?: string[];
+  /** Posición manual en el catálogo (menor primero). */
+  order_index?: number;
+  /** Fecha de creación: se usa para ordenar por «Más recientes». */
+  created_at?: string;
 }
 
 /** Resumen mínimo de un producto incluido dentro de un set. */

@@ -7,7 +7,7 @@
 
 /** Columnas que pinta una tarjeta de producto. */
 export const CARD_FIELDS =
-  'id, name, category, image_url, color_name, color_hex_codes, color_variants, sizes, tags, is_featured, is_set, status, audience, university_id';
+  'id, name, category, image_url, color_name, color_hex_codes, color_images, color_variants, sizes, tags, is_featured, is_set, status, audience, university_id, career_ids, customization_options, embroidery_enabled, order_index, created_at';
 
 /** Tamaño de página del catálogo. */
 export const PAGE_SIZE = 16;

@@ -1,16 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { CategoryGlyph } from '@/components/catalog/CategoryGlyph';
 import { GENDER_FILTERS, type GenderFilter } from '@/utils/catalogConstants';
 import './catalog-filters.css';
-
-export interface CatalogCategory {
-  id: string;
-  name: string;
-  image_url?: string | null;
-  icon?: string | null;
-}
 
 export interface CatalogUniversity {
   id: string;
@@ -29,20 +21,17 @@ export const CATALOG_SORT_OPTIONS: { key: CatalogSortKey; label: string }[] = [
 ];
 
 interface CatalogFiltersProps {
-  categories: CatalogCategory[];
-  activeCategory: string;
   activeGender: GenderFilter;
   universities?: CatalogUniversity[];
   activeUniversity?: string;
-  advancedCount: number;
+  availableOnly?: boolean;
   sortBy: CatalogSortKey;
   viewMode: CatalogViewMode;
-  onCategoryChange: (category: string) => void;
   onGenderChange: (gender: GenderFilter) => void;
   onUniversityChange?: (universityId: string) => void;
+  onAvailableOnlyChange?: (only: boolean) => void;
   onSortChange: (sort: CatalogSortKey) => void;
   onViewChange: (view: CatalogViewMode) => void;
-  onOpenAdvanced: () => void;
 }
 
 /* Logos locales de universidad (Fase 12) como respaldo cuando la BD no trae
@@ -59,7 +48,7 @@ function localLogoFor(uni: CatalogUniversity): string | null {
   return LOCAL_UNI_LOGOS[key] ?? null;
 }
 
-/* ── Iconos lineales (Lucide, trazo 2.3–2.5) ─────────────────────────── */
+/* ── Iconos lineales (trazo 2.3–2.5) ─────────────────────────────────── */
 function Grid2X2Icon({ className = '', strokeWidth = 2.4 }: { className?: string; strokeWidth?: number }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -173,47 +162,30 @@ function Collapse({
   );
 }
 
-function SlidersIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-      <circle cx="16" cy="7" r="2" />
-      <circle cx="8" cy="17" r="2" />
-    </svg>
-  );
-}
-
 /**
- * Bloque de filtros del catálogo — Fase 14.
+ * Bloque de filtros de Inicio.
  *
- * Reproduce la referencia visual en cuatro paneles:
- *  1. Categorías (4 círculos con icono de prenda y barra de selección).
- *  2. Universidades (logotipos en botones compactos + «Ver todas»).
- *  3. Tipo de prenda (píldoras de público: Todas / Hombre / Mujer / Unisex).
- *  4. Barra «Ordenar por» + selector de vista cuadrícula/lista.
- *
- * La lógica de filtrado sigue viviendo en CatalogClient: aquí solo se emiten
- * los cambios por las mismas props de siempre.
+ * El panel de Categorías y el botón de tallas se retiraron de Inicio: las
+ * categorías ahora viven en la pestaña Categorías y las tallas en el catálogo
+ * de cada categoría. Aquí quedan Universidades, Género y Disponibilidad, más
+ * el orden y la vista de productos.
  */
 export default function CatalogFilters({
-  categories,
-  activeCategory,
   activeGender,
   universities = [],
   activeUniversity = '',
-  advancedCount,
+  availableOnly = false,
   sortBy,
   viewMode,
-  onCategoryChange,
   onGenderChange,
   onUniversityChange,
+  onAvailableOnlyChange,
   onSortChange,
   onViewChange,
-  onOpenAdvanced,
 }: CatalogFiltersProps) {
-  const [categoryOpen, setCategoryOpen] = useState(true);
   const [universityOpen, setUniversityOpen] = useState(true);
   const [genderOpen, setGenderOpen] = useState(true);
+  const [availabilityOpen, setAvailabilityOpen] = useState(true);
   const [uniPanelOpen, setUniPanelOpen] = useState(false);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const sortWrapRef = useRef<HTMLDivElement>(null);
@@ -236,10 +208,6 @@ export default function CatalogFilters({
     };
   }, [sortMenuOpen]);
 
-  const selectCategory = (name: string) => {
-    onCategoryChange(activeCategory === name ? 'Todos' : name);
-  };
-
   const selectUniversity = (id: string) => {
     onUniversityChange?.(id);
     setUniPanelOpen(false);
@@ -250,76 +218,7 @@ export default function CatalogFilters({
 
   return (
     <section aria-label="Filtros del catálogo" className="mmf-root">
-      {/* ── 1. Categorías ─────────────────────────────────────────────── */}
-      <div className="mmf-panel mmf-panel--cats">
-        <div className="mmf-head">
-          <button
-            type="button"
-            className="mmf-head-toggle"
-            onClick={() => setCategoryOpen((open) => !open)}
-            aria-expanded={categoryOpen}
-            aria-controls="catalog-category-panel"
-          >
-            <span className="mmf-head-left">
-              <Grid2X2Icon className="mmf-icon size-[clamp(20px,3.8vw,26px)]" />
-              <span className="mmf-title">Categorías</span>
-            </span>
-            <ChevronUpIcon
-              className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
-              data-open={categoryOpen ? 'true' : 'false'}
-              strokeWidth={2.5}
-            />
-          </button>
-
-          {/* Filtros de talla y disponibilidad: dentro del panel, sin fila extra. */}
-          <button
-            type="button"
-            onClick={onOpenAdvanced}
-            aria-haspopup="dialog"
-            aria-label={
-              advancedCount > 0
-                ? `Abrir filtros de talla y disponibilidad, ${advancedCount} activo${advancedCount === 1 ? '' : 's'}`
-                : 'Abrir filtros de talla y disponibilidad'
-            }
-            className={[
-              'mmf-filter-btn mm-tap relative flex size-[clamp(40px,9.2vw,52px)] shrink-0 items-center justify-center rounded-[clamp(13px,2.9vw,17px)] border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] active:scale-[0.97]',
-              advancedCount > 0
-                ? 'border-[#2460DB] bg-[#2460DB] text-white'
-                : 'border-[#E5EAF5] bg-[#F0F4FC] text-[#10244D] hover:border-[#DCE3F0]',
-            ].join(' ')}
-          >
-            <SlidersIcon className="size-[clamp(18px,4.1vw,24px)]" />
-            {advancedCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-[#10244D] text-[10px] font-bold tabular-nums text-white">
-                {advancedCount}
-              </span>
-            )}
-          </button>
-        </div>
-
-        <Collapse open={categoryOpen} id="catalog-category-panel" className="mmf-cats" role="group" ariaLabel="Categorías del catálogo">
-          {categories.map((category) => {
-            const active = category.name === activeCategory;
-            return (
-              <button
-                key={category.id}
-                type="button"
-                className="mmf-cat"
-                onClick={() => selectCategory(category.name)}
-                aria-pressed={active}
-              >
-                <span className="mmf-cat-circle">
-                  <CategoryGlyph name={category.name} className="mmf-cat-icon" />
-                </span>
-                <span className="mmf-cat-name">{category.name}</span>
-                <span className="mmf-cat-bar" aria-hidden="true" />
-              </button>
-            );
-          })}
-        </Collapse>
-      </div>
-
-      {/* ── 2. Universidades ──────────────────────────────────────────── */}
+      {/* ── 1. Universidades ──────────────────────────────────────────── */}
       {universities.length > 0 && onUniversityChange && (
         <div className="mmf-panel">
           <button
@@ -403,7 +302,7 @@ export default function CatalogFilters({
         </div>
       )}
 
-      {/* ── 3. Tipo de prenda (público) ───────────────────────────────── */}
+      {/* ── 2. Género ─────────────────────────────────────────────────── */}
       <div className="mmf-panel">
         <button
           type="button"
@@ -414,7 +313,7 @@ export default function CatalogFilters({
         >
           <span className="mmf-head-left">
             <FilterIcon className="mmf-icon size-[clamp(21px,4vw,27px)]" />
-            <span className="mmf-title">Tipo de prenda</span>
+            <span className="mmf-title">Género</span>
           </span>
           <ChevronUpIcon
             className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
@@ -423,7 +322,7 @@ export default function CatalogFilters({
           />
         </button>
 
-        <Collapse open={genderOpen} id="catalog-gender-panel" className="mmf-pills" role="group" ariaLabel="Público objetivo">
+        <Collapse open={genderOpen} id="catalog-gender-panel" className="mmf-pills" role="group" ariaLabel="Género">
           {GENDER_FILTERS.map((gender) => (
             <button
               key={gender}
@@ -432,11 +331,59 @@ export default function CatalogFilters({
               onClick={() => onGenderChange(gender)}
               aria-pressed={gender === activeGender}
             >
-              {gender === 'Todos' ? 'Todas' : gender}
+              {gender}
             </button>
           ))}
         </Collapse>
       </div>
+
+      {/* ── 3. Disponibilidad ─────────────────────────────────────────── */}
+      {onAvailableOnlyChange && (
+        <div className="mmf-panel">
+          <button
+            type="button"
+            className="mmf-head"
+            onClick={() => setAvailabilityOpen((open) => !open)}
+            aria-expanded={availabilityOpen}
+            aria-controls="catalog-availability-panel"
+          >
+            <span className="mmf-head-left">
+              <span
+                className="material-symbols-outlined mmf-icon text-[clamp(21px,4vw,27px)]"
+                style={{ fontVariationSettings: "'wght' 300" }}
+                aria-hidden="true"
+              >
+                check_circle
+              </span>
+              <span className="mmf-title">Disponibilidad</span>
+            </span>
+            <ChevronUpIcon
+              className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
+              data-open={availabilityOpen ? 'true' : 'false'}
+              strokeWidth={2.5}
+            />
+          </button>
+
+          <Collapse open={availabilityOpen} id="catalog-availability-panel" className="mmf-pills" role="group" ariaLabel="Disponibilidad">
+            <button
+              type="button"
+              className="mmf-pill"
+              onClick={() => onAvailableOnlyChange(false)}
+              aria-pressed={!availableOnly}
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              className="mmf-pill"
+              onClick={() => onAvailableOnlyChange(true)}
+              aria-pressed={availableOnly}
+            >
+              Solo disponibles
+            </button>
+          </Collapse>
+        </div>
+      )}
 
       {/* ── 4. Ordenar por + vista ────────────────────────────────────── */}
       <div className="mmf-panel mmf-sort" ref={sortWrapRef}>

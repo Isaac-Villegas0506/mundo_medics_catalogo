@@ -131,6 +131,59 @@ export const getCachedSettings = unstable_cache(
   { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'settings'] }
 );
 
+export const getCachedCareers = unstable_cache(
+  async (
+    universityId: string | null = null
+  ): Promise<{ id: string; name: string; university_id: string | null }[]> => {
+    const supabase = createPublicClient();
+    let query = supabase
+      .from('careers')
+      .select('id, name, university_id')
+      .eq('is_active', true)
+      .order('order_index', { ascending: true });
+
+    if (universityId) {
+      query = query.or(`university_id.eq.${universityId},university_id.is.null`);
+    }
+
+    const { data, error } = await query;
+    if (error) {
+      throw new Error(`careers query failed: ${error.message}`);
+    }
+    return (data || []) as { id: string; name: string; university_id: string | null }[];
+  },
+  ['catalog-careers'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'careers'] }
+);
+
+/**
+ * Todos los productos visibles de una categoría del directorio.
+ *
+ * La pantalla de categoría carga el conjunto completo (no pagina en servidor)
+ * para poder combinar y quitar filtros al instante sin otra ida y vuelta.
+ * El orden inicial es el de relevancia: destacados, orden manual y fecha.
+ */
+export const getCachedCategoryProducts = unstable_cache(
+  async (categoryNames: string[]): Promise<Product[]> => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('products')
+      .select(CARD_FIELDS)
+      .in('category', categoryNames)
+      .neq('status', 'Oculto')
+      .order('is_featured', { ascending: false })
+      .order('order_index', { ascending: true })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      throw new Error(`category products query failed: ${error.message}`);
+    }
+    return (data || []) as unknown as Product[];
+  },
+  ['category-products'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products'] }
+);
+
 export const getCachedCatalogPageZero = unstable_cache(
   async (
     safeCategory: string,

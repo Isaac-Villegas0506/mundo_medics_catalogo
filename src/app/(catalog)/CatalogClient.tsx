@@ -14,16 +14,11 @@ import {
   CARD_FIELDS,
   PAGE_SIZE,
   type GenderFilter,
-  type SizeFilter,
 } from '@/utils/catalogConstants';
 import CatalogFilters, {
   type CatalogSortKey,
   type CatalogViewMode,
 } from '@/components/catalog/CatalogFilters';
-import AdvancedFiltersSheet, {
-  type AdvancedFilterValues,
-} from '@/components/catalog/AdvancedFiltersSheet';
-import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 import { sanitizeSearchTerm } from '@/utils/searchTerm';
 import {
   getFavoritesServerSnapshot,
@@ -53,14 +48,11 @@ const LocationModal = dynamic(() => import('@/components/modals/LocationModal'),
 });
 
 export interface CatalogInitialData {
-  categories: { id: string; name: string; image_url?: string | null; icon?: string | null }[];
   settings: Record<string, string>;
   universities: { id: string; name: string; short_name: string | null; logo_url?: string | null }[];
   products: Product[];
   totalCount: number;
-  activeCategory: string;
   activeGender: GenderFilter;
-  activeSizes: SizeFilter[];
   availableOnly: boolean;
   activeUniversity: string;
   /** Fase 1: true si Supabase falló durante el SSR (mostrar botón Reintentar). */
@@ -75,16 +67,9 @@ export interface CatalogInitialData {
 export default function CatalogClient({ initial }: { initial: CatalogInitialData }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState(initial.activeCategory);
   const [activeGender, setActiveGender] = useState<GenderFilter>(initial.activeGender || 'Todos');
-  const [activeSizes, setActiveSizes] = useState<SizeFilter[]>(initial.activeSizes || []);
   const [availableOnly, setAvailableOnly] = useState(initial.availableOnly ?? false);
   const [activeUniversity, setActiveUniversity] = useState(initial.activeUniversity || '');
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-  const filtersSheet = useDelayedUnmount(isFiltersOpen, 230);
-  const [categories] = useState<
-    { id: string; name: string; image_url?: string | null; icon?: string | null }[]
-  >(initial.categories);
   const [universities] = useState<
     { id: string; name: string; short_name: string | null; logo_url?: string | null }[]
   >(initial.universities || []);
@@ -127,59 +112,44 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     return initial.settings;
   });
 
-  /**
-   * Fase 7: mantiene categoría y género reflejados en la URL (`/?category=...&gender=...`)
-   * para compartir enlaces y restaurar filtros con el botón «atrás».
-   */
+  /** Mantiene género, disponibilidad y universidad reflejados en la URL. */
   const syncCatalogUrl = (
-    nextCategory: string,
     nextGender: GenderFilter,
-    nextSizes: SizeFilter[] = activeSizes,
     nextAvailableOnly: boolean = availableOnly,
     nextUniversity: string = activeUniversity
   ) => {
     window.history.replaceState(
       null,
       '',
-      buildCatalogHref(nextCategory, nextGender, {
-        sizes: nextSizes,
+      buildCatalogHref('Todos', nextGender, {
         availableOnly: nextAvailableOnly,
         universityId: nextUniversity,
       })
     );
   };
 
-  const changeCategory = (name: string) => {
-    setActiveCategory(name);
-    syncCatalogUrl(name, activeGender);
-  };
-
   const changeGender = (gender: GenderFilter) => {
     setActiveGender(gender);
-    syncCatalogUrl(activeCategory, gender);
+    syncCatalogUrl(gender);
   };
 
   const changeUniversity = (universityId: string) => {
     setActiveUniversity(universityId);
-    syncCatalogUrl(activeCategory, activeGender, activeSizes, availableOnly, universityId);
+    syncCatalogUrl(activeGender, availableOnly, universityId);
   };
 
-  const applyAdvancedFilters = (values: AdvancedFilterValues) => {
-    setActiveSizes(values.sizes);
-    setAvailableOnly(values.availableOnly);
-    syncCatalogUrl(activeCategory, activeGender, values.sizes, values.availableOnly);
-    setIsFiltersOpen(false);
+  const changeAvailableOnly = (only: boolean) => {
+    setAvailableOnly(only);
+    syncCatalogUrl(activeGender, only, activeUniversity);
   };
 
   const resetFilters = () => {
-    setActiveCategory('Todos');
     setActiveGender('Todos');
-    setActiveSizes([]);
     setAvailableOnly(false);
     setActiveUniversity('');
     setSearchQuery('');
     setSearchResetKey((k) => k + 1);
-    syncCatalogUrl('Todos', 'Todos', [], false, '');
+    syncCatalogUrl('Todos', false, '');
   };
 
   const toggleFavorite = (e: React.MouseEvent, productId: string) => {
@@ -220,18 +190,12 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         // Fase 1: defensa en profundidad — RLS ya filtra, pero lo explicitamos aquí
         .neq('status', 'Oculto');
 
-      if (activeCategory !== 'Todos') {
-        query = query.eq('category', activeCategory);
-      }
       if (activeGender !== 'Todos') {
         query = query.eq('audience', activeGender);
       }
       if (activeUniversity) {
         query = query.eq('university_id', activeUniversity);
       }
-    if (activeSizes.length > 0) {
-      query = query.overlaps('sizes', activeSizes);
-    }
     if (availableOnly) {
       query = query.eq('status', 'Disponible');
       }
@@ -241,7 +205,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       }
       return query.range(from, from + PAGE_SIZE - 1);
     },
-    [activeCategory, activeGender, activeSizes, availableOnly, activeUniversity, searchQuery]
+    [activeGender, availableOnly, activeUniversity, searchQuery]
   );
 
   // Primera página. Se salta la carga inicial: esos datos ya vienen del servidor.
@@ -326,9 +290,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   };
 
   const hasActiveFilter =
-    activeCategory !== 'Todos' ||
     activeGender !== 'Todos' ||
-    activeSizes.length > 0 ||
     availableOnly ||
     Boolean(activeUniversity) ||
     searchQuery.trim().length > 0;
@@ -343,20 +305,17 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
 
  {/* Filtros compactos */}
       <CatalogFilters
-        categories={categories}
-        activeCategory={activeCategory}
         activeGender={activeGender}
         universities={universities}
         activeUniversity={activeUniversity}
-        advancedCount={activeSizes.length + (availableOnly ? 1 : 0)}
+        availableOnly={availableOnly}
         sortBy={sortBy}
         viewMode={viewMode}
-        onCategoryChange={changeCategory}
         onGenderChange={changeGender}
         onUniversityChange={changeUniversity}
+        onAvailableOnlyChange={changeAvailableOnly}
         onSortChange={setSortBy}
         onViewChange={setViewMode}
-        onOpenAdvanced={() => setIsFiltersOpen(true)}
       />
 
         {/* Search result label */}
@@ -465,16 +424,6 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       {/* Fase 22: barra flotante con la lista de consulta.
           Sólo se pinta si el cliente ha guardado algún producto. */}
       <InquiryPanel />
-
-      {filtersSheet.shouldRender && (
-        <AdvancedFiltersSheet
-          sizes={activeSizes}
-          availableOnly={availableOnly}
-          closing={filtersSheet.isLeaving}
-          onApply={applyAdvancedFilters}
-          onClose={() => setIsFiltersOpen(false)}
-        />
-      )}
 
       <ProductModal
         isOpen={isModalOpen}

@@ -106,10 +106,10 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
               alt="Mundo Medics"
               width={1958}
               height={467}
-              sizes="(max-width: 768px) 184px, 216px"
+              sizes="(max-width: 768px) 196px, 224px"
               quality={90}
               preload
-              className="h-auto w-[184px] object-contain md:w-[216px]"
+              className="h-auto w-[196px] object-contain md:w-[224px]"
             />
           </span>
           <Image
@@ -117,10 +117,10 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
             alt=""
             width={1958}
             height={467}
-            sizes="(max-width: 768px) 184px, 216px"
+            sizes="(max-width: 768px) 196px, 224px"
             quality={90}
             preload
-            className="h-auto w-[184px] object-contain dark:hidden md:w-[216px]"
+            className="h-auto w-[196px] object-contain dark:hidden md:w-[224px]"
           />
         </Link>
 

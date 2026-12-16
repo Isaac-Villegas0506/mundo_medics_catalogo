@@ -55,3 +55,6 @@ msg.txt
 fix-*.cjs
 
 dev.log
+
+# Andamiaje local de Perch
+.perch/

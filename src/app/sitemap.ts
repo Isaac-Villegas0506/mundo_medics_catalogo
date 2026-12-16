@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { createPublicClient } from '@/utils/supabase/publicServer';
+import { getCachedCategoriesWithImages } from '@/utils/catalogData';
+import { buildCategoryDirectory } from '@/utils/categoryDirectory';
 
 /**
  * Fase 8 (12.2) / Fase 2: sitemap dinámico con revalidación horaria.
@@ -46,7 +48,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
-    return [...staticRoutes, ...productRoutes];
+    // Cada categoría del directorio tiene su propio catálogo.
+    let categoryRoutes: MetadataRoute.Sitemap = [];
+    try {
+      const dbCategories = await getCachedCategoriesWithImages();
+      categoryRoutes = buildCategoryDirectory(dbCategories).map((entry) => ({
+        url: `${base}/categories/${entry.slug}`,
+        lastModified: new Date(),
+        changeFrequency: 'weekly' as const,
+        priority: 0.7,
+      }));
+    } catch {
+      categoryRoutes = [];
+    }
+
+    return [...staticRoutes, ...categoryRoutes, ...productRoutes];
   } catch {
     // Si Supabase falla, el sitemap sigue siendo válido con las rutas fijas.
     return staticRoutes;
