@@ -38,7 +38,7 @@
 
 .mmf-sheet-grab {
   display: flex;
-  height: 32px;
+  height: 28px;
   width: 100%;
   flex-shrink: 0;
   cursor: grab;
@@ -54,11 +54,11 @@
 
 .mmf-sheet-handle {
   display: block;
-  width: 70px;
-  height: 9px;
-  margin-top: 18px;
-  border-radius: 20px;
-  background: #d9d7d2;
+  width: 44px;
+  height: 5px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: #d5dbe6;
 }
 
 .mmf-sheet-head {
@@ -67,11 +67,11 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px clamp(20px, 5.5vw, 36px) 0;
+  padding: 6px clamp(20px, 5.5vw, 32px) 0;
 }
 
 .mmf-sheet-title {
-  font-size: clamp(26px, 6.2vw, 42px);
+  font-size: clamp(24px, 6vw, 30px);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -79,8 +79,8 @@
 }
 
 .mmf-sheet-subtitle {
-  margin-top: clamp(6px, 1.6vw, 12px);
-  font-size: clamp(14px, 3.2vw, 23px);
+  margin-top: 4px;
+  font-size: clamp(14px, 3.4vw, 16px);
   font-weight: 400;
   line-height: 1.35;
   color: #7b879b;
@@ -266,9 +266,9 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 10px;
-  border-top: 1px solid #e5eaf5;
-  padding: 12px clamp(20px, 5.5vw, 36px) max(16px, env(safe-area-inset-bottom));
+  gap: 12px;
+  border-top: 1px solid #e8ecf4;
+  padding: 12px clamp(20px, 5.5vw, 32px) max(16px, env(safe-area-inset-bottom));
 }
 
 .mmf-sheet-clear {
@@ -278,9 +278,9 @@
   border-radius: 14px;
   background: transparent;
   padding: 0 14px;
-  font-size: clamp(15px, 3.4vw, 23px);
+  font-size: clamp(15px, 3.6vw, 17px);
   font-weight: 600;
-  color: #465775;
+  color: #2460db;
   cursor: pointer;
   transition: color 180ms ease-in-out, background-color 180ms ease-in-out;
 }
