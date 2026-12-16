@@ -12,6 +12,29 @@ export const metadata: Metadata = {
   description:
     'Directorio de categorías de indumentaria médica de Mundo Medics: scrubs, casacas, pantalones, gorros y más. Entra a cada categoría y consulta por WhatsApp.',
   alternates: { canonical: '/categories' },
+  openGraph: {
+    title: 'Categorías | Mundo Medics',
+    description:
+      'Directorio de categorías de indumentaria médica de Mundo Medics: scrubs, casacas, pantalones, gorros y más. Entra a cada categoría y consulta por WhatsApp.',
+    siteName: 'Mundo Medics',
+    locale: 'es_PE',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Mundo Medics — Catálogo Digital de Indumentaria Médica',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Categorías | Mundo Medics',
+    description:
+      'Directorio de categorías de indumentaria médica de Mundo Medics: scrubs, casacas, pantalones, gorros y más.',
+    images: ['/og-image.jpg'],
+  },
 };
 
 export const revalidate = 60;

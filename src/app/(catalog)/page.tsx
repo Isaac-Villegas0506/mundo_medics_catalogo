@@ -13,6 +13,29 @@ export const metadata: Metadata = {
   description:
     'Explora el catálogo de indumentaria médica de Mundo Medics: casacas, chaquetas, buzos y más. Consulta disponibilidad por WhatsApp.',
   alternates: { canonical: '/' },
+  openGraph: {
+    title: 'Mundo Medics | Catálogo Digital de Indumentaria Médica',
+    description:
+      'Explora el catálogo de indumentaria médica de Mundo Medics: casacas, chaquetas, buzos y más. Consulta disponibilidad por WhatsApp.',
+    siteName: 'Mundo Medics',
+    locale: 'es_PE',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Mundo Medics — Catálogo Digital de Indumentaria Médica',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Mundo Medics | Catálogo Digital de Indumentaria Médica',
+    description:
+      'Explora el catálogo de indumentaria médica de Mundo Medics: casacas, chaquetas, buzos y más. Consulta disponibilidad por WhatsApp.',
+    images: ['/og-image.jpg'],
+  },
 };
 
 // La portada se regenera cada 60 s. Las consultas internas además están

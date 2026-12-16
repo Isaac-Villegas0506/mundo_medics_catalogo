@@ -44,10 +44,33 @@ export async function generateMetadata({
     return { title: 'Categoría no encontrada | Mundo Medics' };
   }
 
+  const description = `Explora ${entry.title} en el catálogo de indumentaria médica de Mundo Medics. Consulta disponibilidad y precio por WhatsApp.`;
+
   return {
     title: `${entry.title} | Mundo Medics`,
-    description: `Explora ${entry.title} en el catálogo de indumentaria médica de Mundo Medics. Consulta disponibilidad y precio por WhatsApp.`,
+    description,
     alternates: { canonical: `/categories/${entry.slug}` },
+    openGraph: {
+      title: `${entry.title} | Mundo Medics`,
+      description,
+      siteName: 'Mundo Medics',
+      locale: 'es_PE',
+      type: 'website',
+      images: [
+        {
+          url: '/og-image.jpg',
+          width: 1200,
+          height: 630,
+          alt: 'Mundo Medics — Catálogo Digital de Indumentaria Médica',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${entry.title} | Mundo Medics`,
+      description,
+      images: ['/og-image.jpg'],
+    },
   };
 }
 

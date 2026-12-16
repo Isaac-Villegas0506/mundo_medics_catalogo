@@ -28,10 +28,35 @@ const SUPABASE_ORIGIN = (() => {
   }
 })();
 
+/* Imagen de vista previa al compartir el enlace (WhatsApp, Facebook, X…).
+   1200×630, JPEG de ~34 KB: muy por debajo del límite de 600 KB que piden
+   las redes y que WhatsApp no recorta. Se sirve desde /public, así que no
+   depende de ninguna función en el servidor. */
+const OG_IMAGE = {
+  url: "/og-image.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Mundo Medics — Catálogo Digital de Indumentaria Médica",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Mundo Medics",
   description: "Catálogo Digital de Indumentaria Médica",
+  openGraph: {
+    title: "Mundo Medics",
+    description: "Catálogo Digital de Indumentaria Médica",
+    siteName: "Mundo Medics",
+    locale: "es_PE",
+    type: "website",
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mundo Medics",
+    description: "Catálogo Digital de Indumentaria Médica",
+    images: [OG_IMAGE.url],
+  },
 };
 
 // R13: viewport-fit=cover para que las barras respeten el notch/barra de gestos.
