@@ -249,7 +249,7 @@ export default function AdminCategoriesPage() {
   const selectedProduct = products.find(p => p.id === formData.featured_product_id);
 
   return (
-    <main className="flex-1 p-4 md:p-8 w-full max-w-5xl self-start flex flex-col gap-6 pb-[100px] md:pb-8">
+    <main className="mm-admin-main mm-admin-main--narrow">
 
       {/* Header — mismo sistema de diseño que el resto del panel */}
       <AdminPageHeader
@@ -267,25 +267,25 @@ export default function AdminCategoriesPage() {
             AHORA: en escritorio es sticky con el offset correcto (se pega justo
             bajo el header) y en móvil es estático, para que el scroll sea
             natural y nada se monte encima. */}
-        <div className="w-full rounded-2xl border border-[#E5EAF5] bg-white p-5 shadow-[0_4px_18px_rgba(24,55,110,0.045)] md:col-span-1 md:sticky md:top-[72px] md:p-6 lg:top-[80px]">
+        <div className="mm-panel mm-panel-pad w-full md:col-span-1 md:sticky md:top-[72px] lg:top-[80px]">
           <h3 className="mb-5 text-lg font-semibold text-[#10244D]">
             {editingId ? 'Editar Categoría' : 'Nueva Categoría'}
           </h3>
 
           <div className="flex flex-col gap-4 w-full">
             <div className="w-full">
-              <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">Nombre</label>
+              <label className="mm-label">Nombre</label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={e => setFormData({ ...formData, name: e.target.value })}
-                className="w-full bg-[#F5F7FC] border border-transparent focus:border-[#E5EAF5] outline-none rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all focus:bg-white"
+                className="mm-input"
                 placeholder="Ej. Accesorios"
               />
             </div>
 
             <div className="w-full">
-              <label className="block text-[11px] font-semibold text-[#AAB3C2] uppercase tracking-wider mb-2">Producto Portada</label>
+              <label className="mm-label">Producto Portada</label>
               
               <div className="flex gap-3 items-center mb-2 w-full">
                 <div className="relative flex h-16 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E5EAF5] bg-[#E5EAF5]">
@@ -299,7 +299,7 @@ export default function AdminCategoriesPage() {
                 <div className="flex-1 min-w-0 relative">
                   <div 
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="w-full bg-[#F5F7FC] border border-transparent hover:border-[#E5EAF5] rounded-xl px-4 py-3 text-sm text-[#10244D] transition-all truncate cursor-pointer flex justify-between items-center"
+                    className="mm-input flex cursor-pointer items-center justify-between truncate"
                   >
                     <span className="truncate">{selectedProduct ? selectedProduct.name : '-- Sin portada --'}</span>
                     <span className="material-symbols-outlined text-[18px] text-[#AAB3C2] shrink-0">expand_more</span>
@@ -362,7 +362,7 @@ export default function AdminCategoriesPage() {
               {editingId && (
                 <button
                   onClick={cancelEdit}
-                  className="flex-1 bg-[#F0F4FC] text-[#465775] font-semibold text-sm px-4 py-3 rounded-xl hover:bg-[#E8ECF4] transition-colors"
+                  className="mm-btn mm-btn-secondary flex-1"
                 >
                   Cancelar
                 </button>
@@ -370,7 +370,7 @@ export default function AdminCategoriesPage() {
               <button
                 onClick={handleSave}
                 disabled={!formData.name.trim() || saving}
-                className="flex-1 bg-[#2460DB] text-white font-semibold text-sm px-4 py-3 rounded-xl hover:bg-[#1D4ED8] transition-colors disabled:opacity-50"
+                className="mm-btn mm-btn-primary flex-1"
               >
                 {saving ? 'Guardando…' : editingId ? 'Actualizar' : 'Crear'}
               </button>
@@ -378,7 +378,7 @@ export default function AdminCategoriesPage() {
 
             {/* Fase 7 (1.10): el error se muestra, no se silencia. */}
             {formError && (
-              <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-[#FDF2F3] px-3 py-2 text-xs text-[#DC4B55]">
+              <p role="alert" className="mm-alert mm-alert-danger mt-3 text-xs">
                 <span className="material-symbols-outlined text-[16px] shrink-0">error</span>
                 <span>{formError}</span>
               </p>
@@ -391,7 +391,7 @@ export default function AdminCategoriesPage() {
             desplegables y el contenido que sobresalía al hacer scroll, y hacía
             que el recuadro de «Nueva categoría» quedara tapado. Cada zona
             maneja su propio scroll donde de verdad hace falta. */}
-        <div className="w-full md:col-span-2 rounded-3xl border border-[#E5EAF5] bg-white shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
+        <div className="mm-panel w-full md:col-span-2">
           <div className="flex flex-col justify-between gap-3 border-b border-[#E5EAF5] bg-[#F5F7FC] p-4 md:flex-row md:items-center md:p-5">
             <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-wider text-[#7B879B]">
               {searchTerm.trim()
@@ -405,7 +405,7 @@ export default function AdminCategoriesPage() {
                 <button
                   onClick={saveOrder}
                   disabled={savingOrder}
-                  className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#2460DB] px-3.5 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] active:scale-95 disabled:opacity-50"
+                  className="mm-btn mm-btn-primary min-h-9 shrink-0 px-3.5 py-2 text-[12px]"
                 >
                   <span className="material-symbols-outlined text-[15px]">save</span>
                   {savingOrder ? 'Guardando…' : 'Guardar orden'}
@@ -419,7 +419,7 @@ export default function AdminCategoriesPage() {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Buscar categoría..."
-                  className="w-full rounded-xl border border-[#E5EAF5] bg-white py-2 pl-10 pr-4 text-sm text-[#10244D] shadow-sm outline-none transition-all focus:border-[#E5EAF5]"
+                  className="mm-input pl-10"
                 />
               </div>
             </div>

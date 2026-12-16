@@ -41,7 +41,7 @@ export default async function AdminLayout({
         </p>
         <Link
           href="/"
-          className="rounded-xl bg-[#2460DB] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
+          className="mm-btn mm-btn-primary"
         >
           Volver al catálogo
         </Link>

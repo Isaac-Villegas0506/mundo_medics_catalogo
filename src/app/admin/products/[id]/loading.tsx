@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/Skeletons';
 /** Fase 13: esqueleto del formulario de producto (nuevo o edición). */
 export default function Loading() {
   return (
-    <main className="flex-1 p-4 md:p-8 w-full max-w-7xl mx-auto flex flex-col gap-6 pb-[100px] md:pb-8">
+    <main className="mm-admin-main">
       {/* Cabecera */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>

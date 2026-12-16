@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/utils/supabase/client';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
+import { AdminPageHeader } from '@/components/admin/ui';
 
 const MAX_FEATURED = 10;
 
@@ -187,30 +188,24 @@ export default function AdminFeaturedPage() {
   }, [products, search, featuredIds]);
 
   return (
-    <main className="flex-1 p-4 md:p-8 w-full max-w-6xl self-start flex flex-col gap-6 pb-[100px] md:pb-8">
-      {/* Cabecera */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-5">
-        <div>
-          <h1 className="text-[26px] md:text-[30px] font-semibold tracking-tight text-[#10244D] mb-1">
-            Productos Destacados
-          </h1>
-          <p className="text-sm text-[#7B879B]">
-            Toca los productos que quieras destacar. Se mostrarán primero en el catálogo.
-          </p>
-        </div>
-        <div className="flex gap-3 w-full md:w-auto">
+    <main className="mm-admin-main">
+      {/* Cabecera — mismo sistema de diseño que el resto del panel */}
+      <AdminPageHeader
+        title="Productos destacados"
+        subtitle="Toca los productos que quieras destacar. Se mostrarán primero en el catálogo."
+        actions={
           <button
             onClick={handleSave}
             disabled={saving || loading}
-            className="flex-1 md:flex-none bg-[#2460DB] text-white font-semibold text-sm px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 hover:bg-[#1D4ED8] transition-colors shadow-[0_4px_16px_rgba(0,0,0,0.08)] active:scale-95 disabled:opacity-50"
+            className="mm-btn mm-btn-primary flex-1 md:flex-none"
           >
             <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>
               save
             </span>
             {saving ? 'Guardando...' : 'Guardar cambios'}
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Contador y buscador */}
       <div className="flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
@@ -243,14 +238,14 @@ export default function AdminFeaturedPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar producto..."
-            className="w-full rounded-xl border border-[#E5EAF5] bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#10244D]"
+            className="mm-input pl-9"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         {/* Lista para seleccionar */}
-        <div className="bg-white rounded-3xl p-5 border border-[#E5EAF5] shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
+        <div className="mm-panel mm-panel-pad">
           <h2 className="mb-4 font-semibold text-[#10244D]">Catálogo</h2>
 
           <div className="max-h-[60vh] overflow-y-auto pr-1 no-scrollbar">
@@ -326,7 +321,7 @@ export default function AdminFeaturedPage() {
         </div>
 
         {/* Seleccionados, en su orden */}
-        <div className="bg-white rounded-3xl p-5 border border-[#E5EAF5] shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
+        <div className="mm-panel mm-panel-pad">
           <h2 className="mb-1 font-semibold text-[#10244D]">Destacados</h2>
           <p className="mb-4 text-xs text-[#7B879B]">Usa las flechas para cambiar el orden en que aparecen.</p>
 

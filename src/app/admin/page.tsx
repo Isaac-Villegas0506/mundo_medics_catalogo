@@ -156,14 +156,14 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <main className="flex-1 p-4 md:p-8 w-full max-w-7xl mx-auto flex flex-col gap-6 pb-[100px] md:pb-8">
+      <main className="mm-admin-main">
         <div className="h-8 w-64 rounded-lg skeleton-shimmer" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-28 rounded-2xl skeleton-shimmer" />
           ))}
         </div>
-        <div className="h-64 rounded-3xl skeleton-shimmer" />
+        <div className="mm-panel h-64 skeleton-shimmer" />
       </main>
     );
   }
@@ -173,7 +173,7 @@ export default function AdminPage() {
     : 0;
 
   return (
-    <main className="flex-1 p-4 md:p-8 w-full max-w-7xl mx-auto flex flex-col gap-5 md:gap-7 pb-[100px] md:pb-8">
+    <main className="mm-admin-main">
       {/* Cabecera — mismo sistema de diseño que el resto del panel */}
       <AdminPageHeader
         title="Resumen de la tienda"
@@ -182,7 +182,7 @@ export default function AdminPage() {
           <>
             <Link
               href="/admin/products/new"
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-[#2460DB] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#1D4ED8] active:scale-[0.98]"
+              className="mm-btn mm-btn-primary flex-1 sm:flex-none"
             >
               <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>add</span>
               Nuevo producto
@@ -190,7 +190,7 @@ export default function AdminPage() {
             <Link
               href="/"
               target="_blank"
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#10244D] ring-1 ring-[#E5EAF5] transition-all hover:bg-[#F5F7FC] active:scale-[0.98]"
+              className="mm-btn mm-btn-secondary flex-1 sm:flex-none"
             >
               <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>storefront</span>
               Ver tienda
@@ -233,13 +233,13 @@ export default function AdminPage() {
       {/* Gráfico de visitas + estado del catálogo */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
         {/* Gráfico */}
-        <section className="lg:col-span-2 rounded-3xl border border-[#E5EAF5] bg-white p-4 md:p-6">
+        <section className="mm-panel mm-panel-pad lg:col-span-2">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
               <h3 className="text-[15px] font-semibold text-[#10244D]">Visitas · últimos 14 días</h3>
               <p className="text-[11px] text-[#7B879B] mt-0.5">
                 {stats.metricsUnavailable
-                  ? 'Requiere aplicar la migración de métricas'
+                  ? 'Sin datos de visitas por ahora'
                   : stats.visitsTotal === 0
                   ? 'Aún no hay datos: las visitas empezarán a contarse desde ahora'
                   : `${stats.visitsTotal} visitas en 30 días`}
@@ -280,7 +280,7 @@ export default function AdminPage() {
         </section>
 
         {/* Estado del catálogo */}
-        <section className="rounded-3xl border border-[#E5EAF5] bg-white p-4 md:p-6">
+        <section className="mm-panel mm-panel-pad">
           <h3 className="mb-4 text-[15px] font-semibold text-[#10244D]">Estado del catálogo</h3>
 
           <div className="flex flex-col gap-3">
@@ -307,7 +307,7 @@ export default function AdminPage() {
 
       {/* Productos más vistos + actividad reciente */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
-        <section className="rounded-3xl border border-[#E5EAF5] bg-white p-4 md:p-6">
+        <section className="mm-panel mm-panel-pad">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-[15px] font-semibold text-[#10244D]">Productos más vistos</h3>
             <span className="material-symbols-outlined text-[18px] text-[#AAB3C2]">trending_up</span>
@@ -318,7 +318,7 @@ export default function AdminPage() {
               icon="visibility"
               title="Sin vistas todavía"
               text={stats.metricsUnavailable
-                ? 'Falta aplicar la migración de métricas.'
+                ? 'Sin datos de visitas por ahora.'
                 : 'Cuando los clientes abran una ficha, verás aquí el ranking.'}
               compact
             />
@@ -354,7 +354,7 @@ export default function AdminPage() {
           )}
         </section>
 
-        <section className="rounded-3xl border border-[#E5EAF5] bg-white p-4 md:p-6">
+        <section className="mm-panel mm-panel-pad">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-[15px] font-semibold text-[#10244D]">Actividad reciente</h3>
             <span className="material-symbols-outlined text-[18px] text-[#AAB3C2]">history</span>

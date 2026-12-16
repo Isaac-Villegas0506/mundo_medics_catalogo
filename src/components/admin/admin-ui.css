@@ -1,0 +1,266 @@
+/* Fase 19 — Sistema visual compartido del panel administrativo.
+   Unifica contenedores, formularios, botones y tablas de todas las páginas
+   del admin sobre la identidad azul/blanca del catálogo. */
+
+.mm-admin-main {
+  display: flex;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px;
+  padding-bottom: 100px;
+}
+
+@media (min-width: 768px) {
+  .mm-admin-main {
+    gap: 24px;
+    padding: 32px;
+    padding-bottom: 32px;
+  }
+}
+
+.mm-admin-main--narrow {
+  max-width: 960px;
+}
+
+/* ── Paneles ─────────────────────────────────────────────────────────── */
+.mm-panel {
+  min-width: 0;
+  border-radius: 22px;
+  border: 1px solid #e5eaf5;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(24, 55, 110, 0.045);
+}
+
+.mm-panel-pad {
+  padding: 16px;
+}
+
+@media (min-width: 768px) {
+  .mm-panel-pad {
+    padding: 24px;
+  }
+}
+
+.mm-panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #10244d;
+}
+
+.mm-panel-desc {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #7b879b;
+}
+
+/* ── Formularios ─────────────────────────────────────────────────────── */
+.mm-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #465775;
+}
+
+.mm-input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid #d9e3f3;
+  background: #ffffff;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #10244d;
+  outline: none;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.mm-input::placeholder {
+  color: #8994a8;
+}
+
+.mm-input:hover {
+  border-color: #c3d2ea;
+}
+
+.mm-input:focus {
+  border-color: #2460db;
+  box-shadow: 0 0 0 4px rgba(36, 96, 219, 0.12);
+}
+
+select.mm-input {
+  appearance: auto;
+}
+
+textarea.mm-input {
+  min-height: 96px;
+  padding: 12px 14px;
+}
+
+/* ── Botones ─────────────────────────────────────────────────────────── */
+.mm-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out,
+    color 150ms ease-out, transform 120ms ease-out;
+}
+
+.mm-btn:active {
+  transform: scale(0.98);
+}
+
+.mm-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.mm-btn:focus-visible {
+  outline: 2px solid #2460db;
+  outline-offset: 2px;
+}
+
+.mm-btn-primary {
+  border: 1px solid #2460db;
+  background: #2460db;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(36, 96, 219, 0.2);
+}
+
+.mm-btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.mm-btn-secondary {
+  border: 1px solid #d9e3f3;
+  background: #ffffff;
+  color: #10244d;
+}
+
+.mm-btn-secondary:hover:not(:disabled) {
+  background: #eaf0ff;
+  border-color: #c3d2ea;
+}
+
+.mm-btn-danger {
+  border: 1px solid #f6d5d8;
+  background: #ffffff;
+  color: #dc4b55;
+}
+
+.mm-btn-danger:hover:not(:disabled) {
+  background: #fdf2f3;
+}
+
+.mm-btn-ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #465775;
+}
+
+.mm-btn-ghost:hover:not(:disabled) {
+  background: #f0f4fc;
+  color: #10244d;
+}
+
+/* Botón de icono para acciones de fila (editar, ver, ocultar, eliminar). */
+.mm-icon-btn {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid #e5eaf5;
+  background: #ffffff;
+  color: #465775;
+  transition: background-color 150ms ease-out, color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.mm-icon-btn:hover {
+  background: #eaf0ff;
+  border-color: #c3d2ea;
+  color: #2460db;
+}
+
+.mm-icon-btn--danger {
+  color: #dc4b55;
+  border-color: #f6d5d8;
+}
+
+.mm-icon-btn--danger:hover {
+  background: #fdf2f3;
+  border-color: #f6d5d8;
+  color: #dc4b55;
+}
+
+/* ── Tablas / listados ───────────────────────────────────────────────── */
+.mm-table {
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid #e5eaf5;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(24, 55, 110, 0.045);
+}
+
+.mm-table-head {
+  background: #f0f4fc;
+  color: #10244d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mm-table-row {
+  border-top: 1px solid #eef2f9;
+  transition: background-color 120ms ease-out;
+}
+
+.mm-table-row:hover {
+  background: #f5f8ff;
+}
+
+/* ── Avisos ──────────────────────────────────────────────────────────── */
+.mm-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.mm-alert-warning {
+  border: 1px solid #f5e3b8;
+  background: #fff8e6;
+  color: #b07a1e;
+}
+
+.mm-alert-danger {
+  border: 1px solid #f6d5d8;
+  background: #fdf2f3;
+  color: #dc4b55;
+}
+
+.mm-alert-info {
+  border: 1px solid #dce8ff;
+  background: #eaf0ff;
+  color: #245ed6;
+}

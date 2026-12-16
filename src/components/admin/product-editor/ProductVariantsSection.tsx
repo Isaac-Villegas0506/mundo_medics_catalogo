@@ -40,7 +40,7 @@ export default function ProductVariantsSection({
   };
 
   return (
-    <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
+    <div className="mm-panel mm-panel-pad">
       <h3 className="mb-5 font-semibold text-[#10244D]">Variantes</h3>
 
       <div className="flex flex-col gap-6">

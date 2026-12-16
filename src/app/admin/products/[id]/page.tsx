@@ -460,7 +460,7 @@ export default function ProductEditorPage() {
   if (loading) return <div className="p-10 text-center">Cargando producto...</div>;
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-4 pb-[100px] md:p-8 md:pb-8">
+    <main className="mm-admin-main mm-admin-main--narrow">
       <ProductEditorHeader
         isNew={isNew}
         internalCode={formData.internal_code}

@@ -34,7 +34,7 @@ export default function ProductEmbroiderySection({
   unitPrice,
 }: ProductEmbroiderySectionProps) {
   return (
-    <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
+    <div className="mm-panel mm-panel-pad">
       <div className="mb-1 flex items-center justify-between gap-4">
         <div>
           <h3 className="font-semibold text-[#10244D]">Bordado personalizado</h3>

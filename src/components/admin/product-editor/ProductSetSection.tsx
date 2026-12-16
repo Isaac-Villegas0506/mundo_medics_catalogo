@@ -35,7 +35,7 @@ export default function ProductSetSection({
         type="button"
         onClick={() => onToggleSet(!isSet)}
         aria-pressed={isSet}
-        className="flex w-full cursor-pointer items-center justify-between rounded-[24px] border border-[#E5EAF5] bg-white p-6 text-left shadow-[0_4px_18px_rgba(24,55,110,0.045)]"
+        className="mm-panel mm-panel-pad flex w-full cursor-pointer items-center justify-between text-left"
       >
         <div>
           <h3 className="font-semibold text-[#10244D]">
@@ -59,7 +59,7 @@ export default function ProductSetSection({
       </button>
 
       {isSet && (
-        <div className="rounded-[24px] border border-[#10244D]/10 bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
+        <div className="mm-panel mm-panel-pad">
           <h3 className="mb-5 font-semibold text-[#10244D]">Productos Incluidos en el Set</h3>
 
           <div className="relative z-20 mb-5">
@@ -67,7 +67,7 @@ export default function ProductSetSection({
               type="button"
               onClick={() => setIsDropdownOpen((open) => !open)}
               aria-expanded={isDropdownOpen}
-              className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-transparent bg-[#F5F7FC] px-4 py-3 text-sm text-[#465775] transition-all hover:border-[#E5EAF5]"
+              className="mm-input flex w-full cursor-pointer items-center justify-between text-[#465775] transition-all hover:border-[#E5EAF5]"
             >
               <span>+ Añadir producto al set...</span>
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">

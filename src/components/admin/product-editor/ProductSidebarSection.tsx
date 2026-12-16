@@ -23,7 +23,7 @@ export default function ProductSidebarSection({
 }: ProductSidebarSectionProps) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
+      <div className="mm-panel mm-panel-pad">
         <h3 className="mb-5 font-semibold text-[#10244D]">Estado</h3>
         <div className="flex flex-col gap-2">
           {STATUS_OPTIONS.map((s) => (
@@ -45,7 +45,7 @@ export default function ProductSidebarSection({
         </div>
       </div>
 
-      <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
+      <div className="mm-panel mm-panel-pad">
         <h3 className="mb-5 font-semibold text-[#10244D]">Etiquetas (Badges)</h3>
         <div className="flex flex-wrap gap-2">
           {AVAILABLE_TAGS.map((tag) => {
@@ -78,7 +78,7 @@ export default function ProductSidebarSection({
         </div>
       </div>
 
-      <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
+      <div className="mm-panel mm-panel-pad">
         <h3 className="mb-5 font-semibold text-[#10244D]">Personalización</h3>
         <p className="mb-4 text-[11px] leading-relaxed text-[#7B879B]">
           Activa las opciones de personalización disponibles para este producto. Se mostrarán como etiqueta destacada en la tarjeta y vista de detalle.
@@ -110,7 +110,7 @@ export default function ProductSidebarSection({
         </div>
       </div>
 
-      <div className="rounded-[24px] border border-[#E5EAF5] bg-gradient-to-br from-[#F5F7FC] to-[#F0F4FC] p-6">
+      <div className="mm-panel mm-panel-pad">
         <div className="mb-2 flex items-center gap-3">
           <span className="material-symbols-outlined text-[20px] text-[#AAB3C2]" aria-hidden="true">
             info

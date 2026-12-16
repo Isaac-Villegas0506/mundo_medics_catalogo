@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/Skeletons';
  */
 export default function Loading() {
   return (
-    <main className="flex-1 p-4 md:p-8 w-full max-w-7xl mx-auto flex flex-col gap-8 pb-[100px] md:pb-8">
+    <main className="mm-admin-main">
       {/* Cabecera */}
       <div>
         <Skeleton className="h-8 md:h-10 w-64 rounded-lg mb-3" />
@@ -18,7 +18,7 @@ export default function Loading() {
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="bg-white rounded-3xl p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)] border border-[#E5EAF5]"
+            className="mm-panel mm-panel-pad"
           >
             <Skeleton className="h-3 w-24 rounded mb-4" />
             <Skeleton className="h-9 w-16 rounded-lg" />
@@ -28,7 +28,7 @@ export default function Loading() {
 
       {/* Gráfico + panel */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="bg-white rounded-3xl p-6 border border-[#E5EAF5] lg:col-span-1">
+        <div className="mm-panel mm-panel-pad lg:col-span-1">
           <Skeleton className="h-5 w-48 rounded mb-6" />
           <div className="flex items-end gap-2 h-[180px]">
             {[70, 45, 90, 60, 35].map((h, i) => (
@@ -37,7 +37,7 @@ export default function Loading() {
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 border border-[#E5EAF5] lg:col-span-2">
+        <div className="mm-panel mm-panel-pad lg:col-span-2">
           <Skeleton className="h-5 w-40 rounded mb-6" />
           <div className="flex flex-col gap-3">
             {Array.from({ length: 4 }).map((_, i) => (

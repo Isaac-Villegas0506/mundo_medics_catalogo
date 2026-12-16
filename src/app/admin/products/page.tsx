@@ -179,7 +179,7 @@ export default function AdminProductsPage() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 p-4 pb-[100px] md:gap-6 md:p-8 md:pb-8">
+    <main className="mm-admin-main">
       {/* Cabecera — mismo sistema de diseño que el resto del panel */}
       <AdminPageHeader
         title="Productos"
@@ -187,7 +187,7 @@ export default function AdminProductsPage() {
         actions={
           <Link
             href="/admin/products/new"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2460DB] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#1D4ED8] active:scale-[0.98]"
+            className="mm-btn mm-btn-primary"
           >
             <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'wght' 300" }}>
               add
@@ -208,7 +208,7 @@ export default function AdminProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nombre, código o categoría…"
-            className="w-full rounded-xl border border-[#E5EAF5] bg-white py-2.5 pl-10 pr-3 text-sm text-[#10244D] outline-none transition-colors focus:border-[#10244D]"
+            className="mm-input pl-10"
           />
         </div>
 
@@ -250,7 +250,7 @@ export default function AdminProductsPage() {
           <p className="mb-3 text-sm font-medium text-[#465775]">No pudimos cargar los productos.</p>
           <button
             onClick={() => { setLoadError(false); fetchProducts(); }}
-            className="rounded-xl bg-[#2460DB] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+            className="mm-btn mm-btn-primary"
           >
             Reintentar
           </button>
@@ -269,7 +269,7 @@ export default function AdminProductsPage() {
           {products.length === 0 && (
             <Link
               href="/admin/products/new"
-              className="rounded-xl bg-[#2460DB] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+              className="mm-btn mm-btn-primary"
             >
               Crear producto
             </Link>
@@ -286,7 +286,7 @@ export default function AdminProductsPage() {
               return (
                 <article
                   key={p.id}
-                  className="overflow-hidden rounded-2xl border border-[#E5EAF5] bg-white"
+                  className="mm-panel overflow-hidden"
                 >
                   <div className="flex gap-3 p-3">
                     {/* Foto */}
@@ -342,7 +342,7 @@ export default function AdminProductsPage() {
                   <div className="flex items-stretch gap-1.5 border-t border-[#E5EAF5] bg-[#F5F7FC] p-2">
                     <Link
                       href={`/admin/products/${p.id}`}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white py-2.5 text-[12px] font-semibold text-[#10244D] ring-1 ring-[#E5EAF5] active:scale-[0.98]"
+                      className="mm-btn mm-btn-secondary flex-1 min-h-10 py-2.5 text-[12px]"
                     >
                       <span className="material-symbols-outlined text-[16px]">edit</span>
                       Editar
@@ -352,7 +352,7 @@ export default function AdminProductsPage() {
                       href={`/product?id=${p.id}`}
                       target="_blank"
                       aria-label={`Ver ${p.name} en la tienda`}
-                      className="flex items-center justify-center gap-1.5 rounded-lg bg-white px-3 py-2.5 text-[12px] font-semibold text-[#465775] ring-1 ring-[#E5EAF5] active:scale-[0.98]"
+                      className="mm-icon-btn"
                     >
                       <span className="material-symbols-outlined text-[16px]">visibility</span>
                     </Link>
@@ -361,10 +361,10 @@ export default function AdminProductsPage() {
                       onClick={() => toggleStatus(p)}
                       aria-label={activo ? `Ocultar ${p.name}` : `Publicar ${p.name}`}
                       aria-pressed={!activo}
-                      className={`flex items-center justify-center rounded-lg px-3 py-2.5 ring-1 active:scale-[0.98] ${
+                      className={`mm-icon-btn ${
                         activo
-                          ? 'bg-white text-[#B07A1E] ring-[#f0e0b8]'
-                          : 'bg-white text-[#16A36A] ring-[#d6e9d6]'
+                          ? 'text-[#B07A1E]'
+                          : 'text-[#16A36A]'
                       }`}
                     >
                       <span className="material-symbols-outlined text-[16px]">
@@ -375,7 +375,7 @@ export default function AdminProductsPage() {
                     <button
                       onClick={() => { setProductToDelete(p); setDeleteModalOpen(true); }}
                       aria-label={`Eliminar ${p.name}`}
-                      className="flex items-center justify-center rounded-lg bg-white px-3 py-2.5 text-[#DC4B55] ring-1 ring-[#F6D5D8] active:scale-[0.98]"
+                      className="mm-icon-btn mm-icon-btn--danger"
                     >
                       <span className="material-symbols-outlined text-[16px]">delete</span>
                     </button>
@@ -386,9 +386,9 @@ export default function AdminProductsPage() {
           </div>
 
           {/* ── ESCRITORIO: tabla ───────────────────────────────────────── */}
-          <div className="hidden overflow-hidden rounded-2xl border border-[#E5EAF5] bg-white md:block">
+          <div className="mm-table hidden md:block">
             {/* Cabecera */}
-            <div className="grid grid-cols-[3fr_1.4fr_1fr_1fr_auto] items-center gap-4 border-b border-[#E5EAF5] bg-[#F5F7FC] px-5 py-3">
+            <div className="mm-table-head grid grid-cols-[3fr_1.4fr_1fr_1fr_auto] items-center gap-4 px-5 py-3">
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAB3C2]">Producto</span>
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAB3C2]">Categoría</span>
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#AAB3C2]">Estado</span>
@@ -405,7 +405,7 @@ export default function AdminProductsPage() {
               return (
                 <div
                   key={p.id}
-                  className="grid grid-cols-[3fr_1.4fr_1fr_1fr_auto] items-center gap-4 border-b border-[#f2f0ed] px-5 py-3 last:border-none hover:bg-[#F5F7FC]"
+                  className="mm-table-row grid grid-cols-[3fr_1.4fr_1fr_1fr_auto] items-center gap-4 px-5 py-3"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-[#F0F4FC]">
@@ -444,7 +444,7 @@ export default function AdminProductsPage() {
                       target="_blank"
                       aria-label={`Ver ${p.name} en la tienda`}
                       title="Ver en la tienda"
-                      className="flex size-8 items-center justify-center rounded-lg text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D]"
+                      className="mm-icon-btn"
                     >
                       <span className="material-symbols-outlined text-[17px]">visibility</span>
                     </Link>
@@ -452,7 +452,7 @@ export default function AdminProductsPage() {
                       onClick={() => toggleStatus(p)}
                       aria-label={activo ? `Ocultar ${p.name}` : `Publicar ${p.name}`}
                       title={activo ? 'Ocultar' : 'Publicar'}
-                      className="flex size-8 items-center justify-center rounded-lg text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D]"
+                      className="mm-icon-btn"
                     >
                       <span className="material-symbols-outlined text-[17px]">
                         {activo ? 'visibility_off' : 'visibility'}
@@ -462,7 +462,7 @@ export default function AdminProductsPage() {
                       href={`/admin/products/${p.id}`}
                       aria-label={`Editar ${p.name}`}
                       title="Editar"
-                      className="flex size-8 items-center justify-center rounded-lg text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D]"
+                      className="mm-icon-btn"
                     >
                       <span className="material-symbols-outlined text-[17px]">edit</span>
                     </Link>
@@ -470,7 +470,7 @@ export default function AdminProductsPage() {
                       onClick={() => { setProductToDelete(p); setDeleteModalOpen(true); }}
                       aria-label={`Eliminar ${p.name}`}
                       title="Eliminar"
-                      className="flex size-8 items-center justify-center rounded-lg text-[#DC4B55] transition-colors hover:bg-[#FDF2F3]"
+                      className="mm-icon-btn mm-icon-btn--danger"
                     >
                       <span className="material-symbols-outlined text-[17px]">delete</span>
                     </button>

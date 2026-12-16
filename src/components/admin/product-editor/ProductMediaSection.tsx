@@ -19,7 +19,7 @@ export default function ProductMediaSection({
   onUpdateGallery,
 }: ProductMediaSectionProps) {
   return (
-    <div className="rounded-[24px] border border-[#E5EAF5] bg-white p-6 shadow-[0_4px_18px_rgba(24,55,110,0.045)]">
+    <div className="mm-panel mm-panel-pad">
       <div className="mb-5 flex items-center justify-between">
         <h3 className="font-semibold text-[#10244D]">Galería de Imágenes</h3>
         <label className="cursor-pointer rounded-lg bg-[#F0F4FC] px-3 py-1.5 text-xs font-semibold text-[#465775] transition-colors hover:bg-[#E8ECF4]">

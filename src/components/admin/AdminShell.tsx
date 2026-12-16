@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/utils/supabase/client';
 import AdminDialog from '@/components/admin/AdminDialog';
+import '@/components/admin/admin-ui.css';
 
 /** Birrete de universidades: mismo trazo que el icono del catálogo. */
 function GraduationCapIcon({ className = '' }: { className?: string }) {
