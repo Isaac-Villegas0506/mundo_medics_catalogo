@@ -50,7 +50,7 @@ const LocationModal = dynamic(() => import('@/components/modals/LocationModal'),
 });
 
 export interface CatalogInitialData {
-  categories: { id: string; name: string }[];
+  categories: { id: string; name: string; image_url?: string | null; icon?: string | null }[];
   settings: Record<string, string>;
   universities: { id: string; name: string; short_name: string | null; logo_url?: string | null }[];
   products: Product[];
@@ -79,7 +79,9 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   const [activeUniversity, setActiveUniversity] = useState(initial.activeUniversity || '');
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const filtersSheet = useDelayedUnmount(isFiltersOpen, 230);
-  const [categories] = useState<{ id: string; name: string }[]>(initial.categories);
+  const [categories] = useState<
+    { id: string; name: string; image_url?: string | null; icon?: string | null }[]
+  >(initial.categories);
   const [universities] = useState<
     { id: string; name: string; short_name: string | null; logo_url?: string | null }[]
   >(initial.universities || []);

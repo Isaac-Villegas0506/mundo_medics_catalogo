@@ -54,6 +54,13 @@ const ICON_PATHS: Record<string, React.ReactNode> = {
       <path d="M12 7v2L3 15v3h18v-3l-9-6Z" />
     </>
   ),
+  jacket: (
+    <>
+      <path d="M9 3 5 5 3 10l2.5 1.5V21h13V11.5L21 10l-2-5-4-2-1.5 2h-3L9 3Z" />
+      <path d="M12 5v16" />
+      <path d="M9 3l3 4 3-4" />
+    </>
+  ),
 };
 
 const NAME_TO_ICON: Record<string, string> = {
@@ -65,15 +72,23 @@ const NAME_TO_ICON: Record<string, string> = {
   Camisetas: 't-shirt',
   Pantalones: 'pants',
   'Pantalón': 'pants',
-  Casacas: 'vest-patches',
-  Casaca: 'vest-patches',
-  Chaquetas: 'vest-patches',
-  Chaqueta: 'vest-patches',
+  Casacas: 'jacket',
+  Casaca: 'jacket',
+  Chaquetas: 'jacket',
+  Chaqueta: 'jacket',
   Zapatillas: 'boot',
   Zapatos: 'boot',
   Calzado: 'boot',
   Batas: 'clothes-hanger',
   Bata: 'clothes-hanger',
+  Scrub: 'shirt',
+  Scrubs: 'shirt',
+  Buzo: 'shirt',
+  Buzos: 'shirt',
+  Mascarilla: 'vest',
+  Mascarillas: 'vest',
+  'Gorro Médico': 'vest',
+  Gorro: 'vest',
   Accesorios: 'vest',
   Uniforme: 'vest',
   Uniformes: 'vest',

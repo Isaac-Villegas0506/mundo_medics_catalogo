@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import CatalogClient from './CatalogClient';
 import {
-  getCachedCategories,
+  getCachedCategoriesWithImages,
   getCachedSettings,
   getCachedCatalogPageZero,
   getCachedUniversities,
@@ -41,7 +41,7 @@ async function getInitialData(
   // Las consultas van en paralelo y cacheadas por 60 s (con tag 'catalog').
   // Si falla la consulta de productos, NO se cachea el error y se activa Retry UI.
   const [catRes, settingsRes, prodRes, uniRes] = await Promise.allSettled([
-    getCachedCategories(),
+    getCachedCategoriesWithImages(),
     getCachedSettings(),
     getCachedCatalogPageZero(
       targetCategory,
