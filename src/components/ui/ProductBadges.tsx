@@ -197,20 +197,21 @@ export function CustomizationLabel({
 
   if (variant === 'modal') {
     return (
-      <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-line bg-surface-subtle px-3.5 py-2">
-        <h4 className="text-[13px] md:text-sm font-medium text-ink leading-tight">
-          Bordado personalizado disponible
-        </h4>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF8E6] px-2 py-0.5 text-[11px] font-semibold leading-none text-[#8a6a12] dark:bg-zinc-800 dark:text-[#e2c46a]">
+      <div className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-line bg-surface-subtle py-1.5 pl-1.5 pr-3.5">
+        <span
+          className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#FFF8E6] text-[#8a6a12] dark:bg-zinc-800 dark:text-[#e2c46a]"
+          aria-hidden="true"
+        >
           <span
-            className="material-symbols-outlined text-[13px]"
+            className="material-symbols-outlined text-[15px]"
             style={{ fontVariationSettings: "'FILL' 1, 'wght' 400" }}
-            aria-hidden="true"
           >
             check_circle
           </span>
-          Se vende con y sin bordado
         </span>
+        <h4 className="text-[12.5px] font-semibold leading-none text-ink md:text-[13px]">
+          Se vende con y sin bordado
+        </h4>
       </div>
     );
   }
@@ -223,16 +224,22 @@ export function CustomizationLabel({
       <p className="text-xs md:text-[13px] text-ink-secondary leading-relaxed font-normal">
         Personalizado con logos de universidades, clínicas, hospitales y empresas
       </p>
-      <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#FFF8E6] px-2.5 py-1 text-[11px] font-semibold leading-none text-[#8a6a12] dark:bg-zinc-800 dark:text-[#e2c46a]">
+      <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
         <span
-          className="material-symbols-outlined text-[13px]"
-          style={{ fontVariationSettings: "'FILL' 1, 'wght' 400" }}
+          className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#FFF8E6] text-[#8a6a12] dark:bg-zinc-800 dark:text-[#e2c46a]"
           aria-hidden="true"
         >
-          check_circle
+          <span
+            className="material-symbols-outlined text-[13px]"
+            style={{ fontVariationSettings: "'FILL' 1, 'wght' 400" }}
+          >
+            check_circle
+          </span>
         </span>
-        Se vende con y sin bordado
-      </span>
+        <span className="text-xs font-semibold leading-none text-ink md:text-[13px]">
+          Se vende con y sin bordado
+        </span>
+      </div>
     </div>
   );
 }

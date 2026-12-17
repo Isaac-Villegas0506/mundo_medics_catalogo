@@ -1,3 +1,5 @@
+import { resolveImageType } from '@/utils/imageUpload';
+
 interface ImageKitAuthResponse {
   token: string;
   expire: number;
@@ -22,8 +24,17 @@ export async function uploadToImageKit(file: File): Promise<string> {
   }
   const auth: ImageKitAuthResponse = await authRes.json();
 
+  /* Si el navegador no informa el MIME (pasa con .webp en Windows), se
+     reconstruye el archivo con el tipo detectado por extensión: ImageKit
+     rechaza un upload sin tipo. */
+  const resolvedType = resolveImageType(file);
+  const uploadFile =
+    !file.type && resolvedType
+      ? new File([file], file.name, { type: resolvedType })
+      : file;
+
   const form = new FormData();
-  form.append('file', file);
+  form.append('file', uploadFile);
   form.append('fileName', `${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`);
   form.append('publicKey', auth.publicKey);
   form.append('signature', auth.signature);

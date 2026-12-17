@@ -185,6 +185,42 @@ export default function CatalogFilters({
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const sortWrapRef = useRef<HTMLDivElement>(null);
 
+  /* Al entrar, los filtros se ven abiertos. En cuanto el visitante desliza
+     hacia abajo se pliegan solos para dejar protagonismo a los productos.
+     Si vuelve arriba del todo, se reabren. Un toque manual manda: si el
+     visitante abre o cierra una sección a mano, el scroll ya no la toca. */
+  const manualToggleRef = useRef(false);
+  const autoCollapsedRef = useRef(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (manualToggleRef.current) return;
+      const y = window.scrollY;
+      if (y > 90 && !autoCollapsedRef.current) {
+        autoCollapsedRef.current = true;
+        setUniversityOpen(false);
+        setGenderOpen(false);
+        setUniPanelOpen(false);
+      } else if (y < 24 && autoCollapsedRef.current) {
+        autoCollapsedRef.current = false;
+        setUniversityOpen(true);
+        setGenderOpen(true);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const toggleUniversity = () => {
+    manualToggleRef.current = true;
+    setUniversityOpen((open) => !open);
+  };
+
+  const toggleGender = () => {
+    manualToggleRef.current = true;
+    setGenderOpen((open) => !open);
+  };
+
   useEffect(() => {
     if (!sortMenuOpen) return;
     const onDocPointer = (event: MouseEvent | TouchEvent) => {
@@ -219,7 +255,7 @@ export default function CatalogFilters({
           <button
             type="button"
             className="mmf-head"
-            onClick={() => setUniversityOpen((open) => !open)}
+            onClick={toggleUniversity}
             aria-expanded={universityOpen}
             aria-controls="catalog-university-panel"
           >
@@ -302,7 +338,7 @@ export default function CatalogFilters({
         <button
           type="button"
           className="mmf-head"
-          onClick={() => setGenderOpen((open) => !open)}
+          onClick={toggleGender}
           aria-expanded={genderOpen}
           aria-controls="catalog-gender-panel"
         >

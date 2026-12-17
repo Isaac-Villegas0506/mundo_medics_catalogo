@@ -420,6 +420,19 @@ export default function ProductEditorPage() {
       (t) => !ETIQUETAS_GENERO.includes(t)
     );
 
+    /* `university_id` y `career_ids` son uuid en Postgres: un string vacío
+       revienta con «invalid input syntax for type uuid: ""». Se normaliza a
+       NULL (producto general) y se descartan carreras vacías. */
+    const UUID_RE =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const universityIdLimpio = UUID_RE.test(formData.university_id || '')
+      ? formData.university_id
+      : null;
+    const careerIdsLimpios = (formData.career_ids || []).filter((id) => UUID_RE.test(id));
+    const includedProductsLimpios = (formData.included_products || []).filter((id) =>
+      UUID_RE.test(id)
+    );
+
     const payload = {
       ...formData,
       tags: etiquetasLimpias,
@@ -429,6 +442,9 @@ export default function ProductEditorPage() {
       color_hex_codes: hexCodes,
       color_images: colorImages,
       image_url: galeriaLimpia.length > 0 ? galeriaLimpia[0] : null,
+      university_id: universityIdLimpio,
+      career_ids: careerIdsLimpios,
+      included_products: includedProductsLimpios,
     };
 
     const { data: inserted, error } = isNew

@@ -35,16 +35,6 @@ interface ProductCardProps {
 /** Etiquetas antiguas de género que ya no se pintan como badge. */
 const LEGACY_GENDER_TAGS = ['Varón', 'Hombre', 'Mujer', 'Unisex'] as const;
 
-/**
- * Colores de género originales del catálogo: rosa para Mujer, azul para Hombre.
- * El valor sale de `product.audience` (clasificación real), no de `tags`.
- */
-const GENDER_STYLES: Record<string, string> = {
-  Mujer: 'bg-rose-soft text-rose border-rose/20',
-  Hombre: 'bg-sky-soft text-sky border-sky/20',
-  Unisex: 'bg-surface-muted text-ink-secondary border-line',
-};
-
 const MAX_COLORS = 4;
 const MAX_SIZES = 4;
 
@@ -78,13 +68,8 @@ function CatalogProductCard({
   const selectedColorLabel = selectedVariant?.name || product.color_name || '';
   const isOutOfStock = product.status === 'Agotado';
 
-  /* El público objetivo es una clasificación (`audience`), no una etiqueta.
-     Se cae a las etiquetas antiguas solo si el producto aún no tiene audience. */
-  const legacyGender = (product.tags || []).find((tag) =>
-    (LEGACY_GENDER_TAGS as readonly string[]).includes(tag)
-  );
-  const gender =
-    product.audience || (legacyGender === 'Varón' ? 'Hombre' : legacyGender) || null;
+  /* El público objetivo ya no se pinta como etiqueta en la tarjeta: la foto
+     de la modelo lo muestra. Se conserva el filtro por género en el catálogo. */
 
   const sizes = product.sizes || [];
   const shownSizes = sizes.slice(0, MAX_SIZES);
@@ -129,14 +114,6 @@ function CatalogProductCard({
             </span>
           )}
         </button>
-
-        {gender && GENDER_STYLES[gender] && (
-          <span
-            className={`pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-full border px-3 py-1 text-[11px] font-bold leading-none ${GENDER_STYLES[gender]}`}
-          >
-            {gender}
-          </span>
-        )}
 
         <ProductBadges
           tags={[]}
@@ -185,7 +162,7 @@ function CatalogProductCard({
           </h3>
         </button>
 
-        <div className="mt-2 flex w-full items-center justify-center">
+        <div className="mt-2 flex w-full flex-wrap items-center justify-center gap-1.5">
           {singleColor && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE9FB] px-3 py-1.5 text-[11px] font-semibold leading-none text-ink dark:bg-zinc-800 dark:text-zinc-100">
               <span

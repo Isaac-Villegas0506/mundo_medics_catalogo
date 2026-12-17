@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { isLightHex } from '@/utils/productColor';
 import type { ColorVariant } from '@/utils/productColor';
 
@@ -40,6 +40,24 @@ export default function ProductOptions({
   /* Color único: no hay muestras que elegir, pero el cliente debe ver que la
      prenda viene en un solo color. Se pinta la misma etiqueta que la tarjeta. */
   const showSingleColor = singleColor && variants.length <= 1;
+
+  /* Cuando aparece el aviso de talla pendiente (el cliente pulsó Consultar sin
+     elegir talla), se lleva la vista hasta él: en móvil la talla suele quedar
+     fuera de pantalla y no se entiende por qué el botón no responde. */
+  const sizeSectionRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (!sizeError) return;
+    const target = errorRef.current ?? sizeSectionRef.current;
+    if (!target) return;
+    target.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+      block: 'center',
+    });
+  }, [sizeError]);
 
   return (
     <>
@@ -129,12 +147,17 @@ export default function ProductOptions({
  </div>
 )}
 {sizes && sizes.length > 0 && (
-        <div className={isModal ? 'mb-6 md:mb-3' : 'mb-7'}>
+        <div
+          ref={sizeSectionRef}
+          className={`${isModal ? 'mb-6 md:mb-3' : 'mb-7'} ${
+            sizeError ? 'rounded-2xl ring-2 ring-danger/35 ring-offset-4 ring-offset-surface' : ''
+          }`}
+        >
           <div className={`flex items-center justify-between ${isModal ? 'mb-2.5' : 'mb-3'}`}>
             <span
-              className={`block text-xs font-semibold text-ink-muted ${
-                isModal ? 'dark:text-zinc-400' : ''
-              }`}
+              className={`block text-xs font-semibold ${
+                sizeError ? 'text-danger' : 'text-ink-muted'
+              } ${isModal ? 'dark:text-zinc-400' : ''}`}
             >
               Talla
             </span>
@@ -177,6 +200,7 @@ export default function ProductOptions({
 
           {sizeError && (
             <p
+              ref={errorRef}
               role="alert"
               className={`mt-2 flex items-start gap-1.5 text-xs font-medium text-danger ${
                 isModal ? '' : 'text-[13px]'
