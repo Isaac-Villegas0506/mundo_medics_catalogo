@@ -14,6 +14,7 @@ import ProductIncludedSet from '@/components/product/ProductIncludedSet';
 import WhatsappIcon from '@/components/product/WhatsappIcon';
 import SizeGuideModal from '@/components/modals/SizeGuideModal';
 import { CARD_FIELDS } from '@/utils/catalogConstants';
+import { isSingleColorProduct } from '@/utils/productColor';
 import { toggleFavoriteStorage } from '@/utils/favorites';
 import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 import { useDragToClose } from '@/hooks/useDragToClose';
@@ -292,7 +293,7 @@ function ModalContent({
               </ProductGallery>
 
               {/* Contenido lateral */}
-              <div className="no-scrollbar mm-fade-in-delayed relative z-10 flex min-h-0 w-full flex-col rounded-t-[22px] bg-surface px-5 pt-5 pb-0 md:w-[55%] md:flex-1 md:shrink md:overflow-y-auto md:rounded-none md:px-8 md:pt-8 md:pb-8 dark:bg-zinc-900">
+              <div className="no-scrollbar mm-fade-in-delayed relative z-10 flex min-h-0 w-full flex-col rounded-t-[22px] bg-surface px-5 pt-5 pb-0 md:w-[55%] md:flex-1 md:shrink md:overflow-y-auto md:rounded-none md:px-8 md:pt-7 md:pb-[96px] dark:bg-zinc-900">
                 <div className="min-w-0">
                   <h2
                     id="product-modal-title"
@@ -307,7 +308,7 @@ function ModalContent({
                       <div className="skeleton-shimmer h-3.5 w-2/3 rounded" />
                     </div>
                   ) : (
-                    <p className="mb-5 text-pretty text-sm font-normal leading-relaxed text-ink-secondary dark:text-zinc-400">
+                    <p className="mb-5 text-pretty text-sm font-normal leading-relaxed text-ink-secondary md:mb-3 dark:text-zinc-400">
                       {product.description || 'Sin descripción disponible.'}
                     </p>
                   )}
@@ -316,7 +317,7 @@ function ModalContent({
                   <AvailabilityNotice status={product.status} />
 
                   {product.customization_options && product.customization_options.length > 0 && (
-                    <div className="mb-5">
+                    <div className="mb-5 md:mb-4">
                       <CustomizationLabel options={product.customization_options} variant="modal" />
                     </div>
                   )}
@@ -332,10 +333,11 @@ function ModalContent({
                     onSelectSize={selectSize}
                     onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
                     sizeError={sizeError}
+                    singleColor={isSingleColorProduct(product) || variants.length === 1}
                   />
 
                   {product.embroidery_enabled && (
-                    <div className="mb-5">
+                    <div className="mb-5 md:mb-0">
                       <EmbroiderySelector
                         selected={embroideryLocations}
                         onChange={setEmbroideryLocations}
@@ -395,7 +397,7 @@ function ModalContent({
               </div>
             </div>
 
-            <div className="z-20 flex w-full shrink-0 items-center gap-2 border-t border-line-subtle bg-surface px-4 pt-3 pb-modal-footer md:gap-3 md:border-t-0 md:py-4 md:pr-8 md:pl-[calc(45%+2rem)] dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="z-20 flex w-full shrink-0 items-center gap-2 border-t border-line-subtle bg-surface px-4 pt-3 pb-modal-footer md:absolute md:bottom-0 md:right-0 md:w-[55%] md:gap-3 md:border-t md:border-line-subtle md:px-8 md:py-4 dark:border-zinc-800 dark:bg-zinc-900">
               <Link
                 href={`/product?id=${product.id}`}
                 className="flex h-12 min-w-0 flex-1 items-center justify-center rounded-2xl bg-surface-control px-2 text-center text-[13px] font-semibold leading-tight text-ink transition-colors hover:bg-surface-skeleton active:scale-[0.97] md:text-sm dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"

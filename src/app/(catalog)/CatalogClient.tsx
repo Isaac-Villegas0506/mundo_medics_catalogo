@@ -364,14 +364,14 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
             <div
               className={
                 viewMode === 'list'
-                  ? 'flex flex-col gap-5'
+                  ? 'flex flex-col gap-5 md:grid md:grid-cols-2 md:gap-6'
                   : 'grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4'
               }
             >
               {sortedProducts.map((product, i) => (
                 <div
                   key={product.id}
-                  className={viewMode === 'list' ? 'w-full max-w-[320px]' : 'min-w-0'}
+                  className={viewMode === 'list' ? 'w-full max-w-[320px] md:max-w-none' : 'min-w-0'}
                 >
                   <ProductCard
                     product={product}

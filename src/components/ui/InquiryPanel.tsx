@@ -167,7 +167,7 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
   return (
     <>
       {/* Lista en escritorio: misma píldora de siempre, ahora sólo en pantallas amplias */}
-      <div className="fixed bottom-5 left-1/2 z-30 hidden w-[calc(100%-1.5rem)] max-w-[420px] -translate-x-1/2 md:block">
+      <div className="fixed bottom-5 right-5 z-30 hidden w-[360px] max-w-[calc(100%-2.5rem)] md:block">
         <div className="mm-in flex items-center gap-2 rounded-full border border-white/10 bg-[#2460DB] py-1.5 pl-1.5 pr-2 shadow-[0_6px_24px_rgba(0,0,0,0.28)]">
           <button
             type="button"

@@ -50,7 +50,7 @@ export default function EmbroiderySelector({
 
   return (
     <section className="rounded-2xl border border-line bg-surface-subtle p-4">
-      <header className="mb-3">
+      <header className="mb-3 md:mb-2">
         <h3 className="text-sm font-semibold text-ink">¿Dónde deseas tu bordado?</h3>
         <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary">
           Selecciona la ubicación en la que deseas personalizar tu uniforme. El bordado
@@ -59,9 +59,10 @@ export default function EmbroiderySelector({
         </p>
       </header>
 
-      <div className="flex items-start justify-center gap-6">
+      <div className="flex flex-col md:flex-row md:items-start md:gap-6">
+      <div className="flex items-start justify-center gap-6 md:shrink-0">
         {/* ── Frente ─────────────────────────────────────────────────────── */}
-        <figure className="flex flex-col items-center">
+        <figure className="flex flex-col items-center md:origin-top md:scale-[0.86] md:-mb-[26px]">
           <div className="relative h-[190px] w-[120px]">
             <svg viewBox="0 0 120 190" className="absolute inset-0 h-full w-full" aria-hidden="true">
               {/* Camisa: cuerpo, mangas y cuello */}
@@ -95,7 +96,7 @@ export default function EmbroiderySelector({
         </figure>
 
         {/* ── Espalda ────────────────────────────────────────────────────── */}
-        <figure className="flex flex-col items-center">
+        <figure className="flex flex-col items-center md:origin-top md:scale-[0.86] md:-mb-[26px]">
           <div className="relative h-[190px] w-[120px]">
             <svg viewBox="0 0 120 190" className="absolute inset-0 h-full w-full" aria-hidden="true">
               <path
@@ -113,8 +114,9 @@ export default function EmbroiderySelector({
         </figure>
       </div>
 
+      <div className="md:min-w-0 md:flex-1">
       {/* Leyenda de zonas para que las iniciales no dependan de adivinar */}
-      <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-ink-muted">
+      <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-ink-muted md:mt-0 md:gap-x-3 md:gap-y-1 md:text-[10.5px]">
         {[...front, ...back].map((l) => (
           <li key={l.id}>
             <span className="font-semibold text-ink-secondary">{l.label.charAt(0)}</span>{' '}
@@ -124,7 +126,7 @@ export default function EmbroiderySelector({
       </ul>
 
       {/* Resumen y opción de no bordar */}
-      <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+      <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 md:mt-4 md:flex-col md:items-start md:gap-2">
         <button
           type="button"
           onClick={() => onChange([])}
@@ -150,6 +152,8 @@ export default function EmbroiderySelector({
             'Sin costo adicional'
           )}
         </p>
+      </div>
+      </div>
       </div>
     </section>
   );

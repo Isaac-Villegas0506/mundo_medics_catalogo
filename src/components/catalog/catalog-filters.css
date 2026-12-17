@@ -480,3 +480,204 @@
   background: #eaf0ff;
   color: #245ed6;
 }
+
+/* =============================================================================
+   Escritorio (>=768px): barra de filtros compacta en una sola fila.
+   Solo aplica a pantallas grandes; el dise�o m�vil queda intacto.
+   ============================================================================= */
+@media (min-width: 768px) {
+  .mmf-root {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 22px;
+    margin-bottom: 20px;
+    padding: 12px 18px;
+    background: #ffffff;
+    border: 1px solid var(--mmf-border);
+    border-radius: 20px;
+    box-shadow: var(--mmf-shadow);
+  }
+
+  .mmf-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .mmf-head {
+    width: auto;
+    gap: 6px;
+    cursor: default;
+  }
+
+  .mmf-head-left {
+    gap: 7px;
+  }
+
+  .mmf-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--mmf-ink);
+  }
+
+  .mmf-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .mmf-chevron {
+    display: none;
+  }
+
+  .mmf-collapse-inner > * {
+    margin-top: 0;
+  }
+
+  /* En escritorio los filtros siempre están desplegados: la barra es de una fila. */
+  .mmf-collapse,
+  .mmf-collapse[data-open='false'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .mmf-head {
+    pointer-events: none;
+  }
+
+  /* Universidades: miniaturas compactas, todas visibles en la barra */
+  .mmf-unis {
+    gap: 6px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .mmf-uni {
+    width: 54px;
+    height: 38px;
+    padding: 4px;
+    border-radius: 10px;
+  }
+
+  .mmf-uni img {
+    max-width: 42px;
+    max-height: 22px;
+  }
+
+  .mmf-uni-fallback {
+    font-size: 11px;
+  }
+
+  .mmf-ver,
+  .mmf-uni-panel {
+    display: none;
+  }
+
+  /* G�nero: p�ldoras compactas */
+  .mmf-pills {
+    gap: 6px;
+    overflow: visible;
+  }
+
+  .mmf-pill {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: none;
+  }
+
+  .mmf-pill[aria-pressed='true'] {
+    box-shadow: 0 2px 8px rgba(36, 94, 214, 0.18);
+  }
+
+  /* Orden + vista: a la derecha de la barra */
+  .mmf-sort {
+    margin-left: auto;
+    height: auto;
+    padding: 0;
+    gap: 8px;
+  }
+
+  .mmf-sort-btn {
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .mmf-sort-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .mmf-sort-chevron {
+    width: 14px;
+    height: 14px;
+    margin-left: 2px;
+  }
+
+  .mmf-divider {
+    height: 22px;
+    margin: 0 6px;
+  }
+
+  .mmf-views {
+    gap: 4px;
+  }
+
+  .mmf-view {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .mmf-view svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .mmf-sort-menu {
+    top: calc(100% + 10px);
+    left: auto;
+    right: 0;
+    min-width: 200px;
+  }
+}
+
+/* Portátiles estrechos (768–1100px): la barra cabe en una sola fila. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .mmf-root {
+    gap: 8px 14px;
+    padding: 10px 14px;
+  }
+
+  .mmf-uni {
+    width: 46px;
+    height: 34px;
+  }
+
+  .mmf-uni img {
+    max-width: 36px;
+    max-height: 20px;
+  }
+
+  .mmf-pill {
+    height: 32px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+
+  .mmf-sort-btn {
+    font-size: 12.5px;
+  }
+
+  .mmf-view {
+    width: 32px;
+    height: 32px;
+  }
+}

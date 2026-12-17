@@ -137,7 +137,7 @@ export default function FavoritesPage() {
     <div className="min-h-screen bg-canvas font-sans text-ink antialiased pb-nav">
       <TopAppBar onSearch={setSearchQuery} />
 
-      <main className="mx-auto max-w-[1200px] px-5 pb-8 pt-6">
+      <main className="mx-auto max-w-[1200px] px-5 pb-8 pt-6 md:px-6 md:pt-10">
         <header className="mb-6 md:mb-8">
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
@@ -195,7 +195,7 @@ export default function FavoritesPage() {
               </button>
             </div>
           ) : displayProducts.length === 0 ? (
-            <div className="col-span-2 rounded-2xl border border-line/80 bg-surface px-6 py-14 text-center md:col-span-3 lg:col-span-4">
+            <div className="col-span-2 rounded-2xl border border-line/80 bg-surface px-6 py-14 text-center md:col-span-3 md:mx-auto md:max-w-[560px] md:py-16 lg:col-span-4">
               <span
                 className="material-symbols-outlined mb-3 block text-[32px] text-line-strong"
                 style={{ fontVariationSettings: "'FILL' 0, 'wght' 300" }}

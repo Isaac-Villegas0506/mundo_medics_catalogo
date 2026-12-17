@@ -333,3 +333,67 @@
   font-size: 11px;
   font-weight: 700;
 }
+
+/* =============================================================================
+   Escritorio (>=768px): la hoja se comporta como un dialogo compacto.
+   Solo aplica a pantallas grandes; el diseño móvil queda intacto.
+   ============================================================================= */
+@media (min-width: 768px) {
+  .mmf-sheet {
+    max-height: min(86dvh, 720px);
+  }
+
+  .mmf-sheet-grab {
+    display: none;
+  }
+
+  .mmf-sheet-head {
+    padding: 24px 28px 0;
+    align-items: center;
+  }
+
+  .mmf-sheet-title {
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  .mmf-sheet-body {
+    padding: 0 28px 4px;
+  }
+
+  .mmf-sheet-body > section:first-child {
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+
+  .mmf-sheet-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .mmf-sheet-close svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mmf-sheet-footer {
+    padding: 14px 28px 18px;
+    gap: 10px;
+  }
+
+  .mmf-sheet-clear {
+    min-height: 44px;
+    font-size: 14px;
+    padding: 0 16px;
+  }
+
+  .mmf-sheet-apply {
+    height: 46px;
+    border-radius: 14px;
+    font-size: 14px;
+    flex: 0 0 auto;
+    min-width: 190px;
+    padding: 0 22px;
+  }
+}

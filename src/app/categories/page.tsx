@@ -55,7 +55,7 @@ export default async function CategoriesPage() {
       <SettingsHydrator settings={settings} />
       <TopAppBar />
 
-      <main className="mx-auto max-w-[720px] px-4 pb-10 pt-6 md:px-6 md:pt-8">
+      <main className="mx-auto max-w-[720px] px-4 pb-10 pt-6 md:max-w-[1200px] md:px-6 md:pt-10">
         <header className="mb-5 md:mb-7">
           <div className="flex items-center gap-3">
             <span
@@ -79,7 +79,7 @@ export default async function CategoriesPage() {
             No hay categorías disponibles.
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5 lg:grid-cols-5">
             {directory.map((entry, index) => (
               <CategoryCard
                 key={entry.slug}

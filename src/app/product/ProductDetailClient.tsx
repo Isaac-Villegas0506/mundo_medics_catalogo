@@ -15,6 +15,7 @@ import { useBackToCatalog } from '@/hooks/useBackToCatalog';
 import { useProductDetails } from '@/hooks/useProductDetails';
 import { useEmbroideryPrice } from '@/hooks/useEmbroideryPrice';
 import { seedSettingsCache, type StoreSettings } from '@/utils/settingsCache';
+import { isSingleColorProduct } from '@/utils/productColor';
 import { callPublicRpc } from '@/utils/supabase/publicRest';
 
 const ImageLightbox = dynamic(() => import('@/components/ui/ImageLightbox'), {
@@ -167,7 +168,7 @@ export default function ProductDetailClient({
 
       {/* Derecha: ficha */}
       <div className="pb-detail-content relative z-10 flex w-full flex-col bg-surface px-5 pt-5 md:ml-[50%] md:w-1/2 md:px-12 md:pt-16">
-        <div className="mm-in-up mx-auto w-full max-w-[480px] min-w-0 md:mx-0">
+        <div className="mm-in-up mx-auto w-full max-w-[480px] min-w-0 md:max-w-[560px]">
           <div className="flex items-start justify-between">
             <h1 className="text-balance text-[28px] font-semibold leading-tight tracking-tight text-ink [overflow-wrap:break-word] md:text-3xl">
               {product.name}
@@ -205,6 +206,7 @@ export default function ProductDetailClient({
             onSelectSize={selectSize}
             onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
             sizeError={sizeError}
+            singleColor={isSingleColorProduct(product) || variants.length === 1}
           />
 
           {/* Bordado personalizado: solo si el producto lo admite. */}
@@ -238,8 +240,8 @@ export default function ProductDetailClient({
         </div>
 
         {/* Pie CTA */}
-        <footer className="fixed bottom-0 left-0 z-20 w-full border-t border-[#E5EAF5] bg-surface/95 px-4 pt-4 pb-safe-add backdrop-blur-xl md:relative md:mx-0 md:mt-auto md:w-auto md:border-none md:bg-transparent md:p-0 md:pt-2 md:backdrop-blur-none">
-          <div className="mx-auto flex max-w-[480px] items-center gap-2 md:mx-0">
+        <footer className="fixed bottom-0 left-0 z-20 w-full border-t border-[#E5EAF5] bg-surface/95 px-4 pt-4 pb-safe-add backdrop-blur-xl md:relative md:mx-0 md:mt-auto md:w-auto md:border-none md:bg-transparent md:p-0 md:pb-20 md:pt-2 md:backdrop-blur-none">
+          <div className="mx-auto flex max-w-[480px] items-center gap-2 md:max-w-[560px]">
             {whatsappUrl ? (
               <a
                 href={whatsappUrl}

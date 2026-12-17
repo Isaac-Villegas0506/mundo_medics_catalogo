@@ -16,6 +16,8 @@ interface ProductOptionsProps {
   variant: 'modal' | 'detail';
   /** Mensaje de error cuando falta elegir talla. */
   sizeError?: string | null;
+  /** Producto de color único: se muestra la etiqueta en vez de las muestras. */
+  singleColor?: boolean;
 }
 
 /**
@@ -32,11 +34,36 @@ export default function ProductOptions({
   onOpenSizeGuide,
   variant,
   sizeError,
+  singleColor = false,
 }: ProductOptionsProps) {
   const isModal = variant === 'modal';
+  /* Color único: no hay muestras que elegir, pero el cliente debe ver que la
+     prenda viene en un solo color. Se pinta la misma etiqueta que la tarjeta. */
+  const showSingleColor = singleColor && variants.length <= 1;
 
   return (
     <>
+      {showSingleColor && (
+        <div className={isModal ? 'mb-5 md:mb-4 md:flex md:items-center md:gap-3' : 'mb-7'}>
+          <span
+            className={`block text-xs font-semibold text-ink-muted ${
+              isModal ? 'mb-1.5 md:mb-0 dark:text-zinc-400' : 'mb-2'
+            }`}
+          >
+            Color
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE9FB] px-3 py-1.5 text-[11px] font-semibold leading-none text-ink dark:bg-zinc-800 dark:text-zinc-100">
+            <span
+              className="material-symbols-outlined text-[15px] text-[#2460DB] dark:text-zinc-300"
+              style={{ fontVariationSettings: "'FILL' 1, 'wght' 400" }}
+              aria-hidden="true"
+            >
+              palette
+            </span>
+            Color único
+          </span>
+        </div>
+      )}
       {variants.length > 1 && (
  <div className={isModal ? 'mb-5' : 'mb-7'}>
  <span
@@ -102,7 +129,7 @@ export default function ProductOptions({
  </div>
 )}
 {sizes && sizes.length > 0 && (
-        <div className={isModal ? 'mb-6' : 'mb-7'}>
+        <div className={isModal ? 'mb-6 md:mb-4' : 'mb-7'}>
           <div className={`flex items-center justify-between ${isModal ? 'mb-2.5' : 'mb-3'}`}>
             <span
               className={`block text-xs font-semibold text-ink-muted ${
