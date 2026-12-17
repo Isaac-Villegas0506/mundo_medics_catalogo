@@ -53,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       images: [
         {
-          url: `${base}/og-image.jpg`,
+          url: `${base}/og-catalogo.jpg`,
           width: 1200,
           height: 630,
           alt: "Mundo Medic's — Catálogo virtual de uniformes médicos en Chiclayo",
@@ -64,7 +64,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: 'summary_large_image',
       title: OG_TITLE,
       description: OG_DESCRIPTION,
-      images: [`${base}/og-image.jpg`],
+      images: [`${base}/og-catalogo.jpg`],
     },
   };
 }

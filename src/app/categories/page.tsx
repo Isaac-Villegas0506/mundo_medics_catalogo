@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/og-image.jpg',
+        url: '/og-catalogo.jpg',
         width: 1200,
         height: 630,
         alt: "Mundo Medic's — Uniformes médicos en Chiclayo",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: CATEGORIES_TITLE,
     description: CATEGORIES_DESCRIPTION,
-    images: ['/og-image.jpg'],
+    images: ['/og-catalogo.jpg'],
   },
 };
 

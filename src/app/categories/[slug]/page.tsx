@@ -58,7 +58,7 @@ export async function generateMetadata({
       type: 'website',
       images: [
         {
-          url: '/og-image.jpg',
+          url: '/og-catalogo.jpg',
           width: 1200,
           height: 630,
           alt: `${entry.title} — Mundo Medic's, uniformes médicos en Chiclayo`,
@@ -69,7 +69,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title: `${entry.title} en Chiclayo | Mundo Medic's`,
       description,
-      images: ['/og-image.jpg'],
+      images: ['/og-catalogo.jpg'],
     },
   };
 }

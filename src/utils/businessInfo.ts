@@ -81,7 +81,7 @@ export function localBusinessJsonLd(overrides?: {
     alternateName: BUSINESS.fullName,
     description,
     url: base,
-    image: `${base}/og-image.jpg`,
+    image: `${base}/og-catalogo.jpg`,
     logo: `${base}/logo-mundo-medics.webp`,
     telephone: phone,
     priceRange: 'S/',

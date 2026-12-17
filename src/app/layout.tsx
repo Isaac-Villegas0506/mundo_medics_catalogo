@@ -33,7 +33,7 @@ const SUPABASE_ORIGIN = (() => {
    las redes y que WhatsApp no recorta. Se sirve desde /public, así que no
    depende de ninguna función en el servidor. */
 const OG_IMAGE = {
-  url: "/og-image.jpg",
+  url: "/og-catalogo.jpg",
   width: 1200,
   height: 630,
   alt: "Mundo Medic's — Catálogo virtual de uniformes médicos en Chiclayo",
