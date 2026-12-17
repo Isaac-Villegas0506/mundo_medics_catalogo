@@ -182,18 +182,35 @@ interface CustomizationLabelProps {
   variant?: 'modal' | 'full';
 }
 
-export function CustomizationLabel({ options, variant = 'full' }: CustomizationLabelProps) {
-  if (!options || options.length === 0) return null;
-
+export function CustomizationLabel({
+  options,
+  variant = 'full',
+  embroideryEnabled = false,
+}: CustomizationLabelProps & { embroideryEnabled?: boolean }) {
   const EMBROIDERY = 'Bordado personalizado';
-  if (!options.includes(EMBROIDERY)) return null;
+  const hasOption = Boolean(options?.includes(EMBROIDERY));
+
+  /* El producto puede admitir bordado por `embroidery_enabled` sin tener la
+     opción marcada en `customization_options`. En ese caso la etiqueta se pinta
+     igual, con el texto de venta «con y sin bordado». */
+  if (!hasOption && !embroideryEnabled) return null;
 
   if (variant === 'modal') {
     return (
-      <div className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface-subtle px-3.5 py-2">
+      <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-line bg-surface-subtle px-3.5 py-2">
         <h4 className="text-[13px] md:text-sm font-medium text-ink leading-tight">
           Bordado personalizado disponible
         </h4>
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF8E6] px-2 py-0.5 text-[11px] font-semibold leading-none text-[#8a6a12] dark:bg-zinc-800 dark:text-[#e2c46a]">
+          <span
+            className="material-symbols-outlined text-[13px]"
+            style={{ fontVariationSettings: "'FILL' 1, 'wght' 400" }}
+            aria-hidden="true"
+          >
+            check_circle
+          </span>
+          Se vende con y sin bordado
+        </span>
       </div>
     );
   }
@@ -206,6 +223,16 @@ export function CustomizationLabel({ options, variant = 'full' }: CustomizationL
       <p className="text-xs md:text-[13px] text-ink-secondary leading-relaxed font-normal">
         Personalizado con logos de universidades, clínicas, hospitales y empresas
       </p>
+      <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#FFF8E6] px-2.5 py-1 text-[11px] font-semibold leading-none text-[#8a6a12] dark:bg-zinc-800 dark:text-[#e2c46a]">
+        <span
+          className="material-symbols-outlined text-[13px]"
+          style={{ fontVariationSettings: "'FILL' 1, 'wght' 400" }}
+          aria-hidden="true"
+        >
+          check_circle
+        </span>
+        Se vende con y sin bordado
+      </span>
     </div>
   );
 }

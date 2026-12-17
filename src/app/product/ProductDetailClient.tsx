@@ -181,9 +181,13 @@ export default function ProductDetailClient({
 
           <AvailabilityNotice status={product.status} />
 
-          {product.customization_options && product.customization_options.length > 0 && (
+          {(product.embroidery_enabled ||
+            (product.customization_options?.length ?? 0) > 0) && (
             <div className="mb-7">
-              <CustomizationLabel options={product.customization_options} />
+              <CustomizationLabel
+                options={product.customization_options}
+                embroideryEnabled={product.embroidery_enabled}
+              />
             </div>
           )}
 

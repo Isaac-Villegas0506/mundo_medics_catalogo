@@ -37,12 +37,19 @@ export function createScrollLockManager(target: ScrollLockTarget) {
   };
 }
 
+/* El scrollbar vive en <html>, no en <body>: bloquear solo body deja la barra
+   visible al abrir un diálogo a pantalla completa (visor de imagen). Se
+   bloquean ambos y se restauran juntos. */
 const domManager = createScrollLockManager({
-  getOverflow: () => (typeof document !== 'undefined' ? document.body.style.overflow : ''),
+  getOverflow: () =>
+    typeof document !== 'undefined'
+      ? `${document.documentElement.style.overflow}|${document.body.style.overflow}`
+      : '',
   setOverflow: (value) => {
-    if (typeof document !== 'undefined') {
-      document.body.style.overflow = value;
-    }
+    if (typeof document === 'undefined') return;
+    const [htmlOverflow = '', bodyOverflow = ''] = value.split('|');
+    document.documentElement.style.overflow = htmlOverflow;
+    document.body.style.overflow = bodyOverflow;
   },
 });
 

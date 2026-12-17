@@ -49,8 +49,8 @@ export default function EmbroiderySelector({
     ].join(' ');
 
   return (
-    <section className="rounded-2xl border border-line bg-surface-subtle p-4">
-      <header className="mb-3 md:mb-2">
+    <section className="rounded-2xl border border-line bg-surface-subtle p-4 md:py-3">
+      <header className="mb-3 md:mb-1.5">
         <h3 className="text-sm font-semibold text-ink">¿Dónde deseas tu bordado?</h3>
         <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary">
           Selecciona la ubicación en la que deseas personalizar tu uniforme. El bordado

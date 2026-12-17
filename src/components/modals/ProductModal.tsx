@@ -308,17 +308,21 @@ function ModalContent({
                       <div className="skeleton-shimmer h-3.5 w-2/3 rounded" />
                     </div>
                   ) : (
-                    <p className="mb-5 text-pretty text-sm font-normal leading-relaxed text-ink-secondary md:mb-3 dark:text-zinc-400">
+                    <p className="mb-5 text-pretty text-sm font-normal leading-relaxed text-ink-secondary md:mb-2 dark:text-zinc-400">
                       {product.description || 'Sin descripción disponible.'}
                     </p>
                   )}
 
-
                   <AvailabilityNotice status={product.status} />
 
-                  {product.customization_options && product.customization_options.length > 0 && (
-                    <div className="mb-5 md:mb-4">
-                      <CustomizationLabel options={product.customization_options} variant="modal" />
+                  {(product.embroidery_enabled ||
+                    (product.customization_options?.length ?? 0) > 0) && (
+                    <div className="mb-5 md:mb-3">
+                      <CustomizationLabel
+                        options={product.customization_options}
+                        variant="modal"
+                        embroideryEnabled={product.embroidery_enabled}
+                      />
                     </div>
                   )}
 

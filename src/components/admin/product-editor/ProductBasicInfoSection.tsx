@@ -84,16 +84,16 @@ export default function ProductBasicInfoSection({
             </label>
             <span
               className={`text-[10px] font-medium ${
-                description.length >= 70 ? 'text-red-400' : 'text-[#AAB3C2]'
+                description.length >= 148 ? 'text-red-400' : 'text-[#AAB3C2]'
               }`}
             >
-              {description.length}/70
+              {description.length}/148
             </span>
           </div>
           <textarea
             value={description}
             onChange={(e) => onDescriptionChange(e.target.value)}
-            maxLength={70}
+            maxLength={148}
             rows={4}
             className="mm-input resize-none"
             placeholder="Describe las características principales..."

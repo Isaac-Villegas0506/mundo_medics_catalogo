@@ -44,7 +44,7 @@ export default function ProductOptions({
   return (
     <>
       {showSingleColor && (
-        <div className={isModal ? 'mb-5 md:mb-4 md:flex md:items-center md:gap-3' : 'mb-7'}>
+        <div className={isModal ? 'mb-5 md:mb-3 md:flex md:items-center md:gap-3' : 'mb-7'}>
           <span
             className={`block text-xs font-semibold text-ink-muted ${
               isModal ? 'mb-1.5 md:mb-0 dark:text-zinc-400' : 'mb-2'
@@ -129,7 +129,7 @@ export default function ProductOptions({
  </div>
 )}
 {sizes && sizes.length > 0 && (
-        <div className={isModal ? 'mb-6 md:mb-4' : 'mb-7'}>
+        <div className={isModal ? 'mb-6 md:mb-3' : 'mb-7'}>
           <div className={`flex items-center justify-between ${isModal ? 'mb-2.5' : 'mb-3'}`}>
             <span
               className={`block text-xs font-semibold text-ink-muted ${

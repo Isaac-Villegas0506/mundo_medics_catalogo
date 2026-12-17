@@ -240,11 +240,11 @@ function ImageLightboxContent({
     <dialog
       {...dialogProps}
       aria-label={`Vista ampliada de ${alt}`}
-      className="fixed inset-0 m-0 h-dvh w-screen max-w-none overflow-hidden border-0 bg-[#0b0b0c] p-0 text-white backdrop:bg-black"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-[#0b0b0c] p-0 text-white backdrop:bg-black"
     >
-      <div className="flex h-full w-full flex-col">
+      <div className="flex h-full w-full flex-col md:relative">
         {/* Barra superior: contexto y cierre, fuera del área de la foto. */}
-        <div className="shrink-0 border-b border-white/10 pt-safe">
+        <div className="shrink-0 border-b border-white/10 pt-safe md:absolute md:inset-x-0 md:top-0 md:z-20 md:border-b-0 md:pt-0">
           <div className="flex h-16 items-center justify-between gap-3 px-4 md:h-[72px] md:px-6">
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
@@ -267,10 +267,28 @@ function ImageLightboxContent({
         </div>
 
         {/* Lienzo: la foto es la única protagonista. */}
-        <div className="relative flex min-h-0 flex-1 bg-[#0b0b0c] p-3 md:p-8">
+        <div className="relative flex min-h-0 flex-1 bg-[#0b0b0c] p-3 md:p-3">
+          {/* Escritorio: la misma foto desenfocada llena los laterales para que
+              no queden franjas negras muertas alrededor de una foto vertical. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block"
+          >
+            <Image
+              src={images[safeIndex]}
+              alt=""
+              fill
+              sizes="100vw"
+              quality={75}
+              draggable={false}
+              className="scale-110 object-cover opacity-30 blur-2xl"
+            />
+            <div className="absolute inset-0 bg-[#0b0b0c]/55" />
+          </div>
+
           <div
             ref={containerRef}
-            className={`relative h-full w-full touch-none select-none overflow-hidden bg-black/40 ${
+            className={`relative z-10 h-full w-full touch-none select-none overflow-hidden bg-black/40 md:bg-transparent ${
               isPanning ? 'cursor-grabbing' : isZoomed ? 'cursor-grab' : 'cursor-zoom-in'
             }`}
             onClick={onClose}
@@ -303,7 +321,7 @@ function ImageLightboxContent({
         </div>
 
         {/* Barra inferior: ayudas discretas y navegación sin tapar la imagen. */}
-        <div className="shrink-0 border-t border-white/10 pb-safe">
+        <div className="shrink-0 border-t border-white/10 pb-safe md:absolute md:inset-x-0 md:bottom-0 md:z-20 md:border-t-0 md:pb-0">
           <div className="flex h-16 items-center justify-between gap-3 px-4 md:h-[72px] md:px-6">
             <div className="flex min-w-0 items-center gap-2 text-[11px] text-white/45">
               <span
