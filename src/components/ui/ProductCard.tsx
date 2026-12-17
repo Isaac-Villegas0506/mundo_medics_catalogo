@@ -83,13 +83,13 @@ function CatalogProductCard({
   const showColorCircles = !singleColor && variants.length > 1;
 
   return (
-    <article className="group flex h-full min-w-0 flex-col rounded-[26px] bg-white p-2.5 shadow-[0_8px_26px_rgba(16,36,77,0.07)] ring-1 ring-line/70 transition-shadow duration-300 [@media(hover:hover)]:hover:shadow-[0_12px_32px_rgba(16,36,77,0.10)] dark:bg-zinc-900 dark:ring-white/[0.08] md:p-3">
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[20px] bg-surface-subtle dark:bg-zinc-800">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[26px] bg-white p-2.5 shadow-[0_8px_26px_rgba(16,36,77,0.07)] ring-1 ring-line/70 transition-shadow duration-300 [@media(hover:hover)]:hover:shadow-[0_12px_32px_rgba(16,36,77,0.10)] dark:bg-zinc-900 dark:ring-white/[0.08] md:p-3">
+      <div className="relative -mx-2.5 -mt-2.5 aspect-[3/4] w-auto overflow-hidden rounded-b-[20px] bg-surface-subtle md:-mx-3 md:-mt-3 dark:bg-zinc-800">
         <button
           type="button"
           onClick={() => onClick(product, { size: selectedSize, colorIndex: safeColorIndex })}
           aria-label={`Ver ${product.name}${selectedColorLabel ? `, color ${selectedColorLabel}` : ''}`}
-          className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden rounded-[20px] focus-visible:outline-offset-[-4px]"
+          className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden rounded-b-[20px] focus-visible:outline-offset-[-4px]"
         >
           {displayImage ? (
             <Image
@@ -130,22 +130,15 @@ function CatalogProductCard({
           onClick={(event) => onToggleFavorite(event, product.id)}
           aria-label={isFavorite ? 'Quitar de guardados' : 'Guardar producto'}
           aria-pressed={isFavorite}
-          className="absolute right-2 top-2 z-20 flex size-10 items-center justify-center rounded-full transition-transform active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB]"
+          className="absolute right-2.5 top-2.5 z-20 flex size-9 items-center justify-center transition-transform active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB]"
         >
           <span
-            className={[
-              'flex size-9 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(16,36,77,0.12)] transition-colors dark:bg-zinc-900',
-              isFavorite ? 'text-heart' : 'text-[#2460DB] dark:text-zinc-200',
-            ].join(' ')}
+            key={isFavorite ? 'on' : 'off'}
+            className={`material-symbols-outlined mm-in-pop text-[24px] drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)] ${isFavorite ? 'text-heart' : 'text-ink dark:text-white'}`}
+            style={{ fontVariationSettings: isFavorite ? "'FILL' 1, 'wght' 400" : "'FILL' 0, 'wght' 300" }}
+            aria-hidden="true"
           >
-            <span
-              key={isFavorite ? 'on' : 'off'}
-              className={`material-symbols-outlined mm-in-pop text-[18px] ${isFavorite ? 'text-heart' : ''}`}
-              style={{ fontVariationSettings: isFavorite ? "'FILL' 1, 'wght' 400" : "'FILL' 0, 'wght' 400" }}
-              aria-hidden="true"
-            >
-              favorite
-            </span>
+            favorite
           </span>
         </button>
       </div>
