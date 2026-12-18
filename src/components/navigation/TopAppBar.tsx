@@ -203,7 +203,7 @@ export default function TopAppBar({ onSearch, suggestionsFor }: TopAppBarProps) 
       <TopBanner />
 
       <header className="sticky top-0 z-50 border-b border-line/80 bg-canvas/95 dark:border-white/10 dark:bg-zinc-950/95">
-      <div className="mx-auto grid h-[84px] max-w-[1240px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:h-[104px] md:px-6">
+      <div className="mx-auto grid h-[74px] max-w-[1240px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:h-[88px] md:px-6">
         {/* Navegación de escritorio */}
         <nav aria-label="Navegación principal" className="hidden items-center gap-7 md:flex">
           {NAV_LINKS.map((link) => (
@@ -237,10 +237,10 @@ export default function TopAppBar({ onSearch, suggestionsFor }: TopAppBarProps) 
               alt="Mundo Medics"
               width={800}
               height={297}
-              sizes="(max-width: 768px) 270px, 315px"
+              sizes="(max-width: 768px) 216px, 252px"
               quality={90}
               preload
-              className="h-[72px] w-auto object-contain md:h-[87px]"
+              className="h-[58px] w-auto object-contain md:h-[70px]"
             />
           </span>
           <Image
@@ -248,10 +248,10 @@ export default function TopAppBar({ onSearch, suggestionsFor }: TopAppBarProps) 
             alt=""
             width={800}
             height={297}
-            sizes="(max-width: 768px) 270px, 315px"
+            sizes="(max-width: 768px) 216px, 252px"
             quality={90}
             preload
-            className="h-[72px] w-auto object-contain dark:hidden md:h-[87px]"
+            className="h-[58px] w-auto object-contain dark:hidden md:h-[70px]"
           />
         </Link>
 
