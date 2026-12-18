@@ -82,7 +82,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               alt="Mundo Medics"
               width={800}
               height={297}
-              className="h-9 w-auto object-contain"
+              className="h-[54px] w-auto object-contain"
             />
           </Link>
         </div>
@@ -145,7 +145,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       <div className="relative flex w-full min-w-0 flex-1 flex-col md:ml-[260px]">
         {/* Header. En móvil es más bajo (h-14) para no robar espacio. */}
         <header className="sticky top-0 z-40 border-b border-[#E5EAF5] bg-white/90 backdrop-blur-xl">
-          <div className="mx-auto flex h-14 w-full items-center justify-between gap-2 px-3 md:h-16 md:px-8">
+          <div className="mx-auto flex h-[72px] w-full items-center justify-between gap-2 px-3 md:h-[84px] md:px-8">
             <div className="flex min-w-0 items-center gap-2">
               {/* Logo sólo en móvil (en escritorio está en la barra lateral) */}
               <Link href="/admin" className="flex shrink-0 items-center md:hidden">
@@ -154,7 +154,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                   alt="Mundo Medics"
                   width={800}
                   height={297}
-                  className="h-7 w-auto object-contain"
+                  className="h-[42px] w-auto object-contain"
                 />
               </Link>
               <h1 className="truncate text-[15px] font-semibold tracking-tight text-[#10244D] md:text-[20px]">
