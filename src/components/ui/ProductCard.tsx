@@ -229,7 +229,7 @@ function CatalogProductCard({
                     onClick={() => setSelectedSize(active ? null : size)}
                     aria-pressed={active}
                     aria-label={`Talla ${size}`}
-                    className={`min-h-8 min-w-0 flex-1 basis-0 rounded-xl border px-1 text-[11px] font-semibold leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB] sm:min-h-9 sm:min-w-9 sm:basis-auto sm:px-2 sm:text-[12px] ${
+                    className={`aspect-square min-w-0 flex-1 basis-0 rounded-md border px-1 text-[11px] font-semibold leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2460DB] sm:h-10 sm:w-10 sm:flex-none sm:basis-auto sm:px-0 sm:text-[12px] ${
                       active
                         ? 'border-[#2460DB] bg-[#2460DB] text-white dark:border-white dark:bg-white dark:text-zinc-900'
                         : 'border-[#DCE3F0] bg-white text-ink hover:border-[#C3CCDC] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200'

@@ -133,6 +133,42 @@ export default function ProductGallery({
     isEmbroideryReference(image, embroideryImages)
   );
 
+  /* El aviso del bordado se ancla a la miniatura dorada: se mide su centro y
+     se coloca la burbuja justo encima, con la flecha apuntándole. */
+  const stripWrapRef = useRef<HTMLDivElement>(null);
+  const [hintRight, setHintRight] = useState<number | null>(null);
+  const embroideryIndex = images.findIndex((image) =>
+    isEmbroideryReference(image, embroideryImages)
+  );
+
+  useEffect(() => {
+    if (embroideryIndex < 0) return;
+    const measure = () => {
+      const wrap = stripWrapRef.current;
+      const thumb = thumbnailRefs.current[embroideryIndex];
+      if (!wrap || !thumb) return;
+      const wrapRect = wrap.getBoundingClientRect();
+      const thumbRect = thumb.getBoundingClientRect();
+      const thumbCenterFromRight = wrapRect.right - (thumbRect.left + thumbRect.width / 2);
+      /* La flecha (10px) está a 20px del borde derecho de la burbuja: su centro
+         queda a 25px. Se coloca la burbuja para que la flecha caiga en el centro
+         de la miniatura, sin salirse del contenedor. */
+      const bubbleWidth = 230;
+      const maxRight = Math.max(wrapRect.width - bubbleWidth, 0);
+      const next = Math.min(Math.max(thumbCenterFromRight - 25, 0), maxRight);
+      setHintRight(next);
+    };
+    measure();
+    const wrap = stripWrapRef.current;
+    const strip = wrap?.querySelector('[aria-label="Miniaturas del producto"]');
+    strip?.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    return () => {
+      strip?.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
+    };
+  }, [embroideryIndex, images.length, showEmbroideryHint]);
+
    useEffect(() => {
 if (previousIndexRef.current === currentIndex) return;
 previousIndexRef.current = currentIndex;
@@ -157,29 +193,36 @@ miniaturas, para que la foto nunca quede recortada por el pie. */
   const thumbnails = hasMultiple ? (
 <div className="relative shrink-0 border-t border-line/70 bg-surface px-3 pb-2.5 pt-4 dark:border-zinc-800 dark:bg-zinc-900 md:px-4 md:pb-3 md:pt-5">
 {hasEmbroideryThumb && showEmbroideryHint && (
-  <div
-    id="embroidery-hint"
-    role="status"
-    className="mm-in-pop absolute bottom-full right-3 z-30 mb-2 w-[230px] rounded-2xl bg-[#2460DB] px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800"
-  >
-    <p className="text-[11px] leading-snug">
-      Las fotos con <strong className="font-semibold">marco dorado</strong> muestran la prenda
-      con un <strong className="font-semibold">bordado de ejemplo</strong>.
-    </p>
-    <button
-      type="button"
-      onClick={dismissEmbroideryHint}
-      aria-label="Entendido, ocultar aviso"
-      className="mt-1.5 text-[10px] font-semibold text-white/70 underline underline-offset-2 transition-colors hover:text-white"
+  <div className="mb-2">
+    <div
+      id="embroidery-hint"
+      role="status"
+      className="mm-in-pop relative ml-auto w-[230px] max-w-full rounded-2xl bg-[#2460DB] px-3 py-2.5 text-white shadow-lg dark:bg-zinc-800"
+      style={{ marginRight: hintRight !== null ? `${hintRight}px` : undefined }}
     >
-      Entendido
-    </button>
-    <span
-      aria-hidden="true"
-      className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-[#10244D] dark:bg-zinc-800"
-    />
+      <p className="text-[11px] leading-snug">
+        Las fotos con <strong className="font-semibold">marco dorado</strong> muestran la prenda
+        con un <strong className="font-semibold">bordado de ejemplo</strong>.
+      </p>
+      <button
+        type="button"
+        onClick={dismissEmbroideryHint}
+        aria-label="Entendido, ocultar aviso"
+        className="mt-1.5 text-[10px] font-semibold text-white/70 underline underline-offset-2 transition-colors hover:text-white"
+      >
+        Entendido
+      </button>
+      <span
+        aria-hidden="true"
+        className="absolute -bottom-1 right-5 size-2.5 rotate-45 bg-[#10244D] dark:bg-zinc-800"
+      />
+    </div>
   </div>
 )}
+<div
+ref={stripWrapRef}
+className="relative"
+>
 <div
 className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 md:gap-2"
 role="group"
@@ -226,6 +269,7 @@ aria-label="Miniaturas del producto"
     </div>
   );
 })}
+</div>
 </div>
 </div>
   ) : null;

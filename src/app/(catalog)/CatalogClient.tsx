@@ -314,7 +314,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         {/* Product Grid */}
         <section className="relative">
           {isLoading ? (
-            <div className="mm-in grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5 lg:grid-cols-4">
+            <div className="mm-in grid grid-cols-2 gap-1.5 md:grid-cols-3 md:gap-2 lg:grid-cols-4">
               {Array.from({ length: 6 }).map((_, i) => (
                 <article key={`sk-${i}`} className="flex min-w-0 flex-col">
                   <div className="skeleton-shimmer mb-3 aspect-[3/4] w-full rounded-[18px] bg-surface-skeleton dark:bg-zinc-800" />
@@ -365,7 +365,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
               className={
                 viewMode === 'list'
                   ? 'flex flex-col gap-5 md:grid md:grid-cols-2 md:gap-6'
-                  : 'grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5 lg:grid-cols-4'
+                  : 'grid grid-cols-2 gap-1.5 md:grid-cols-3 md:gap-2 lg:grid-cols-4'
               }
             >
               {sortedProducts.map((product, i) => (

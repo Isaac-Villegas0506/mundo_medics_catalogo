@@ -167,7 +167,7 @@ export default function FavoritesPage() {
           </p>
         </header>
 
-        <section className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5 lg:grid-cols-4">
+        <section className="grid grid-cols-2 gap-1.5 md:grid-cols-3 md:gap-2 lg:grid-cols-4">
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => (
               <article key={`sk-${i}`} className="flex min-w-0 flex-col">

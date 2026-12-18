@@ -225,17 +225,31 @@ export function useProductDetails({
     }
 
     (async () => {
+      /* Las referencias de bordado NUNCA se descartan por parecerse a otra
+         foto: son una imagen distinta a propósito (la prenda con bordado de
+         ejemplo, marcada con marco dorado). Si se comparan por contenido,
+         una referencia casi igual a la portada desaparecía de la galería. */
+      const embroideryKeys = new Set(
+        (product.embroidery_reference_images || []).map(normalizeImageKey)
+      );
+
       const duplicates: string[] = [];
       const kept: string[] = [];
       for (const url of galleryImages) {
+        const key = normalizeImageKey(url);
+        if (embroideryKeys.has(key)) {
+          kept.push(url);
+          continue;
+        }
         let repeated = false;
         for (const previous of kept) {
+          if (embroideryKeys.has(normalizeImageKey(previous))) continue;
           if (await areSameImage(url, previous)) {
             repeated = true;
             break;
           }
         }
-        if (repeated) duplicates.push(normalizeImageKey(url));
+        if (repeated) duplicates.push(key);
         else kept.push(url);
       }
       if (!cancelled) setVisualDuplicateKeys(duplicates);
@@ -244,7 +258,7 @@ export function useProductDetails({
     return () => {
       cancelled = true;
     };
-  }, [galleryImages]);
+  }, [galleryImages, product.embroidery_reference_images]);
 
   const visibleGalleryImages = useMemo(() => {
     if (visualDuplicateKeys.length === 0) return galleryImages;
