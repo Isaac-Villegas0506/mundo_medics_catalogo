@@ -23,6 +23,7 @@ import {
   CATEGORY_SORT_OPTIONS,
   DEFAULT_CATEGORY_FILTERS,
   buildCategoryFacets,
+  careerKey,
   countActiveCategoryFilters,
   filterCategoryProducts,
   personalizationLabel,
@@ -99,7 +100,7 @@ export default function CategoryCatalog({
   );
 
   const filteredProducts = useMemo(
-    () => sortCategoryProducts(filterCategoryProducts(products, filters), filters.sort),
+    () => sortCategoryProducts(filterCategoryProducts(products, filters, careers), filters.sort),
     [products, filters]
   );
   const visibleProducts = filteredProducts.slice(0, pageSize);
@@ -156,10 +157,10 @@ export default function CategoryCatalog({
     });
   }
   if (filters.careerId) {
-    const career = careers.find((item) => item.id === filters.careerId);
+    const career = careers.find((item) => careerKey(item.name) === filters.careerId);
     activeChips.push({
       key: 'career',
-      label: `Carrera: ${career?.name || 'Seleccionada'}`,
+      label: `Carrera: ${career?.name || filters.careerId}`,
     });
   }
   if (filters.personalization !== 'todos') {
@@ -428,6 +429,7 @@ export default function CategoryCatalog({
           filters={filters}
           facets={facets}
           products={products}
+          careers={careers}
           closing={sheet.isLeaving}
           onApply={applyFilters}
           onClose={() => setIsSheetOpen(false)}

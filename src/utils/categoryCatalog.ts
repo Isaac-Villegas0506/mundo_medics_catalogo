@@ -17,6 +17,8 @@ export interface CategoryCatalogFilters {
   gender: GenderFilter;
   sizes: string[];
   universityId: string;
+  /** Clave de la carrera (ver `careerKey`), no un id: agrupa todas las
+      universidades que ofrecen la misma carrera. */
   careerId: string;
   personalization: PersonalizationFilter;
   colors: string[];
@@ -60,6 +62,20 @@ export interface CategoryFilterCareer {
   id: string;
   name: string;
   university_id?: string | null;
+}
+
+/**
+ * Clave de comparación de una carrera: sin tildes, en minúsculas y con los
+ * espacios normalizados. «Enfermería» de la UTP y «Enfermería» de la USS son
+ * la misma carrera para el cliente: se agrupan y se filtran por esta clave.
+ */
+export function careerKey(name: string): string {
+  return (name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
 }
 
 export interface CategoryFilterColor {
@@ -108,6 +124,10 @@ export function buildCategoryFacets(
   const presentSizes = new Set<string>();
   const presentUniversityIds = new Set<string>();
   const presentCareerIds = new Set<string>();
+  /* Carreras agrupadas por nombre: «Psicología» de la UTP y de la USS son una
+     sola opción en el filtro. Se guarda la primera carrera de cada grupo como
+     representante (su id es el que usan los productos). */
+  const careerByKey = new Map<string, CategoryFilterCareer>();
   let withCustomization = false;
   let withoutCustomization = false;
   const colorMap = new Map<string, string>();
@@ -138,11 +158,25 @@ export function buildCategoryFacets(
     personalizations.push({ value: 'sin-logotipo', label: 'Sin logotipo' });
   }
 
+  /* Solo las carreras que tienen productos en esta categoría, agrupadas por
+     nombre (una sola «Enfermería» aunque la ofrezcan varias universidades). */
+  for (const career of careers) {
+    if (!presentCareerIds.has(career.id)) continue;
+    const key = careerKey(career.name);
+    if (!key) continue;
+    if (!careerByKey.has(key)) {
+      careerByKey.set(key, { ...career, name: career.name.trim() });
+    }
+  }
+  const groupedCareers = [...careerByKey.entries()]
+    .map(([key, career]) => ({ ...career, key }))
+    .sort((a, b) => collator.compare(a.name, b.name));
+
   return {
     genders,
     sizes: [...SIZE_FILTERS.filter((size) => presentSizes.has(size)), ...extraSizes],
     universities: universities.filter((university) => presentUniversityIds.has(university.id)),
-    careers: careers.filter((career) => presentCareerIds.has(career.id)),
+    careers: groupedCareers,
     personalizations,
     colors: [...colorMap.entries()]
       .map(([hex, name]) => ({ hex, name }))
@@ -153,8 +187,15 @@ export function buildCategoryFacets(
 /** Aplica todos los filtros seleccionados sobre los productos de una categoría. */
 export function filterCategoryProducts(
   products: Product[],
-  filters: CategoryCatalogFilters
+  filters: CategoryCatalogFilters,
+  careers: CategoryFilterCareer[] = []
 ): Product[] {
+  /* Mapa id → clave de carrera. El filtro guarda la clave («enfermeria»), así
+     que un producto de la UTP y otro de la USS con la misma carrera pasan los
+     dos: el cliente ve todas las universidades al elegir una carrera. */
+  const keyById = new Map<string, string>();
+  for (const career of careers) keyById.set(career.id, careerKey(career.name));
+
   return products.filter((product) => {
     if (filters.gender !== 'Todos' && product.audience !== filters.gender) return false;
 
@@ -167,7 +208,10 @@ export function filterCategoryProducts(
 
     if (filters.universityId && product.university_id !== filters.universityId) return false;
 
-    if (filters.careerId && !(product.career_ids || []).includes(filters.careerId)) return false;
+    if (filters.careerId) {
+      const productKeys = (product.career_ids || []).map((id) => keyById.get(id) || '');
+      if (!productKeys.includes(filters.careerId)) return false;
+    }
 
     if (filters.personalization === 'con-logotipo' && !hasCustomization(product)) return false;
     if (filters.personalization === 'sin-logotipo' && hasCustomization(product)) return false;

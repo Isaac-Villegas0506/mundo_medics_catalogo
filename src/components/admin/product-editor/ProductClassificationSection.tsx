@@ -62,21 +62,12 @@ export default function ProductClassificationSection({
 }: ProductClassificationSectionProps) {
   const hasUniversityLogo = universityId !== '';
 
-  /* Carreras disponibles: las de la universidad elegida, más las genéricas
-     (sin universidad) que sirven para productos de uso general. */
-  const availableCareers = careers.filter(
-    (c) => c.university_id === null || c.university_id === universityId
-  );
+  /* Las carreras son globales: se ofrecen todas, sin depender de la
+     universidad. La universidad es un dato aparte del producto. */
+  const availableCareers = careers;
 
   const selectUniversity = (id: string) => {
     onUniversityChange(id);
-    /* Al cambiar de universidad se limpian las carreras que ya no aplican. */
-    for (const careerId of careerIds) {
-      const career = careers.find((c) => c.id === careerId);
-      if (career && career.university_id !== null && career.university_id !== id) {
-        onToggleCareer(careerId);
-      }
-    }
   };
 
   return (
@@ -227,9 +218,6 @@ export default function ProductClassificationSection({
                   }`}
                 >
                   {career.name}
-                  {career.university_id === null && (
-                    <span className="ml-1 opacity-60">(general)</span>
-                  )}
                 </button>
               );
             })}

@@ -7,9 +7,11 @@ import type { Product } from '@/types/product';
 import {
   DEFAULT_CATEGORY_FILTERS,
   PERSONALIZATION_OPTIONS,
+  careerKey,
   countActiveCategoryFilters,
   filterCategoryProducts,
   type CategoryCatalogFilters,
+  type CategoryFilterCareer,
   type CategoryFilterFacets,
 } from '@/utils/categoryCatalog';
 import './category-filters-sheet.css';
@@ -45,6 +47,8 @@ interface CategoryFiltersSheetProps {
   filters: CategoryCatalogFilters;
   facets: CategoryFilterFacets;
   products: Product[];
+  /** Todas las carreras (sin agrupar): el filtro las compara por nombre. */
+  careers: CategoryFilterCareer[];
   closing?: boolean;
   onApply: (filters: CategoryCatalogFilters) => void;
   onClose: () => void;
@@ -62,6 +66,7 @@ export default function CategoryFiltersSheet({
   filters,
   facets,
   products,
+  careers,
   closing = false,
   onApply,
   onClose,
@@ -86,7 +91,7 @@ export default function CategoryFiltersSheet({
 
   const activeCount = countActiveCategoryFilters(draft);
   const resultCount = useMemo(
-    () => filterCategoryProducts(products, draft).length,
+    () => filterCategoryProducts(products, draft, careers).length,
     [products, draft]
   );
 
@@ -284,19 +289,22 @@ export default function CategoryFiltersSheet({
                   >
                     Todas
                   </button>
-                  {facets.careers.map((career) => (
-                    <button
-                      key={career.id}
-                      type="button"
-                      className={optionClass(draft.careerId === career.id)}
-                      aria-pressed={draft.careerId === career.id}
-                      onClick={() =>
-                        setDraft((current) => ({ ...current, careerId: career.id }))
-                      }
-                    >
-                      {career.name}
-                    </button>
-                  ))}
+                  {facets.careers.map((career) => {
+                    const key = careerKey(career.name);
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        className={optionClass(draft.careerId === key)}
+                        aria-pressed={draft.careerId === key}
+                        onClick={() =>
+                          setDraft((current) => ({ ...current, careerId: key }))
+                        }
+                      >
+                        {career.name}
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
             )}

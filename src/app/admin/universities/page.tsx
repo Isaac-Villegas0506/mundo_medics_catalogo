@@ -6,6 +6,7 @@ import { supabase } from '@/utils/supabase/client';
 import { uploadToImageKit } from '@/utils/imageUploadClient';
 import { validateImageFile } from '@/utils/imageUpload';
 import { revalidateCatalog } from '@/app/admin/actions';
+import { careerKey } from '@/utils/categoryCatalog';
 import AdminDialog from '@/components/admin/AdminDialog';
 import {
   AdminPageHeader,
@@ -37,9 +38,9 @@ interface Career {
 /**
  * Administración de universidades y carreras.
  *
- * Una universidad puede tener logo, descripción y estado activo. Una carrera
- * puede colgar de una universidad o quedar suelta (carrera genérica para
- * productos de uso general), tal como pide la Fase 3.3.
+ * Las carreras son GLOBALES: una sola «Enfermería» sirve para todas las
+ * universidades. La universidad es un filtro aparte del producto, así que un
+ * cliente que elige «Enfermería» ve las prendas de cualquier universidad.
  *
  * No se inventan logos: el administrador los sube.
  */
@@ -132,12 +133,26 @@ export default function UniversitiesPage() {
   const addCareer = async () => {
     const name = newCareerName.trim();
     if (!name) return;
+
+    /* Las carreras son globales: se crean sin universidad. Si ya existe una
+       con el mismo nombre (sin importar tildes ni mayúsculas), no se duplica. */
+    const key = careerKey(name);
+    const existing = careers.find((c) => careerKey(c.name) === key);
+    if (existing) {
+      setDialog({
+        variant: 'error',
+        title: 'La carrera ya existe',
+        body: `«${existing.name}» ya está en la lista. Las carreras son globales y sirven para todas las universidades.`,
+      });
+      return;
+    }
+
     setSaving(true);
     const { error } = await supabase.from('careers').insert([
       {
         name,
-        university_id: selectedUniversity,
-        order_index: careers.filter((c) => c.university_id === selectedUniversity).length + 1,
+        university_id: null,
+        order_index: careers.length + 1,
       },
     ]);
     setSaving(false);
@@ -200,9 +215,19 @@ export default function UniversitiesPage() {
     await revalidateCatalog();
   };
 
-  const visibleCareers = careers.filter((c) =>
-    selectedUniversity === null ? c.university_id === null : c.university_id === selectedUniversity
-  );
+  /* Todas las carreras son globales: se listan de una sola vez, sin filtro por
+     universidad. Se ordenan por nombre y se ocultan duplicados por nombre. */
+  const visibleCareers = (() => {
+    const seen = new Set<string>();
+    return [...careers]
+      .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }))
+      .filter((career) => {
+        const key = careerKey(career.name);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  })();
 
   if (loading) {
     return (
@@ -313,21 +338,13 @@ export default function UniversitiesPage() {
 
         {/* ── Carreras ──────────────────────────────────────────────────── */}
         <AdminCard>
-          <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="mb-1 flex items-center justify-between gap-2">
             <h2 className="font-semibold text-[#10244D]">Carreras</h2>
-            <select
-              value={selectedUniversity ?? ''}
-              onChange={(e) => setSelectedUniversity(e.target.value || null)}
-              className="rounded-xl border border-transparent bg-[#F5F7FC] px-3 py-2 text-xs outline-none focus:border-[#E5EAF5] focus:bg-white"
-            >
-              <option value="">Sin universidad (general)</option>
-              {universities.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.short_name || u.name}
-                </option>
-              ))}
-            </select>
           </div>
+          <p className="mb-4 text-[11px] leading-relaxed text-[#7B879B]">
+            Las carreras son globales: una sola «Enfermería» sirve para todas las
+            universidades. La universidad se elige en cada producto.
+          </p>
 
           <div className="mb-4 flex gap-2">
             <AdminInput
