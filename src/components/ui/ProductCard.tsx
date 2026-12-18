@@ -83,13 +83,13 @@ function CatalogProductCard({
   const showColorCircles = !singleColor && variants.length > 1;
 
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[26px] bg-white p-2.5 shadow-[0_8px_26px_rgba(16,36,77,0.07)] ring-1 ring-line/70 transition-shadow duration-300 [@media(hover:hover)]:hover:shadow-[0_12px_32px_rgba(16,36,77,0.10)] dark:bg-zinc-900 dark:ring-white/[0.08] md:p-3">
-      <div className="relative -mx-2.5 -mt-2.5 aspect-[3/4] w-auto overflow-hidden rounded-b-[20px] bg-surface-subtle md:-mx-3 md:-mt-3 dark:bg-zinc-800">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden bg-white p-2.5 shadow-[0_8px_26px_rgba(16,36,77,0.07)] ring-1 ring-line/70 transition-shadow duration-300 [@media(hover:hover)]:hover:shadow-[0_12px_32px_rgba(16,36,77,0.10)] dark:bg-zinc-900 dark:ring-white/[0.08] md:p-3">
+      <div className="relative -mx-2.5 -mt-2.5 aspect-[3/4] w-auto overflow-hidden bg-surface-subtle md:-mx-3 md:-mt-3 dark:bg-zinc-800">
         <button
           type="button"
           onClick={() => onClick(product, { size: selectedSize, colorIndex: safeColorIndex })}
           aria-label={`Ver ${product.name}${selectedColorLabel ? `, color ${selectedColorLabel}` : ''}`}
-          className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden rounded-b-[20px] focus-visible:outline-offset-[-4px]"
+          className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden focus-visible:outline-offset-[-4px]"
         >
           {displayImage ? (
             <Image
@@ -103,7 +103,7 @@ function CatalogProductCard({
               fetchPriority={index === 0 ? 'high' : 'auto'}
               loading={index < 4 ? 'eager' : 'lazy'}
               className={[
-                'mm-fade-in object-cover object-center transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none',
+                'mm-fade-in object-contain object-center transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none',
                 '[@media(hover:hover)]:group-hover:scale-[1.03]',
                 isOutOfStock ? 'opacity-80' : '',
               ].join(' ')}

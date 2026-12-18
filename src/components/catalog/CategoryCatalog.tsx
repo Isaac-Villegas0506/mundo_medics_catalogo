@@ -389,7 +389,7 @@ export default function CategoryCatalog({
         ) : (
           <>
             <section aria-label={`Productos de ${category.title}`}>
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5 lg:grid-cols-4">
                 {visibleProducts.map((product, index) => (
                   <div key={product.id} className="min-w-0">
                     <ProductCard
