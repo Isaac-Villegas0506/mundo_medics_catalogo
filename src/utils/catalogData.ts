@@ -214,6 +214,34 @@ export const getCachedCategoryProducts = unstable_cache(
   { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products'] }
 );
 
+/**
+ * Corpus de búsqueda: todos los productos visibles con los campos que el
+ * buscador necesita indexar (nombre, categoría, carrera, universidad, color,
+ * tallas, etiquetas, descripción y material).
+ *
+ * El catálogo es pequeño, así que se envía completo una sola vez y el motor
+ * busca en memoria: sin idas y vueltas al servidor por cada pulsación.
+ */
+export const getCachedSearchCorpus = unstable_cache(
+  async (): Promise<Product[]> => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('products')
+      .select(`${CARD_FIELDS}, description, material`)
+      .neq('status', 'Oculto')
+      .order('is_featured', { ascending: false })
+      .order('order_index', { ascending: true })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      throw new Error(`search corpus query failed: ${error.message}`);
+    }
+    return (data || []) as unknown as Product[];
+  },
+  ['catalog-search-corpus'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products'] }
+);
+
 export const getCachedCatalogPageZero = unstable_cache(
   async (
     safeCategory: string,

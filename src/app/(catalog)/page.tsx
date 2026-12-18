@@ -4,6 +4,8 @@ import {
   getCachedSettings,
   getCachedCatalogPageZero,
   getCachedUniversities,
+  getCachedCareers,
+  getCachedSearchCorpus,
 } from '@/utils/catalogData';
 import { sanitizeGenderFilter } from '@/utils/catalogConstants';
 import { localBusinessJsonLd, resolveSeo } from '@/utils/businessInfo';
@@ -79,7 +81,7 @@ async function getInitialData(gender?: string, university?: string) {
 
   // Las consultas van en paralelo y cacheadas por 60 s (con tag 'catalog').
   // Si falla la consulta de productos, NO se cachea el error y se activa Retry UI.
-  const [settingsRes, prodRes, uniRes] = await Promise.allSettled([
+  const [settingsRes, prodRes, uniRes, careerRes, corpusRes] = await Promise.allSettled([
     getCachedSettings(),
     getCachedCatalogPageZero(
       'Todos',
@@ -89,15 +91,24 @@ async function getInitialData(gender?: string, university?: string) {
       targetUniversity || null
     ),
     getCachedUniversities(),
+    getCachedCareers(),
+    getCachedSearchCorpus(),
   ]);
 
   const settings = settingsRes.status === 'fulfilled' ? settingsRes.value : {};
   const universities = uniRes.status === 'fulfilled' ? uniRes.value : [];
+  const careers = careerRes.status === 'fulfilled' ? careerRes.value : [];
   const prodOk = prodRes.status === 'fulfilled';
 
   return {
     settings,
     universities,
+    careers,
+    // Si el corpus falla, el buscador cae a la primera página ya cargada.
+    searchProducts:
+      corpusRes.status === 'fulfilled'
+        ? corpusRes.value
+        : ((prodOk ? prodRes.value.products : []) as Product[]),
     initialError: !prodOk,
     products: (prodOk ? prodRes.value.products : []) as Product[],
     totalCount: prodOk ? prodRes.value.totalCount : 0,

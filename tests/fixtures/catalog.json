@@ -1,0 +1,516 @@
+{
+  "capturedAt": "2026-12-18",
+  "products": [
+    {
+      "id": "73c9a173-703e-4e7c-86db-2d12084f6d9c",
+      "name": "Chaqueta de Psicología",
+      "category": "Chaqueta",
+      "audience": "Mujer",
+      "university_id": "81a155c4-4787-40ad-8163-ab70d2f87253",
+      "career_ids": [
+        "8b6a2367-3177-407e-bee9-51d3af7eb1d4"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Azul Metalico",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Chaqueta clínica y académica diseñada para estudiantes, internas y profesionales de psicología de la Universidad Señor de Sipán (USS)",
+      "material": null,
+      "is_featured": true,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797534953761-Retrato_profesional_en_uniforme_sanitario_azul_OGvQTtsWO.webp",
+      "color_hex_codes": [
+        "#0b4be3"
+      ],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [
+        "Bordado personalizado"
+      ],
+      "is_set": false
+    },
+    {
+      "id": "72f63e87-445c-452b-b703-963bd41c796a",
+      "name": "Chaqueta de Psicología",
+      "category": "Chaqueta",
+      "audience": "Hombre",
+      "university_id": "81a155c4-4787-40ad-8163-ab70d2f87253",
+      "career_ids": [
+        "8b6a2367-3177-407e-bee9-51d3af7eb1d4"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "chaqueta clínica de manga corta tipo pullover combina un corte cómodo con acabados bien definidos. Confeccionada en tejido plano liso de color azul ",
+      "material": null,
+      "is_featured": true,
+      "order_index": 1,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797554655630-1000527688_sXP5TD71L.jpg",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [
+        "Bordado personalizado"
+      ],
+      "is_set": false
+    },
+    {
+      "id": "114d6d30-b3b7-45e6-b860-99485a2d0fbc",
+      "name": "Chaqueta de Terapia Física",
+      "category": "Chaqueta",
+      "audience": "Hombre",
+      "university_id": "48b95c78-4a8c-48ad-82f2-f6d0a7cecec0",
+      "career_ids": [
+        "d648257c-2fa4-4b04-a678-3dc0617f2e64"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "azul rey con detalles azul marino, cuello en V, 4 bolsillos y tela ligera.",
+      "material": null,
+      "is_featured": false,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797623947868-Gemini_Generated_Image__1__1_11zon_pJocK-hQo.webp",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [
+        "Bordado personalizado"
+      ],
+      "is_set": false
+    },
+    {
+      "id": "f44dc3c6-fa7f-466f-b384-9f228441200b",
+      "name": "Chaqueta de Farmacia y Bioquímica",
+      "category": "Chaqueta",
+      "audience": "Hombre",
+      "university_id": "48b95c78-4a8c-48ad-82f2-f6d0a7cecec0",
+      "career_ids": [
+        "225d0610-4f75-4743-bd3f-e1a8b725a9ea"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Chaqueta médica de varón para Farmacia y Bioquímica UTP, blanca con azul rey, cuello V y 4 bolsillos. Marca Mundo Medic's. Tallas: XS, S, M, L y XL.",
+      "material": null,
+      "is_featured": false,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797622714329-ted__2__vIgJ6Akiq.webp",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [
+        "Bordado personalizado"
+      ],
+      "is_set": false
+    },
+    {
+      "id": "b45ebcab-e7db-458d-b68c-b8ccc991d889",
+      "name": "Chaqueta de Obstetricia",
+      "category": "Chaqueta",
+      "audience": "Hombre",
+      "university_id": "48b95c78-4a8c-48ad-82f2-f6d0a7cecec0",
+      "career_ids": [
+        "ceeff29b-461c-4580-91c8-f8710c895680"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Chaqueta médica de varón para Obstetricia UTP. Blanca con detalles guinda, cuello en V, 4 bolsillos y corte recto cómodo. Tallas XS, S, M, L y XL.",
+      "material": null,
+      "is_featured": false,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797621053941-Gemini_Generated_Image_7311c358a4165a19_4_11zon_ZxKzE90Hi.webp",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [
+        "Bordado personalizado"
+      ],
+      "is_set": false
+    },
+    {
+      "id": "56a8c44e-ddf1-495a-8f2f-6a2342db88e9",
+      "name": "Chaqueta de Enfermería",
+      "category": "Chaqueta",
+      "audience": "Hombre",
+      "university_id": "48b95c78-4a8c-48ad-82f2-f6d0a7cecec0",
+      "career_ids": [
+        "db5e89d8-82e6-4dc8-beff-bd230463f0eb"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "S",
+        "M",
+        "XS",
+        "XL",
+        "L"
+      ],
+      "description": "Chaqueta médica de varón de Enfermería UTP: blanca con ribetes turquesa, manga corta, cuello V, logo bordado y 4 bolsillos. Tallas XS, S, M, L y XL.",
+      "material": null,
+      "is_featured": false,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797618861800-Gemini_Generated_Image_6ce7111ed9d64177_2_11zon_yV8oYXy0E.webp",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [],
+      "is_set": false
+    },
+    {
+      "id": "62431d45-218f-4494-899d-392eed5f6a0f",
+      "name": "Chaqueta de Nutrición",
+      "category": "Chaqueta",
+      "audience": "Hombre",
+      "university_id": "48b95c78-4a8c-48ad-82f2-f6d0a7cecec0",
+      "career_ids": [
+        "221ad875-7889-4709-9d36-f1b20d0b0ff8",
+        "71024f82-2ec0-4a8a-ad53-10d64d7c50ab"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Chaqueta médica para dama de Nutrición UTP en color crema con detalles marrón oscuro, escote en V y 2 bolsillos. Tallas S, M, L y XL.",
+      "material": null,
+      "is_featured": false,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797617671019-Gemini_Generated_Image_8864cc21e77f9cc6_3_11zon_81CvUB76s.webp",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [],
+      "is_set": false
+    },
+    {
+      "id": "a7e09098-e864-4309-8ca9-4d0b0985db6d",
+      "name": "Chaqueta de Farmacia y Bioquímica",
+      "category": "Chaqueta",
+      "audience": "Mujer",
+      "university_id": "48b95c78-4a8c-48ad-82f2-f6d0a7cecec0",
+      "career_ids": [
+        "225d0610-4f75-4743-bd3f-e1a8b725a9ea"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Chaqueta blanca entallada de dama para Farmacia y Bioquímica UTP, vivos azul acero y 2 bolsillos. Tallas: XS, S, M, L, XL.",
+      "material": null,
+      "is_featured": false,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797617120379-Gemini_Generated_Image_02ea5c8cbac016f9__1__4_11zon_vxC97Ke3g.webp",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [
+        "Bordado personalizado"
+      ],
+      "is_set": false
+    },
+    {
+      "id": "0378bfa4-99b8-440c-b507-3bb8c3157bd5",
+      "name": "Chaqueta de Enfermería",
+      "category": "Chaqueta",
+      "audience": "Mujer",
+      "university_id": "48b95c78-4a8c-48ad-82f2-f6d0a7cecec0",
+      "career_ids": [
+        "db5e89d8-82e6-4dc8-beff-bd230463f0eb"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "XL",
+        "L",
+        "M",
+        "S"
+      ],
+      "description": "Chaqueta médica entallada para dama de Enfermería UTP, blanca con detalles turquesa y 2 bolsillos. Tallas XS, S, M, L y XL.",
+      "material": null,
+      "is_featured": false,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797614382253-Gemini_Generated_Image_4624e73bbf385716_5_11zon_1T_xaV8d8.webp",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [
+        "Bordado personalizado"
+      ],
+      "is_set": false
+    },
+    {
+      "id": "f5b95efa-97b4-4182-8588-6b8742f0ab3a",
+      "name": "Chaqueta de Obstetricia ",
+      "category": "Chaqueta",
+      "audience": "Mujer",
+      "university_id": "48b95c78-4a8c-48ad-82f2-f6d0a7cecec0",
+      "career_ids": [
+        "ceeff29b-461c-4580-91c8-f8710c895680"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Chaqueta de dama Obstetricia UTP blanca con vivos guinda, cuello V y 2 bolsillos. Tallas XS, S, M, L y XL ",
+      "material": null,
+      "is_featured": false,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797613283858-Gemini_Generated_Image_97c61fbb5aa47d74_5_11zon_LdSk676j9.webp",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [],
+      "is_set": false
+    },
+    {
+      "id": "9ab6353b-88d2-4553-85be-f541259d8b18",
+      "name": "Chaqueta de Terapia Física",
+      "category": "Chaqueta",
+      "audience": "Mujer",
+      "university_id": "48b95c78-4a8c-48ad-82f2-f6d0a7cecec0",
+      "career_ids": [
+        "d648257c-2fa4-4b04-a678-3dc0617f2e64"
+      ],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Chaqueta de Terapia Física de la UTP en azul rey con vivos azul marino. Escote en V cruzado, manga corta, cortes princesa y 2 bolsillos frontales.",
+      "material": null,
+      "is_featured": false,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797611838094-Gemini_Generated_Image__4__4_11zon_WwIfe1hOb.webp",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [
+        "Bordado personalizado"
+      ],
+      "is_set": false
+    },
+    {
+      "id": "223da33d-6cb2-4ad0-ba01-367952f23a0b",
+      "name": "Chaqueta Médica",
+      "category": "Chaqueta",
+      "audience": "Hombre",
+      "university_id": "81a155c4-4787-40ad-8163-ab70d2f87253",
+      "career_ids": [],
+      "tags": [
+        "Color único"
+      ],
+      "color_name": "Color único",
+      "color_variants": [],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Chaqueta médica de varón Sipán blanco óptico, cuello V cruzado, 3 bolsillos y costuras de doble aguja. Tallas XS a L. Mundo Medic's Uniformes Médico",
+      "material": null,
+      "is_featured": false,
+      "order_index": 0,
+      "status": "Disponible",
+      "image_url": "https://ik.imagekit.io/vy0hnlrix/mundo-medics/1797555025267-1000527695_JubVO5j5H.jpg",
+      "color_hex_codes": [],
+      "action_text": "Consultar",
+      "care_instructions": null,
+      "customization_options": [
+        "Bordado personalizado"
+      ],
+      "is_set": false
+    }
+  ],
+  "universities": [
+    {
+      "id": "81a155c4-4787-40ad-8163-ab70d2f87253",
+      "name": "Universidad Señor de Sipán",
+      "short_name": "USS",
+      "is_active": true
+    },
+    {
+      "id": "48b95c78-4a8c-48ad-82f2-f6d0a7cecec0",
+      "name": "Universidad Tecnológica del Perú",
+      "short_name": "UTP",
+      "is_active": true
+    },
+    {
+      "id": "467717fa-0595-481c-9b25-8a13b4b79275",
+      "name": "Universidad César Vallejo",
+      "short_name": "UCV",
+      "is_active": true
+    },
+    {
+      "id": "81093ca9-af89-4cd4-a1df-f1eae9afd666",
+      "name": "Universidad Católica Santo Toribio de Mogrovejo",
+      "short_name": "USAT",
+      "is_active": true
+    }
+  ],
+  "careers": [
+    {
+      "id": "8b6a2367-3177-407e-bee9-51d3af7eb1d4",
+      "name": "Psicología",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "221ad875-7889-4709-9d36-f1b20d0b0ff8",
+      "name": "Nutrición y Dietética",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "d648257c-2fa4-4b04-a678-3dc0617f2e64",
+      "name": "Terapia Física",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "89f77871-ed85-4f32-8225-a62dff1e32bf",
+      "name": "Educación Inicial",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "225d0610-4f75-4743-bd3f-e1a8b725a9ea",
+      "name": "Farmacia y Bioquímica",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "352d08f1-9fb1-43bc-a069-86afe6c5b4e6",
+      "name": "Tecnología Médica en Laboratorio Clínico y Anatomía Patológica",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "13146d7b-caa6-493e-99f2-4054a4cd4bdc",
+      "name": "Odontología",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "a08a2861-eb87-4eae-a42a-8ae2b6af1108",
+      "name": "Guardapolvo Industrial",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "db5e89d8-82e6-4dc8-beff-bd230463f0eb",
+      "name": "Enfermería",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "ceeff29b-461c-4580-91c8-f8710c895680",
+      "name": "Obstetricia",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "cca2ef32-49f8-4561-a024-4f66e9033daa",
+      "name": "Educación Primaria",
+      "university_id": null,
+      "is_active": true
+    },
+    {
+      "id": "71024f82-2ec0-4a8a-ad53-10d64d7c50ab",
+      "name": "Nutricion",
+      "university_id": null,
+      "is_active": true
+    }
+  ]
+}

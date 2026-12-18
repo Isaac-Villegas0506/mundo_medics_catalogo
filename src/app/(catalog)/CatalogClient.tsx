@@ -19,7 +19,13 @@ import CatalogFilters, {
   type CatalogSortKey,
   type CatalogViewMode,
 } from '@/components/catalog/CatalogFilters';
-import { sanitizeSearchTerm } from '@/utils/searchTerm';
+import {
+  buildSearchIndex,
+  getSuggestions,
+  searchProducts,
+  type SearchCareer,
+  type SearchUniversity,
+} from '@/utils/search/engine';
 import {
   getFavoritesServerSnapshot,
   getFavoritesSnapshot,
@@ -50,6 +56,10 @@ const LocationModal = dynamic(() => import('@/components/modals/LocationModal'),
 export interface CatalogInitialData {
   settings: Record<string, string>;
   universities: { id: string; name: string; short_name: string | null; logo_url?: string | null }[];
+  /** Carreras globales (id + nombre) para indexar la búsqueda. */
+  careers?: SearchCareer[];
+  /** Todos los productos visibles: corpus del buscador. */
+  searchProducts?: Product[];
   products: Product[];
   totalCount: number;
   activeGender: GenderFilter;
@@ -73,12 +83,18 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   >(initial.universities || []);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResetKey, setSearchResetKey] = useState(0);
+  const [careers] = useState<SearchCareer[]>(initial.careers ?? []);
   /* Fase 14: orden y vista del catálogo (controles de la barra «Ordenar por»). */
   const [sortBy, setSortBy] = useState<CatalogSortKey>('destacados');
   const [viewMode, setViewMode] = useState<CatalogViewMode>('grid');
 
   const [products, setProducts] = useState<Product[]>(initial.products);
   const [totalCount, setTotalCount] = useState(initial.totalCount);
+  /* Corpus completo del buscador (todos los visibles, sin paginar). Se
+     construye una vez en el servidor y se reindexa solo si cambia. */
+  const [corpus] = useState<Product[]>(
+    () => initial.searchProducts ?? initial.products
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   // Fase 1: initialError propaga el fallo SSR al cliente para mostrar Reintentar
@@ -186,13 +202,9 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       if (activeUniversity) {
         query = query.eq('university_id', activeUniversity);
       }
-      const q = sanitizeSearchTerm(searchQuery);
-      if (q) {
-        query = query.or(`name.ilike.%${q}%,category.ilike.%${q}%`);
-      }
       return query.range(from, from + PAGE_SIZE - 1);
     },
-    [activeGender, activeUniversity, searchQuery]
+    [activeGender, activeUniversity]
   );
 
   // Primera página. Se salta la carga inicial: esos datos ya vienen del servidor.
@@ -206,7 +218,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     (async () => {
       setIsLoading(true);
       setLoadError(false);
-      
+
       const { data, count, error } = await fetchProductsPage(0);
       if (cancelled) return;
       if (error) {
@@ -221,24 +233,92 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     return () => { cancelled = true; };
   }, [fetchProductsPage, reloadKey]);
 
+  /* ── Buscador inteligente ─────────────────────────────────────────────
+     El índice se construye UNA vez sobre el corpus completo y solo se
+     reconstruye si cambian los productos, universidades o carreras. La
+     consulta se aplica con debounce para no recalcular en cada pulsación. */
+  const searchIndex = useMemo(
+    () =>
+      buildSearchIndex(
+        corpus,
+        universities as SearchUniversity[],
+        careers
+      ),
+    [corpus, universities, careers]
+  );
+
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  useEffect(() => {
+    const value = searchQuery.trim();
+    const timer = setTimeout(() => setDebouncedQuery(value), value ? 180 : 0);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const isSearching = searchQuery.trim().length > 0;
+
+  /* Resultado de la búsqueda local, ya combinado con los filtros activos
+     (universidad y género). La relevancia manda; el orden manual solo se
+     aplica si el usuario elige A-Z / Z-A. */
+  const searchResult = useMemo(() => {
+    if (!debouncedQuery) return null;
+    const raw = searchProducts(searchIndex, debouncedQuery);
+    const filtered = raw.hits.filter((hit) => {
+      if (activeGender !== 'Todos' && hit.product.audience !== activeGender) return false;
+      if (activeUniversity && hit.product.university_id !== activeUniversity) return false;
+      return true;
+    });
+    return { ...raw, hits: filtered };
+  }, [searchIndex, debouncedQuery, activeGender, activeUniversity]);
+
+  /* Cuántos resultados de búsqueda se muestran (paginación local). El contador
+     se reinicia solo cuando cambia la consulta o un filtro, sin efecto. */
+  const searchKey = `${debouncedQuery}|${activeGender}|${activeUniversity}`;
+  const [visibleState, setVisibleState] = useState({ key: searchKey, count: PAGE_SIZE });
+  const searchVisibleCount =
+    visibleState.key === searchKey ? visibleState.count : PAGE_SIZE;
+  const showMoreSearch = () =>
+    setVisibleState({ key: searchKey, count: searchVisibleCount + PAGE_SIZE });
+
+  const searchProductsList = useMemo(
+    () => (searchResult ? searchResult.hits.map((hit) => hit.product) : []),
+    [searchResult]
+  );
+
+  /* Lista final que pinta la rejilla: resultados de búsqueda o catálogo. */
+  const baseProducts = searchResult ? searchProductsList : products;
+
   /* Fase 14: orden local sobre la página cargada. «Destacados» conserva el
-     orden del servidor (destacados primero, luego order_index y fecha). */
+     orden del servidor (destacados primero, luego order_index y fecha). En
+     búsqueda, «Destacados» conserva el orden de relevancia. */
   const sortedProducts = useMemo(() => {
-    if (sortBy === 'destacados') return products;
+    if (sortBy === 'destacados') return baseProducts;
     const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
-    return [...products].sort((a, b) =>
+    return [...baseProducts].sort((a, b) =>
       sortBy === 'nombre-az'
         ? collator.compare(a.name, b.name)
         : collator.compare(b.name, a.name)
     );
-  }, [products, sortBy]);
+  }, [baseProducts, sortBy]);
 
-  const hasMore = products.length < totalCount;
+  const visibleProducts = searchResult
+    ? sortedProducts.slice(0, searchVisibleCount)
+    : sortedProducts;
+
+  const searchTotal = searchResult ? searchResult.hits.length : 0;
+  const displayTotal = searchResult ? searchTotal : totalCount;
+
+  const hasMore = searchResult
+    ? searchVisibleCount < searchTotal
+    : products.length < totalCount;
 
   const loadMore = async () => {
+    if (searchResult) {
+      showMoreSearch();
+      return;
+    }
     setIsLoadingMore(true);
     const from = products.length;
-    
+
     const { data, error } = await fetchProductsPage(from);
     if (!error && data) {
       setProducts(prev => [...prev, ...(data as Product[])]);
@@ -247,6 +327,10 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     }
     setIsLoadingMore(false);
   };
+
+  /* Corrección sugerida ("¿Quisiste decir…?") cuando el motor reconoce una
+     palabra mal escrita. Es un aviso: nunca reemplaza la búsqueda del usuario. */
+  const searchCorrection = searchResult?.corrected ?? null;
 
   const openProductModal = (product: Product, selection?: ProductCardSelection) => {
     // Fase 1: guardamos el id pedido para cancelar fetches anteriores (race condition)
@@ -283,7 +367,11 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
 
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink antialiased pb-nav dark:bg-zinc-950 dark:text-zinc-100">
-      <TopAppBar key={searchResetKey} onSearch={setSearchQuery} />
+      <TopAppBar
+        key={searchResetKey}
+        onSearch={setSearchQuery}
+        suggestionsFor={(value) => getSuggestions(searchIndex, value, 6)}
+      />
  <UtilityNav settings={settings} onOpenLocation={() => setIsLocationModalOpen(true)} />
 
  <main className="mx-auto max-w-[1200px] px-4 pt-5 md:pt-6">
@@ -303,12 +391,27 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       />
 
         {/* Search result label */}
-        {searchQuery.trim().length > 0 && !isLoading && (
-          <p className="mb-4 text-sm text-ink-muted">
-            {totalCount === 0
-              ? `Sin resultados para "${searchQuery}"`
-              : `${totalCount} resultado${totalCount !== 1 ? 's' : ''} para "${searchQuery}"`}
-          </p>
+        {isSearching && !isLoading && (
+          <div className="mb-4 space-y-1.5">
+            <p className="text-sm text-ink-muted" role="status" aria-live="polite">
+              {displayTotal === 0
+                ? `Sin resultados para "${searchQuery.trim()}"`
+                : `${displayTotal} resultado${displayTotal !== 1 ? 's' : ''} para "${searchQuery.trim()}"`}
+            </p>
+            {searchCorrection && (
+              <p className="text-sm text-ink-secondary">
+                ¿Quisiste decir{' '}
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery(searchCorrection)}
+                  className="font-semibold text-accent underline underline-offset-2 hover:text-accent/80"
+                >
+                  {searchCorrection}
+                </button>
+                ?
+              </p>
+            )}
+          </div>
         )}
 
         {/* Product Grid */}
@@ -338,7 +441,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
                 Reintentar
               </button>
             </div>
-          ) : products.length === 0 ? (
+          ) : visibleProducts.length === 0 ? (
             <div className="mm-in col-span-full w-full py-20 text-center text-ink-muted dark:text-zinc-400">
               <span className="material-symbols-outlined mb-3 block text-[40px] text-line-strong dark:text-zinc-700" aria-hidden="true">
                 search_off
@@ -368,7 +471,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
                   : 'grid grid-cols-2 gap-1.5 md:grid-cols-3 md:gap-2 lg:grid-cols-4'
               }
             >
-              {sortedProducts.map((product, i) => (
+              {visibleProducts.map((product, i) => (
                 <div
                   key={product.id}
                   className={viewMode === 'list' ? 'w-full max-w-[320px] md:max-w-none' : 'min-w-0'}

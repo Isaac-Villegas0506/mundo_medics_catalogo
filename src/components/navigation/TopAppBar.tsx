@@ -1,13 +1,16 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import TopBanner from '@/components/navigation/TopBanner';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { Suggestion } from '@/utils/search/engine';
 
 interface TopAppBarProps {
   onSearch?: (query: string) => void;
+  /** Sugerencias para el texto que se está escribiendo (autocompletado). */
+  suggestionsFor?: (query: string) => Suggestion[];
 }
 
 const NAV_LINKS = [
@@ -16,19 +19,42 @@ const NAV_LINKS = [
   { name: 'Guardados', href: '/favorites' },
 ];
 
+const PLACEHOLDER = 'Busca prendas, carreras, universidades o especialidades...';
+
+const KIND_ICON: Record<Suggestion['kind'], string> = {
+  carrera: 'school',
+  prenda: 'checkroom',
+  universidad: 'account_balance',
+  publico: 'group',
+  color: 'palette',
+  producto: 'search',
+};
+
 /**
  * Cabecera compacta del catálogo.
  *
  * El logotipo es el único elemento de marca: no se duplica con texto ni se
  * reconstruye. En escritorio la búsqueda vive integrada en la barra; en móvil
  * se despliega bajo ella para no robar espacio al catálogo.
+ *
+ * El buscador tiene autocompletado: mientras se escribe muestra sugerencias
+ * (carreras, prendas, universidades, productos reales) navegables con teclado.
  */
-export default function TopAppBar({ onSearch }: TopAppBarProps) {
+export default function TopAppBar({ onSearch, suggestionsFor }: TopAppBarProps) {
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const pathname = usePathname();
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const desktopWrapRef = useRef<HTMLDivElement>(null);
+  const mobileWrapRef = useRef<HTMLDivElement>(null);
+
+  const suggestions = useMemo(() => {
+    if (!suggestionsFor || !searchValue.trim()) return [];
+    return suggestionsFor(searchValue);
+  }, [suggestionsFor, searchValue]);
 
   useEffect(() => {
     return () => {
@@ -36,20 +62,86 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
     };
   }, []);
 
+  /* Cierra el desplegable al pulsar fuera. */
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPointerDown = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (
+        desktopWrapRef.current?.contains(target) ||
+        mobileWrapRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setIsOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+    };
+  }, [isOpen]);
+
   const emitSearch = (value: string) => {
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     searchDebounceRef.current = setTimeout(() => onSearch?.(value), 250);
   };
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(event.target.value);
-    emitSearch(event.target.value);
+    const value = event.target.value;
+    setSearchValue(value);
+    setActiveIndex(-1);
+    setIsOpen(value.trim().length > 0);
+    emitSearch(value);
   };
 
   const clearSearch = () => {
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     setSearchValue('');
+    setIsOpen(false);
+    setActiveIndex(-1);
     onSearch?.('');
+  };
+
+  const applySuggestion = (suggestion: Suggestion) => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    setSearchValue(suggestion.query);
+    setIsOpen(false);
+    setActiveIndex(-1);
+    onSearch?.(suggestion.query);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') {
+      if (isOpen) {
+        setIsOpen(false);
+        setActiveIndex(-1);
+      } else if (isSearchVisible) {
+        closeMobileSearch();
+      }
+      return;
+    }
+    if (!suggestions.length) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setIsOpen(true);
+      setActiveIndex((i) => (i + 1) % suggestions.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setIsOpen(true);
+      setActiveIndex((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+    } else if (event.key === 'Enter') {
+      if (isOpen && activeIndex >= 0 && suggestions[activeIndex]) {
+        event.preventDefault();
+        applySuggestion(suggestions[activeIndex]);
+      } else {
+        setIsOpen(false);
+        if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+        onSearch?.(searchValue);
+      }
+    }
   };
 
   const closeMobileSearch = () => {
@@ -64,6 +156,45 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
+
+  const renderSuggestions = (idPrefix: string) => {
+    if (!isOpen || suggestions.length === 0) return null;
+    return (
+      <ul
+        id={`${idPrefix}-suggestions`}
+        role="listbox"
+        aria-label="Sugerencias de búsqueda"
+        className="absolute left-0 right-0 top-[calc(100%+6px)] z-[60] max-h-[320px] overflow-y-auto rounded-xl border border-line bg-surface py-1.5 shadow-[0_14px_36px_rgba(16,36,77,0.14)] dark:border-white/10 dark:bg-zinc-900"
+      >
+        {suggestions.map((suggestion, index) => (
+          <li key={`${suggestion.kind}:${suggestion.label}`} role="presentation">
+            <button
+              type="button"
+              role="option"
+              aria-selected={index === activeIndex}
+              onMouseEnter={() => setActiveIndex(index)}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => applySuggestion(suggestion)}
+              className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors ${
+                index === activeIndex
+                  ? 'bg-accent-soft text-ink dark:bg-zinc-800 dark:text-zinc-100'
+                  : 'text-ink-secondary hover:bg-surface-subtle dark:text-zinc-300 dark:hover:bg-zinc-800'
+              }`}
+            >
+              <span
+                className="material-symbols-outlined text-[17px] text-ink-muted"
+                style={{ fontVariationSettings: "'wght' 300" }}
+                aria-hidden="true"
+              >
+                {KIND_ICON[suggestion.kind]}
+              </span>
+              <span className="min-w-0 flex-1 truncate">{suggestion.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
+  };
 
   return (
     <>
@@ -128,7 +259,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
         <div className="flex items-center justify-end">
           {onSearch && (
             <>
-              <div className="relative hidden w-[228px] items-center md:flex">
+              <div ref={desktopWrapRef} className="relative hidden w-[228px] items-center md:flex lg:w-[300px]">
                 <span
                   className="material-symbols-outlined pointer-events-none absolute left-3.5 text-[17px] text-ink-muted"
                   style={{ fontVariationSettings: "'wght' 300" }}
@@ -144,8 +275,14 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
                   type="search"
                   value={searchValue}
                   onChange={handleSearchChange}
-                  placeholder="Buscar prendas…"
+                  onFocus={() => searchValue.trim() && setIsOpen(true)}
+                  onKeyDown={handleKeyDown}
+                  placeholder={PLACEHOLDER}
                   autoComplete="off"
+                  role="combobox"
+                  aria-expanded={isOpen && suggestions.length > 0}
+                  aria-controls="catalog-search-desktop-suggestions"
+                  aria-autocomplete="list"
                   className="h-10 w-full rounded-xl border border-line bg-surface pl-10 pr-9 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted hover:border-line-strong focus:border-ink-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] [&::-webkit-search-cancel-button]:appearance-none"
                 />
                 {searchValue && (
@@ -158,6 +295,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
                     <span className="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
                   </button>
                 )}
+                {renderSuggestions('catalog-search-desktop')}
               </div>
 
               <button
@@ -185,7 +323,7 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
 
       {onSearch && isSearchVisible && (
         <div id="catalog-search-mobile" className="mm-in border-t border-line/70 px-4 pb-3 pt-2.5 md:hidden">
-          <div className="relative flex items-center">
+          <div ref={mobileWrapRef} className="relative flex items-center">
             <span
               className="material-symbols-outlined pointer-events-none absolute left-3.5 text-[18px] text-ink-muted"
               style={{ fontVariationSettings: "'wght' 300" }}
@@ -202,14 +340,28 @@ export default function TopAppBar({ onSearch }: TopAppBarProps) {
               type="search"
               value={searchValue}
               onChange={handleSearchChange}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') closeMobileSearch();
-              }}
-              placeholder="Buscar prendas, colores, categorías…"
+              onFocus={() => searchValue.trim() && setIsOpen(true)}
+              onKeyDown={handleKeyDown}
+              placeholder={PLACEHOLDER}
               autoComplete="off"
               enterKeyHint="search"
-              className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-ink-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] [&::-webkit-search-cancel-button]:appearance-none"
+              role="combobox"
+              aria-expanded={isOpen && suggestions.length > 0}
+              aria-controls="catalog-search-mobile-suggestions"
+              aria-autocomplete="list"
+              className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-10 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-ink-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2460DB] [&::-webkit-search-cancel-button]:appearance-none"
             />
+            {searchValue && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-1.5 flex size-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+              </button>
+            )}
+            {renderSuggestions('catalog-search-mobile')}
           </div>
         </div>
       )}

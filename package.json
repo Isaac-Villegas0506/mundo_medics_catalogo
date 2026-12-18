@@ -11,7 +11,9 @@
     "icons": "node scripts/sync-icons.mjs",
     "icons:check": "node scripts/check-icons.mjs",
     "icons:fix": "node scripts/check-icons.mjs --fix",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:search": "tsx --test tests/search.test.ts",
+    "search:fixture": "node scripts/capture-search-fixture.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -31,6 +33,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "browserslist": [
