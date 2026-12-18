@@ -10,6 +10,7 @@ import {
   isSingleColorProduct,
   SINGLE_COLOR_TAG,
 } from '@/utils/productColor';
+import { sortSizes } from '@/utils/catalogConstants';
 
 /** Selección hecha en la tarjeta que se conserva al abrir la ficha. */
 export interface ProductCardSelection {
@@ -71,7 +72,7 @@ function CatalogProductCard({
   /* El público objetivo ya no se pinta como etiqueta en la tarjeta: la foto
      de la modelo lo muestra. Se conserva el filtro por género en el catálogo. */
 
-  const sizes = product.sizes || [];
+  const sizes = sortSizes(product.sizes);
   const shownSizes = sizes.slice(0, MAX_SIZES);
   const extraSizes = sizes.length - shownSizes.length;
   const shownColors = variants.slice(0, MAX_COLORS);
@@ -409,7 +410,7 @@ function CompactProductCard({
                 aria-label="Tallas disponibles"
                 className="inline-flex h-6 min-w-0 items-stretch divide-x divide-line/80 overflow-hidden rounded-md border border-line/90 bg-surface text-[10px] font-medium leading-none text-ink-muted dark:divide-white/10 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400"
               >
-                {product.sizes.slice(0, 2).map((size, idx) => (
+                {sortSizes(product.sizes).slice(0, 2).map((size, idx) => (
                   <span key={idx} className="flex items-center px-1.5">
                     {size}
                   </span>

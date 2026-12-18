@@ -389,9 +389,11 @@ export default function AdminCategoriesPage() {
                   )}
                 </div>
               </div>
-              <p className="mb-4 text-[10px] text-[#7B879B]">
-                Se usa en la tarjeta de Categorías. Si no subes una, se muestra la imagen
-                del producto portada y, si tampoco hay, la imagen por defecto.
+              <p className="mb-4 text-[10px] leading-relaxed text-[#7B879B]">
+                Se usa en la tarjeta de Categorías. Sube una foto <strong>cuadrada de 600×600 px</strong>
+                {' '}(mínimo 400×400), con la prenda o la modelo centrada y margen alrededor: la
+                tarjeta la recorta en círculo. Si no subes una, se muestra la imagen del producto
+                portada y, si tampoco hay, la imagen por defecto.
               </p>
             </div>
 

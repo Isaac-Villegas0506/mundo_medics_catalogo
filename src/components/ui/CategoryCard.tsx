@@ -67,7 +67,7 @@ export default function CategoryCard({ category, href, index }: CategoryCardProp
             preload={index < 2}
             fetchPriority={index === 0 ? 'high' : 'auto'}
             loading={index < 6 ? 'eager' : 'lazy'}
-            className="object-contain transition-transform duration-300 [@media(hover:hover)]:group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-300 [@media(hover:hover)]:group-hover:scale-[1.04]"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">

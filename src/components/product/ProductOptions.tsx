@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { isLightHex } from '@/utils/productColor';
+import { sortSizes } from '@/utils/catalogConstants';
 import type { ColorVariant } from '@/utils/productColor';
 
 interface ProductOptionsProps {
@@ -173,7 +174,7 @@ export default function ProductOptions({
           </div>
 
           <div className={`flex flex-wrap ${isModal ? 'gap-2' : 'gap-2.5'}`}>
-            {sizes.map((s) => (
+            {sortSizes(sizes).map((s) => (
               <button
                 key={s}
                 type="button"

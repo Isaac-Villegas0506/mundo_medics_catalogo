@@ -13,6 +13,16 @@ export const CARD_FIELDS =
 export const PAGE_SIZE = 16;
 
 /**
+ * Tamaño estándar de las fotos de categoría (cuadradas).
+ *
+ * La tarjeta de Categorías pinta la foto en un círculo de ~150 px (móvil) a
+ * ~175 px (escritorio). A 600×600 se ve nítida en pantallas retina y sobra
+ * resolución en escritorio. El administrador debe subir las fotos cuadradas
+ * con el sujeto centrado.
+ */
+export const CATEGORY_IMAGE_SIZE = 600;
+
+/**
  * Estados que se ocultan del catálogo público.
  * Nota: el filtrado principal se hace a nivel RLS en Supabase (migration 008).
  * Este filtro actúa como defensa en profundidad en el cliente.
@@ -50,6 +60,30 @@ export function sanitizeGenderFilter(raw?: string | null): GenderFilter {
 /** Tallas admitidas por el catálogo (coinciden con la columna `sizes`). */
 export const SIZE_FILTERS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] as const;
 export type SizeFilter = (typeof SIZE_FILTERS)[number];
+
+/**
+ * Orden canónico de las tallas para mostrarlas siempre de menor a mayor.
+ *
+ * La base guarda el arreglo `sizes` en el orden en que se marcaron en el
+ * panel, así que un producto puede traer `["S","M","XS","XL","L"]`. Aquí se
+ * reordena por la escala conocida y las tallas raras (p. ej. «Única») van al
+ * final, ordenadas alfabéticamente.
+ */
+const SIZE_ORDER: readonly string[] = [...SIZE_FILTERS, 'ÚNICA', 'UNICA'];
+
+export function sortSizes(sizes?: string[] | null): string[] {
+  if (!sizes || sizes.length === 0) return [];
+  const rank = (size: string) => {
+    const normalized = size.trim().toUpperCase();
+    const index = SIZE_ORDER.indexOf(normalized);
+    return index === -1 ? SIZE_ORDER.length : index;
+  };
+  return [...sizes].sort((a, b) => {
+    const diff = rank(a) - rank(b);
+    if (diff !== 0) return diff;
+    return a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true });
+  });
+}
 
 /** Normaliza ?sizes=S,L y descarta valores ajenos al catálogo. */
 export function sanitizeSizeFilters(raw?: string | string[] | null): SizeFilter[] {

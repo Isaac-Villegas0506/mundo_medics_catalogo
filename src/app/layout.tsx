@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import PageViewTracker from "@/components/PageViewTracker";
@@ -134,6 +135,10 @@ export default function RootLayout({
             que no existe en local: montarlo siempre provocaba un 404 y un error
             de MIME type en la consola. Vercel define VERCEL=1 automáticamente. */}
         {process.env.VERCEL === '1' && <Analytics />}
+        {/* Vercel Speed Insights (Core Web Vitals: LCP, INP, CLS).
+            Igual que Analytics, sólo en Vercel: el script vive en
+            /_vercel/speed-insights/ y en local daría 404. */}
+        {process.env.VERCEL === '1' && <SpeedInsights />}
       </body>
     </html>
   );

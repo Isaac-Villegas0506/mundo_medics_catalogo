@@ -7,7 +7,7 @@
  * panel de filtros sin repetir reglas.
  */
 import type { Product } from '@/types/product';
-import { GENDER_FILTERS, SIZE_FILTERS, type GenderFilter } from '@/utils/catalogConstants';
+import { GENDER_FILTERS, SIZE_FILTERS, sortSizes, type GenderFilter } from '@/utils/catalogConstants';
 import { normalizeColorVariants } from '@/utils/productColor';
 
 export type PersonalizationFilter = 'todos' | 'con-logotipo' | 'sin-logotipo';
@@ -146,9 +146,11 @@ export function buildCategoryFacets(
   }
 
   const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
-  const extraSizes = [...presentSizes]
-    .filter((size) => !(SIZE_FILTERS as readonly string[]).includes(size))
-    .sort((a, b) => collator.compare(a, b));
+  /* Tallas en orden canónico: XS, S, M, L, XL, XXL y las raras al final. */
+  const sortedSizes = sortSizes([...presentSizes]);
+  const extraSizes = sortedSizes.filter(
+    (size) => !(SIZE_FILTERS as readonly string[]).includes(size)
+  );
 
   const personalizations: CategoryFilterFacets['personalizations'] = [];
   if (withCustomization) {
@@ -174,7 +176,7 @@ export function buildCategoryFacets(
 
   return {
     genders,
-    sizes: [...SIZE_FILTERS.filter((size) => presentSizes.has(size)), ...extraSizes],
+    sizes: sortedSizes,
     universities: universities.filter((university) => presentUniversityIds.has(university.id)),
     careers: groupedCareers,
     personalizations,

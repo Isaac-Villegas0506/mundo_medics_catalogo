@@ -18,6 +18,7 @@ import ProductClassificationSection from '@/components/admin/product-editor/Prod
 import ProductSidebarSection from '@/components/admin/product-editor/ProductSidebarSection';
 import { useEmbroideryPrice } from '@/hooks/useEmbroideryPrice';
 import { SINGLE_COLOR_TAG } from '@/utils/productColor';
+import { sortSizes } from '@/utils/catalogConstants';
 import type {
   AdminCategoryOption,
   AdminProductSummary,
@@ -435,6 +436,9 @@ export default function ProductEditorPage() {
 
     const payload = {
       ...formData,
+      /* Las tallas se guardan siempre en orden canónico (XS, S, M, L, XL…)
+         para que no aparezcan desordenadas en la tarjeta ni en el modal. */
+      sizes: sortSizes(formData.sizes),
       tags: etiquetasLimpias,
       gallery: galeriaLimpia,
       color_name: nombreColor,
