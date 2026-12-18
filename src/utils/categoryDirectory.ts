@@ -14,7 +14,10 @@
 export interface CategoryDirectoryDbItem {
   id: string;
   name: string;
+  /** Foto propia de la categoría (la sube el administrador). */
   image_url?: string | null;
+  /** Imagen del producto elegido como portada en el panel. */
+  featured_image_url?: string | null;
 }
 
 export interface CategoryDirectoryEntry {
@@ -138,21 +141,31 @@ function slugifyCategoryName(name: string): string {
 export function buildCategoryDirectory(
   dbCategories: CategoryDirectoryDbItem[]
 ): CategoryDirectoryEntry[] {
-  const entries = PRIMARY_CATEGORY_ENTRIES.map((entry) => ({ ...entry }));
-  const usedSlugs = new Set(entries.map((entry) => entry.slug));
-  const usedDbIds = new Set<string>();
-
-  for (const entry of entries) {
-    const aliases = new Set(entry.aliases.map(normalizeCategoryName));
-    for (const category of dbCategories) {
-      if (aliases.has(normalizeCategoryName(category.name))) {
-        usedDbIds.add(category.id);
-      }
-    }
-  }
+  /* Solo se muestran las categorías que EXISTEN en la base. Los accesos
+     principales sirven para darles nombre, título, alias e imagen bonitos,
+     pero una categoría sin fila en `categories` no se pinta: antes el
+     directorio enseñaba diez tarjetas fijas aunque solo hubiera cuatro
+     categorías reales. */
+  const entries: CategoryDirectoryEntry[] = [];
+  const usedSlugs = new Set<string>();
 
   for (const category of dbCategories) {
-    if (usedDbIds.has(category.id)) continue;
+    const normalized = normalizeCategoryName(category.name);
+    const primary = PRIMARY_CATEGORY_ENTRIES.find((entry) =>
+      entry.aliases.some((alias) => normalizeCategoryName(alias) === normalized)
+    );
+
+    /* Prioridad de la portada: la foto que subió el administrador, luego la
+       imagen del producto que eligió como portada y, solo si no hay ninguna,
+       la imagen estática del directorio. */
+    const adminImage = category.image_url || category.featured_image_url || null;
+
+    if (primary) {
+      if (usedSlugs.has(primary.slug)) continue;
+      usedSlugs.add(primary.slug);
+      entries.push({ ...primary, imageUrl: adminImage ?? primary.imageUrl ?? null });
+      continue;
+    }
 
     const baseSlug = slugifyCategoryName(category.name);
     let slug = baseSlug;
@@ -168,7 +181,7 @@ export function buildCategoryDirectory(
       name: category.name,
       title: category.name,
       aliases: [category.name],
-      imageUrl: category.image_url ?? null,
+      imageUrl: adminImage,
       isPrimary: false,
     });
   }

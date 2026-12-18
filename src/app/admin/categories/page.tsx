@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { supabase } from '@/utils/supabase/client';
 import { revalidateCatalog } from '@/app/admin/actions';
+import { uploadToImageKit } from '@/utils/imageUploadClient';
+import { validateImageFile } from '@/utils/imageUpload';
 import AdminDialog from '@/components/admin/AdminDialog';
 import { AdminPageHeader } from '@/components/admin/ui';
 
@@ -12,6 +14,8 @@ interface AdminCategory {
   name: string;
   icon?: string | null;
   featured_product_id?: string | null;
+  /** Foto propia de la categoría (opcional). */
+  image_url?: string | null;
   order_index?: number;
 }
 
@@ -45,8 +49,9 @@ export default function AdminCategoriesPage() {
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [productSearch, setProductSearch] = useState('');
+  const [uploadingImage, setUploadingImage] = useState(false);
 
-  const [formData, setFormData] = useState({ name: '', featured_product_id: '' });
+  const [formData, setFormData] = useState({ name: '', featured_product_id: '', image_url: '' });
 
   useEffect(() => {
     let cancelled = false;
@@ -111,9 +116,19 @@ export default function AdminCategoriesPage() {
       // Se conservan explícitamente para que el upsert no los anule.
       icon: cat.icon ?? null,
       featured_product_id: cat.featured_product_id ?? null,
+      image_url: cat.image_url ?? null,
     }));
 
-    const { error } = await supabase.from('categories').upsert(updates);
+    let { error } = await supabase.from('categories').upsert(updates);
+
+    /* Reintento sin `image_url` si la migración 014 todavía no está aplicada. */
+    if (error && /image_url/i.test(error.message || '')) {
+      const sinFoto = updates.map(({ image_url: _omit, ...rest }) => {
+        void _omit;
+        return rest;
+      });
+      ({ error } = await supabase.from('categories').upsert(sinFoto));
+    }
 
     if (error) {
       console.error('Error al reordenar categorías:', error);
@@ -141,9 +156,15 @@ export default function AdminCategoriesPage() {
     setFormError(null);
     setSaving(true);
 
-    const payload: { name: string; featured_product_id: string | null; order_index?: number } = {
+    const payload: {
+      name: string;
+      featured_product_id: string | null;
+      image_url: string | null;
+      order_index?: number;
+    } = {
       name: formData.name.trim(),
       featured_product_id: formData.featured_product_id || null,
+      image_url: formData.image_url || null,
     };
 
     if (editingId) {
@@ -155,24 +176,48 @@ export default function AdminCategoriesPage() {
       });
       if (error) {
         // Si la RPC aún no está aplicada, caemos en el update directo como fallback
-        const { error: directError } = await supabase
-          .from('categories')
-          .update(payload)
-          .eq('id', editingId);
-        if (directError) {
-          console.error('Error al actualizar categoría:', directError);
-          setResultDialog({ variant: 'error', title: 'No se pudo actualizar', body: 'Revisa tu conexión e inténtalo de nuevo.' });
-          setSaving(false);
-          return;
-        }
-        // Advertir que faltó la cascada
         console.warn('[categories] RPC rename_category no disponible; products.category no se actualizó en cascada');
       }
+
+      /* La RPC solo renombra: la portada (producto o foto) se guarda aparte.
+         Antes, cuando la RPC funcionaba, el `update` de abajo se saltaba y
+         `featured_product_id`/`image_url` nunca se persistían. */
+      let { error: updateError } = await supabase
+        .from('categories')
+        .update(payload)
+        .eq('id', editingId);
+
+      /* Reintento sin `image_url` si la migración 014 todavía no está aplicada. */
+      if (updateError && /image_url/i.test(updateError.message || '')) {
+        const { image_url: _omit, ...sinFoto } = payload;
+        void _omit;
+        ({ error: updateError } = await supabase
+          .from('categories')
+          .update(sinFoto)
+          .eq('id', editingId));
+      }
+
+      if (updateError) {
+        console.error('Error al actualizar categoría:', updateError);
+        setResultDialog({ variant: 'error', title: 'No se pudo actualizar', body: 'Revisa tu conexión e inténtalo de nuevo.' });
+        setSaving(false);
+        return;
+      }
+
       setCategories(categories.map(c => c.id === editingId ? { ...c, ...payload } : c));
       setEditingId(null);
     } else {
       payload.order_index = categories.length;
-      const { data, error } = await supabase.from('categories').insert([payload]).select();
+      let { data, error } = await supabase.from('categories').insert([payload]).select();
+
+      /* Si la migración 014 aún no se aplicó, la columna `image_url` no existe:
+         se reintenta sin ella para que crear una categoría no se rompa. */
+      if (error && /image_url/i.test(error.message || '')) {
+        const { image_url: _omit, ...sinFoto } = payload;
+        void _omit;
+        ({ data, error } = await supabase.from('categories').insert([sinFoto]).select());
+      }
+
       if (error || !data?.[0]) {
         console.error('Error al crear categoría:', error);
         setResultDialog({ variant: 'error', title: 'No se pudo crear', body: 'Revisa tu conexión e inténtalo de nuevo.' });
@@ -192,20 +237,43 @@ export default function AdminCategoriesPage() {
       body: 'Los cambios ya se ven en el catálogo público.',
     });
 
-    setFormData({ name: '', featured_product_id: '' });
+    setFormData({ name: '', featured_product_id: '', image_url: '' });
     setProductSearch('');
     setSaving(false);
   };
 
   const startEdit = (cat: AdminCategory) => {
     setEditingId(cat.id);
-    setFormData({ name: cat.name, featured_product_id: cat.featured_product_id || '' });
+    setFormData({
+      name: cat.name,
+      featured_product_id: cat.featured_product_id || '',
+      image_url: cat.image_url || '',
+    });
   };
 
   const cancelEdit = () => {
     setEditingId(null);
-    setFormData({ name: '', featured_product_id: '' });
+    setFormData({ name: '', featured_product_id: '', image_url: '' });
     setProductSearch('');
+  };
+
+  /** Sube la foto propia de la categoría (la que se verá en el directorio). */
+  const uploadCategoryImage = async (file: File) => {
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setFormError(validationError);
+      return;
+    }
+    setUploadingImage(true);
+    setFormError(null);
+    try {
+      const url = await uploadToImageKit(file);
+      setFormData((prev) => ({ ...prev, image_url: url }));
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'No se pudo subir la imagen.');
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const deleteCategory = async (id: string) => {
@@ -282,6 +350,49 @@ export default function AdminCategoriesPage() {
                 className="mm-input"
                 placeholder="Ej. Accesorios"
               />
+            </div>
+
+            <div className="w-full">
+              <label className="mm-label">Foto de portada (opcional)</label>
+              <div className="mb-2 flex items-center gap-3">
+                <div className="relative flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E5EAF5] bg-[#E5EAF5]">
+                  {formData.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={formData.image_url} alt="Foto de portada" className="size-full object-cover" />
+                  ) : (
+                    <span className="material-symbols-outlined text-[20px] text-[#AAB3C2]">image</span>
+                  )}
+                </div>
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                  <label className="cursor-pointer rounded-lg bg-[#F0F4FC] px-3 py-1.5 text-xs font-semibold text-[#465775] transition-colors hover:bg-[#E8ECF4]">
+                    {uploadingImage ? 'Subiendo…' : formData.image_url ? 'Cambiar foto' : 'Subir foto'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={uploadingImage}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void uploadCategoryImage(f);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  {formData.image_url && (
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, image_url: '' })}
+                      className="rounded-lg px-2 py-1.5 text-xs font-semibold text-[#DC4B55] transition-colors hover:bg-[#FDF2F3]"
+                    >
+                      Quitar
+                    </button>
+                  )}
+                </div>
+              </div>
+              <p className="mb-4 text-[10px] text-[#7B879B]">
+                Se usa en la tarjeta de Categorías. Si no subes una, se muestra la imagen
+                del producto portada y, si tampoco hay, la imagen por defecto.
+              </p>
             </div>
 
             <div className="w-full">
@@ -487,11 +598,15 @@ export default function AdminCategoriesPage() {
                         <div className="w-6 shrink-0" />
                       )}
 
-                      {/* Imagen destacada */}
+                      {/* Imagen destacada: foto propia o la del producto portada */}
                       <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E5EAF5] bg-[#E5EAF5] md:size-11">
-                        {prod?.image_url ? (
+                        {cat.image_url || prod?.image_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={prod.image_url} alt={cat.name} className="size-full object-cover" />
+                          <img
+                            src={cat.image_url || prod?.image_url || ''}
+                            alt={cat.name}
+                            className="size-full object-cover"
+                          />
                         ) : (
                           <span className="material-symbols-outlined text-[16px] text-[#AAB3C2]">image</span>
                         )}
@@ -502,7 +617,11 @@ export default function AdminCategoriesPage() {
                           {cat.name}
                         </p>
                         <p className="truncate text-[11px] text-[#7B879B]">
-                          {prod ? prod.name : 'Sin producto destacado'}
+                          {cat.image_url
+                            ? 'Foto propia'
+                            : prod
+                              ? prod.name
+                              : 'Sin producto destacado'}
                         </p>
                       </div>
                     </div>

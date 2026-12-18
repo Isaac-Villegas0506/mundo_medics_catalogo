@@ -48,40 +48,70 @@ export const getCachedCategoriesWithImages = unstable_cache(
       name: string;
       icon: string | null;
       featured_product_id: string | null;
+      /** Foto propia de la categoría (la sube el administrador). */
       image_url: string | null;
+      /** Imagen del producto elegido como portada (respaldo). */
+      featured_image_url: string | null;
     }[]
   > => {
     const supabase = createPublicClient();
-    const { data: categories, error } = await supabase
+    /* `image_url` puede no existir todavía si la migración 014 no se aplicó:
+       se intenta con ella y, si falla, se consulta sin esa columna para que la
+       tienda nunca se rompa por una migración pendiente. */
+    type CategoryRow = {
+      id: string;
+      name: string;
+      icon: string | null;
+      featured_product_id: string | null;
+      image_url?: string | null;
+    };
+    const baseSelect = 'id, name, icon, featured_product_id';
+    let categories: CategoryRow[] | null = null;
+
+    const withImage = await supabase
       .from('categories')
-      .select('id, name, icon, featured_product_id')
+      .select(`${baseSelect}, image_url`)
       .order('order_index', { ascending: true });
 
-    if (error) {
-      throw new Error(`categories-with-images query failed: ${error.message}`);
+    if (withImage.error) {
+      const fallback = await supabase
+        .from('categories')
+        .select(baseSelect)
+        .order('order_index', { ascending: true });
+      if (fallback.error) {
+        throw new Error(`categories-with-images query failed: ${fallback.error.message}`);
+      }
+      categories = (fallback.data as unknown as CategoryRow[] | null) ?? null;
+    } else {
+      categories = (withImage.data as unknown as CategoryRow[] | null) ?? null;
     }
+
     if (!categories || categories.length === 0) return [];
 
     const featuredIds = categories
       .map((c) => c.featured_product_id)
       .filter((id): id is string => Boolean(id));
 
-    if (featuredIds.length === 0) {
-      return categories.map((c) => ({ ...c, image_url: null }));
+    let imageById = new Map<string, string | null>();
+    if (featuredIds.length > 0) {
+      // Solo productos no ocultos como imagen de portada de categoría.
+      const { data: products } = await supabase
+        .from('products')
+        .select('id, image_url')
+        .in('id', featuredIds)
+        .neq('status', 'Oculto');
+      imageById = new Map((products || []).map((p) => [p.id, p.image_url]));
     }
 
-    // Solo productos no ocultos como imagen de portada de categoría.
-    const { data: products } = await supabase
-      .from('products')
-      .select('id, image_url')
-      .in('id', featuredIds)
-      .neq('status', 'Oculto');
-
-    const imageById = new Map((products || []).map((p) => [p.id, p.image_url]));
-
     return categories.map((c) => ({
-      ...c,
-      image_url: c.featured_product_id ? (imageById.get(c.featured_product_id) ?? null) : null,
+      id: c.id,
+      name: c.name,
+      icon: c.icon,
+      featured_product_id: c.featured_product_id,
+      image_url: c.image_url ?? null,
+      featured_image_url: c.featured_product_id
+        ? (imageById.get(c.featured_product_id) ?? null)
+        : null,
     }));
   },
   ['catalog-categories-with-images'],
