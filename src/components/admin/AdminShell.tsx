@@ -80,8 +80,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             <Image
               src="/logo-mundo-medics.webp"
               alt="Mundo Medics"
-              width={1934}
-              height={605}
+              width={800}
+              height={297}
               className="h-9 w-auto object-contain"
             />
           </Link>
@@ -152,8 +152,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 <Image
                   src="/logo-mundo-medics.webp"
                   alt="Mundo Medics"
-                  width={1934}
-                  height={605}
+                  width={800}
+                  height={297}
                   className="h-7 w-auto object-contain"
                 />
               </Link>

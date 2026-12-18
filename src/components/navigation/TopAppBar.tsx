@@ -235,8 +235,8 @@ export default function TopAppBar({ onSearch, suggestionsFor }: TopAppBarProps) 
             <Image
               src="/logo-mundo-medics.webp"
               alt="Mundo Medics"
-              width={1934}
-              height={605}
+              width={800}
+              height={297}
               sizes="(max-width: 768px) 180px, 210px"
               quality={90}
               preload
@@ -246,8 +246,8 @@ export default function TopAppBar({ onSearch, suggestionsFor }: TopAppBarProps) 
           <Image
             src="/logo-mundo-medics.webp"
             alt=""
-            width={1934}
-            height={605}
+            width={800}
+            height={297}
             sizes="(max-width: 768px) 180px, 210px"
             quality={90}
             preload
