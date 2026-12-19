@@ -43,6 +43,7 @@ interface ProductRow {
   color_variants: { hex: string; name: string; image?: string }[] | null;
   is_featured: boolean | null;
   order_index: number | null;
+  created_at?: string | null;
 }
 
 const STATUS_META: Record<string, { bg: string; text: string; dot: string }> = {
@@ -52,12 +53,29 @@ const STATUS_META: Record<string, { bg: string; text: string; dot: string }> = {
   Próximamente: { bg: 'bg-[#FFF8E6]', text: 'text-[#B07A1E]', dot: 'bg-[#D99A26]' },
 };
 
+/** Estados posibles del producto (el filtro cubre los cuatro). */
+const STATUS_FILTERS = ['Todos', 'Disponible', 'Agotado', 'Próximamente', 'Oculto'] as const;
+
+/** Ordenamientos disponibles en el panel. */
+type SortKey = 'recientes' | 'nombre-az' | 'nombre-za' | 'estado' | 'categoria';
+const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: 'recientes', label: 'Más recientes' },
+  { key: 'nombre-az', label: 'Nombre (A–Z)' },
+  { key: 'nombre-za', label: 'Nombre (Z–A)' },
+  { key: 'estado', label: 'Estado' },
+  { key: 'categoria', label: 'Categoría' },
+];
+
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('Todos');
+  const [categoryFilter, setCategoryFilter] = useState<string>('Todas');
+  const [universityFilter, setUniversityFilter] = useState<string>('Todas');
+  const [sortBy, setSortBy] = useState<SortKey>('recientes');
+  const [universities, setUniversities] = useState<{ id: string; short_name: string | null; name: string }[]>([]);
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<ProductRow | null>(null);
@@ -71,9 +89,19 @@ export default function AdminProductsPage() {
     return supabase
       .from('products')
       .select(
-        'id, name, internal_code, category, status, image_url, tags, sizes, color_name, description, material, audience, university_id, career_ids, color_variants, is_featured, order_index'
+        'id, name, internal_code, category, status, image_url, tags, sizes, color_name, description, material, audience, university_id, career_ids, color_variants, is_featured, order_index, created_at'
       )
       .order('created_at', { ascending: false });
+  };
+
+  /* Universidades para el filtro y para mostrar el nombre corto (UTP, USS…)
+     junto a cada producto. */
+  const loadUniversities = async () => {
+    const { data } = await supabase
+      .from('universities')
+      .select('id, short_name, name')
+      .order('order_index', { ascending: true });
+    if (data) setUniversities(data as { id: string; short_name: string | null; name: string }[]);
   };
 
   const fetchProducts = async () => {
@@ -103,6 +131,7 @@ export default function AdminProductsPage() {
       }
       setLoading(false);
     })();
+    void loadUniversities();
     return () => {
       cancelled = true;
     };
@@ -121,17 +150,82 @@ export default function AdminProductsPage() {
      errores de tipeo, tildes y sinónimos, igual que el buscador del catálogo. */
   const visible = useMemo(() => {
     const q = search.trim();
-    const byStatus = products.filter(
-      (p) => statusFilter === 'Todos' || (p.status || 'Disponible') === statusFilter
-    );
-    if (!q) return byStatus;
 
-    const allowed = new Set(byStatus.map((p) => p.id));
-    return searchProducts(searchIndex, q)
-      .hits.filter((hit) => allowed.has(hit.product.id))
-      .map((hit) => products.find((p) => p.id === hit.product.id))
-      .filter((p): p is ProductRow => Boolean(p));
-  }, [products, search, statusFilter, searchIndex]);
+    /* 1. Filtros: estado, categoría y universidad. */
+    const byFilters = products.filter((p) => {
+      if (statusFilter !== 'Todos' && (p.status || 'Disponible') !== statusFilter) return false;
+      if (categoryFilter !== 'Todas' && (p.category || '') !== categoryFilter) return false;
+      if (universityFilter !== 'Todas') {
+        if (universityFilter === 'Sin universidad') {
+          if (p.university_id) return false;
+        } else if (p.university_id !== universityFilter) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    /* 2. Búsqueda inteligente sobre los productos que pasaron los filtros. */
+    let list = byFilters;
+    if (q) {
+      const allowed = new Set(byFilters.map((p) => p.id));
+      list = searchProducts(searchIndex, q)
+        .hits.filter((hit) => allowed.has(hit.product.id))
+        .map((hit) => products.find((p) => p.id === hit.product.id))
+        .filter((p): p is ProductRow => Boolean(p));
+    }
+
+    /* 3. Orden. En búsqueda se respeta la relevancia salvo que el usuario
+       elija un orden explícito distinto de «Más recientes». */
+    if (q && sortBy === 'recientes') return list;
+
+    const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+    const sorted = [...list];
+    switch (sortBy) {
+      case 'nombre-az':
+        sorted.sort((a, b) => collator.compare(a.name, b.name));
+        break;
+      case 'nombre-za':
+        sorted.sort((a, b) => collator.compare(b.name, a.name));
+        break;
+      case 'estado':
+        sorted.sort((a, b) => (a.status || 'Disponible').localeCompare(b.status || 'Disponible'));
+        break;
+      case 'categoria':
+        sorted.sort((a, b) => collator.compare(a.category || '', b.category || ''));
+        break;
+      default:
+        sorted.sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+    }
+    return sorted;
+  }, [products, search, statusFilter, categoryFilter, universityFilter, sortBy, searchIndex]);
+
+  /* Categorías presentes en los productos, para el filtro. */
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of products) if (p.category) set.add(p.category);
+    return [...set].sort((a, b) => a.localeCompare(b, 'es'));
+  }, [products]);
+
+  /* Nombre corto de la universidad por id (UTP, USS…). */
+  const universityName = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const u of universities) map.set(u.id, u.short_name || u.name);
+    return map;
+  }, [universities]);
+
+  const hasActiveFilters =
+    Boolean(search.trim()) ||
+    statusFilter !== 'Todos' ||
+    categoryFilter !== 'Todas' ||
+    universityFilter !== 'Todas';
+
+  const clearFilters = () => {
+    setSearch('');
+    setStatusFilter('Todos');
+    setCategoryFilter('Todas');
+    setUniversityFilter('Todas');
+  };
 
   /* Aviso de corrección: solo cuando la palabra no es exacta pero se parece
      mucho a un concepto conocido ("enfeermeria" → "enfermería"). */
@@ -266,7 +360,7 @@ export default function AdminProductsPage() {
         </div>
 
         <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-          {['Todos', 'Disponible', 'Oculto'].map((s) => {
+          {STATUS_FILTERS.map((s) => {
             const active = statusFilter === s;
             return (
               <button
@@ -282,6 +376,61 @@ export default function AdminProductsPage() {
             );
           })}
         </div>
+      </div>
+
+      {/* Filtros avanzados: categoría, universidad y orden */}
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="flex flex-col gap-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7B879B]">Categoría</span>
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="min-h-10 rounded-xl border border-[#E5EAF5] bg-white px-3 text-[13px] text-[#10244D] focus:border-[#2460DB] focus:outline-none"
+          >
+            <option value="Todas">Todas</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7B879B]">Universidad</span>
+          <select
+            value={universityFilter}
+            onChange={(e) => setUniversityFilter(e.target.value)}
+            className="min-h-10 rounded-xl border border-[#E5EAF5] bg-white px-3 text-[13px] text-[#10244D] focus:border-[#2460DB] focus:outline-none"
+          >
+            <option value="Todas">Todas</option>
+            {universities.map((u) => (
+              <option key={u.id} value={u.id}>{u.short_name || u.name}</option>
+            ))}
+            <option value="Sin universidad">Sin universidad</option>
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7B879B]">Ordenar</span>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortKey)}
+            className="min-h-10 rounded-xl border border-[#E5EAF5] bg-white px-3 text-[13px] text-[#10244D] focus:border-[#2460DB] focus:outline-none"
+          >
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.key} value={o.key}>{o.label}</option>
+            ))}
+          </select>
+        </label>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="mm-btn mm-btn-secondary min-h-10 py-2 text-[12px]"
+          >
+            Limpiar filtros
+          </button>
+        )}
       </div>
 
       {/* Resultado de la búsqueda */}
@@ -409,8 +558,13 @@ export default function AdminProductsPage() {
                       </Link>
 
                       <p className="mt-0.5 truncate text-[11px] text-[#7B879B]">
-                        {p.category || 'Sin categoría'}
-                        {p.color_name ? ` · ${p.color_name}` : ''}
+                        {[
+                          p.category || 'Sin categoría',
+                          p.audience || null,
+                          p.university_id ? universityName.get(p.university_id) ?? null : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </p>
 
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -511,7 +665,13 @@ export default function AdminProductsPage() {
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-semibold text-[#10244D]">{p.name}</p>
                       <p className="truncate text-[11px] text-[#AAB3C2]">
-                        {p.internal_code || 'Sin código'}
+                        {[
+                          p.audience || null,
+                          p.university_id ? universityName.get(p.university_id) ?? null : null,
+                          p.internal_code || null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || 'Sin código'}
                       </p>
                     </div>
                   </div>
