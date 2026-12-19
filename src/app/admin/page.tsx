@@ -91,9 +91,15 @@ export default function AdminPage() {
       let topProducts: Stats['topProducts'] = [];
       let activity: Stats['activity'] = [];
 
+      /* Las vistas `page_views_daily` y `product_views_ranking` cambiaron de
+         columnas en la migración 008 (`total_views`, `product_name`,
+         `view_count`). Se consultan con esos nombres y se normalizan aquí. */
       const [dailyRes, rankingRes, activityRes] = await Promise.all([
-        supabase.from('page_views_daily').select('day, visits'),
-        supabase.from('product_views_ranking').select('id, name, image_url, category, views').limit(5),
+        supabase.from('page_views_daily').select('day, total_views'),
+        supabase
+          .from('product_views_ranking')
+          .select('product_id, product_name, image_url, view_count')
+          .limit(5),
         supabase
           .from('admin_activity')
           .select('id, action, entity, entity_name, detail, created_at')
@@ -104,14 +110,32 @@ export default function AdminPage() {
       if (dailyRes.error || rankingRes.error || activityRes.error) {
         metricsUnavailable = true;
       } else {
-        visitsDaily = (dailyRes.data || []) as { day: string; visits: number }[];
+        visitsDaily = ((dailyRes.data || []) as { day: string; total_views: number }[]).map((d) => ({
+          day: d.day,
+          visits: Number(d.total_views) || 0,
+        }));
         visitsTotal = visitsDaily.reduce((a, d) => a + (d.visits || 0), 0);
 
         // Fase 1: «Hoy» usando la zona horaria America/Lima, no UTC
         const today = getLimaToday();
         visitsToday = visitsDaily.find((d) => String(d.day).slice(0, 10) === today)?.visits || 0;
 
-        topProducts = ((rankingRes.data || []) as Stats['topProducts']).filter((p) => (p.views || 0) > 0);
+        const categoryById = new Map(list.map((p) => [p.id, p.category]));
+        topProducts = ((rankingRes.data || []) as {
+          product_id: string;
+          product_name: string | null;
+          image_url: string | null;
+          view_count: number;
+        }[])
+          .map((r) => ({
+            id: r.product_id,
+            name: r.product_name || 'Producto',
+            image_url: r.image_url,
+            category: categoryById.get(r.product_id) ?? null,
+            views: Number(r.view_count) || 0,
+          }))
+          .filter((p) => p.views > 0);
+
         activity = (activityRes.data || []) as Stats['activity'];
       }
 
