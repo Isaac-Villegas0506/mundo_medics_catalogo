@@ -532,7 +532,7 @@ export default function AdminCategoriesPage() {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Buscar categoría..."
-                  className="mm-input pl-10"
+                  className="mm-input mm-input--icon"
                 />
               </div>
             </div>

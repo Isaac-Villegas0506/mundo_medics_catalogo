@@ -288,3 +288,52 @@ test('ningún producto Oculto aparece en resultados', () => {
     assert.notEqual(hit.product.status, 'Oculto');
   }
 });
+
+/* ── Búsqueda por descripción y código (panel de administración) ─────── */
+
+test('descripción: "ribetes turquesa" encuentra la chaqueta de Enfermería', () => {
+  const hits = names('ribetes turquesa');
+  assert.ok(hits.length > 0, 'debe encontrar por texto de la descripción');
+  assert.ok(hits.every((n) => normalizeText(n).includes('enfermeria')));
+});
+
+test('descripción: "vivos azul acero" incluye Farmacia y Bioquímica', () => {
+  const hits = names('vivos azul acero');
+  assert.ok(hits.length > 0);
+  // "azul" es un color compartido: puede traer otras prendas azules, pero
+  // Farmacia (cuya descripción dice "vivos azul acero") debe estar.
+  assert.ok(hits.some((n) => normalizeText(n).includes('farmacia')));
+});
+
+test('descripción: "corte princesa" encuentra Terapia Física', () => {
+  assert.ok(finds('corte princesa', 'Terapia Física'));
+});
+
+test('descripción: "4 bolsillos" encuentra chaquetas con ese detalle', () => {
+  const hits = names('4 bolsillos');
+  assert.ok(hits.length > 0);
+});
+
+test('descripción: "manga corta" encuentra prendas descritas así', () => {
+  assert.ok(names('manga corta').length > 0);
+});
+
+test('descripción con error de tipeo: "turqueza" → turquesa', () => {
+  assert.ok(names('turqueza').length > 0);
+});
+
+test('descripción: "sipan" encuentra Chaqueta Médica (marca en descripción)', () => {
+  assert.ok(finds('sipan', 'Chaqueta Médica'));
+});
+
+test('código interno: busca por internal_code', () => {
+  const withCode = fixture.products.find((p) => p.internal_code);
+  if (!withCode) return; // el catálogo real no tiene códigos cargados
+  assert.ok(finds(withCode.internal_code as string, withCode.name));
+});
+
+test('descripción no ensucia el ranking: el nombre manda', () => {
+  const hits = searchProducts(index, 'chaqueta').hits;
+  assert.ok(hits.length > 0);
+  assert.ok(normalizeText(hits[0].product.name).includes('chaqueta'));
+});

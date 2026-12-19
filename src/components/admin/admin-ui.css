@@ -84,6 +84,22 @@
   color: #8994a8;
 }
 
+/* Input con icono de lupa a la izquierda. El relleno va aquí y no con
+   utilidades de Tailwind: este CSS no está en @layer y gana a `pl-10`,
+   que dejaba el texto debajo de la lupa. */
+.mm-input--icon {
+  padding-left: 40px;
+}
+
+.mm-input--icon-sm {
+  padding-left: 36px;
+}
+
+/* Hueco a la derecha para el botón de limpiar. */
+.mm-input--clear {
+  padding-right: 40px;
+}
+
 .mm-input:hover {
   border-color: #c3d2ea;
 }

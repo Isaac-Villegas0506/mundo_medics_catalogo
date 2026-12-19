@@ -238,7 +238,7 @@ export default function AdminFeaturedPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar producto..."
-            className="mm-input pl-9"
+            className="mm-input mm-input--icon-sm"
           />
         </div>
       </div>

@@ -8,6 +8,9 @@ import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
 import { logActivity } from '@/utils/activityLog';
 import { AdminPageHeader } from '@/components/admin/ui';
+import { buildSearchIndex, searchProducts } from '@/utils/search/engine';
+import { normalizeText } from '@/utils/search/normalize';
+import type { Product } from '@/types/product';
 
 /**
  * Fase 33 — Administración de productos.
@@ -32,6 +35,14 @@ interface ProductRow {
   tags: string[] | null;
   sizes: string[] | null;
   color_name: string | null;
+  description: string | null;
+  material: string | null;
+  audience: string | null;
+  university_id: string | null;
+  career_ids: string[] | null;
+  color_variants: { hex: string; name: string; image?: string }[] | null;
+  is_featured: boolean | null;
+  order_index: number | null;
 }
 
 const STATUS_META: Record<string, { bg: string; text: string; dot: string }> = {
@@ -59,7 +70,9 @@ export default function AdminProductsPage() {
   const queryProducts = async () => {
     return supabase
       .from('products')
-      .select('id, name, internal_code, category, status, image_url, tags, sizes, color_name')
+      .select(
+        'id, name, internal_code, category, status, image_url, tags, sizes, color_name, description, material, audience, university_id, career_ids, color_variants, is_featured, order_index'
+      )
       .order('created_at', { ascending: false });
   };
 
@@ -95,20 +108,39 @@ export default function AdminProductsPage() {
     };
   }, []);
 
-  /* Filtro aplicado: búsqueda por nombre/código/categoría + estado. */
+  /* Índice de búsqueda sobre TODOS los productos del panel (incluidos los
+     ocultos, que aquí sí se administran). Se construye una vez y se rehace
+     solo si cambia la lista. */
+  const searchIndex = useMemo(
+    () => buildSearchIndex(products as unknown as Product[]),
+    [products]
+  );
+
+  /* Filtro aplicado: búsqueda inteligente (nombre, código, categoría,
+     descripción, etiquetas, color, tallas, material…) + estado. Tolera
+     errores de tipeo, tildes y sinónimos, igual que el buscador del catálogo. */
   const visible = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return products.filter((p) => {
-      const matchesStatus = statusFilter === 'Todos' || (p.status || 'Disponible') === statusFilter;
-      if (!matchesStatus) return false;
-      if (!q) return true;
-      return (
-        p.name?.toLowerCase().includes(q) ||
-        p.internal_code?.toLowerCase().includes(q) ||
-        p.category?.toLowerCase().includes(q)
-      );
-    });
-  }, [products, search, statusFilter]);
+    const q = search.trim();
+    const byStatus = products.filter(
+      (p) => statusFilter === 'Todos' || (p.status || 'Disponible') === statusFilter
+    );
+    if (!q) return byStatus;
+
+    const allowed = new Set(byStatus.map((p) => p.id));
+    return searchProducts(searchIndex, q)
+      .hits.filter((hit) => allowed.has(hit.product.id))
+      .map((hit) => products.find((p) => p.id === hit.product.id))
+      .filter((p): p is ProductRow => Boolean(p));
+  }, [products, search, statusFilter, searchIndex]);
+
+  /* Aviso de corrección: solo cuando la palabra no es exacta pero se parece
+     mucho a un concepto conocido ("enfeermeria" → "enfermería"). */
+  const searchCorrection = useMemo(() => {
+    if (!search.trim()) return null;
+    const corrected = searchProducts(searchIndex, search).corrected;
+    if (!corrected) return null;
+    return normalizeText(corrected) === normalizeText(search) ? null : corrected;
+  }, [searchIndex, search]);
 
   const counts = useMemo(() => {
     const activos = products.filter((p) => (p.status || 'Disponible') === 'Disponible').length;
@@ -200,16 +232,37 @@ export default function AdminProductsPage() {
       {/* Buscador y filtros */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-[#AAB3C2]">
+          <span
+            className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-[#AAB3C2]"
+            aria-hidden="true"
+          >
             search
           </span>
+          <label htmlFor="admin-products-search" className="sr-only">
+            Buscar productos
+          </label>
           <input
-            type="text"
+            id="admin-products-search"
+            type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nombre, código o categoría…"
-            className="mm-input pl-10"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setSearch('');
+            }}
+            placeholder="Buscar por nombre, descripción, código, categoría, color…"
+            autoComplete="off"
+            className="mm-input mm-input--icon mm-input--clear [&::-webkit-search-cancel-button]:appearance-none"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Limpiar búsqueda"
+              className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[#7B879B] transition-colors hover:bg-[#F0F4FC] hover:text-[#10244D]"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          )}
         </div>
 
         <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -230,6 +283,30 @@ export default function AdminProductsPage() {
           })}
         </div>
       </div>
+
+      {/* Resultado de la búsqueda */}
+      {search.trim() && !loading && !loadError && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#7B879B]">
+          <span role="status" aria-live="polite">
+            {visible.length === 0
+              ? `Sin resultados para "${search.trim()}"`
+              : `${visible.length} resultado${visible.length !== 1 ? 's' : ''} para "${search.trim()}"`}
+          </span>
+          {searchCorrection && (
+            <span>
+              ¿Quisiste decir{' '}
+              <button
+                type="button"
+                onClick={() => setSearch(searchCorrection)}
+                className="font-semibold text-[#2460DB] underline underline-offset-2 hover:text-[#1D4ED8]"
+              >
+                {searchCorrection}
+              </button>
+              ?
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Estado de carga */}
       {loading ? (
@@ -264,8 +341,22 @@ export default function AdminProductsPage() {
           <p className="mb-4 max-w-[260px] text-[12px] leading-relaxed text-[#AAB3C2]">
             {products.length === 0
               ? 'Crea el primero para que aparezca en el catálogo.'
-              : 'Prueba con otra búsqueda o cambia el filtro de estado.'}
+              : search.trim()
+                ? 'Prueba con otra palabra o revisa la ortografía.'
+                : 'Prueba con otra búsqueda o cambia el filtro de estado.'}
           </p>
+          {products.length > 0 && (search.trim() || statusFilter !== 'Todos') && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setStatusFilter('Todos');
+              }}
+              className="mm-btn mm-btn-secondary"
+            >
+              Limpiar filtros
+            </button>
+          )}
           {products.length === 0 && (
             <Link
               href="/admin/products/new"
