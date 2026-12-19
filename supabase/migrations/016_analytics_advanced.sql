@@ -277,7 +277,7 @@ BEGIN
     'add_to_list',    count(*) FILTER (WHERE event_type = 'add_to_list'),
     'card_clicks',    count(*) FILTER (WHERE event_type = 'card_click'),
     'filters',        count(*) FILTER (WHERE event_type = 'filter_apply'),
-    'modal_avg_ms',   round(avg(duration_ms)) FILTER (WHERE event_type = 'modal_open' AND duration_ms IS NOT NULL)
+    'modal_avg_ms',   round(avg(duration_ms) FILTER (WHERE event_type = 'modal_open' AND duration_ms IS NOT NULL))
   )
   INTO v
   FROM public.product_events
@@ -337,7 +337,7 @@ BEGIN
     count(*) FILTER (WHERE e.event_type = 'inquiry_list')::bigint,
     (count(*) FILTER (WHERE e.event_type = 'inquiry')
      + count(*) FILTER (WHERE e.event_type = 'inquiry_list'))::bigint,
-    count(*) FILTER (WHERE e.event_type = 'card_click')::bigint,
+    count(*) FILTER (WHERE e.event_type = 'card_click' AND e.source = 'search')::bigint,
     count(*) FILTER (WHERE e.event_type = 'add_to_list')::bigint,
     count(*) FILTER (WHERE e.event_type = 'card_click')::bigint,
     max(e.created_at)

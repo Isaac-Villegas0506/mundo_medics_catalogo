@@ -93,6 +93,18 @@ export async function regenerateFont(iconNames) {
     if (next !== css) fs.writeFileSync(cssPath, next);
   }
 
+  /* El layout también precarga la fuente con la misma versión. Si no se
+     sincroniza, el navegador precarga una URL distinta a la que usa el CSS. */
+  const layoutPath = path.join(ROOT, 'src', 'app', 'layout.tsx');
+  if (fs.existsSync(layoutPath)) {
+    const layout = fs.readFileSync(layoutPath, 'utf8');
+    const nextLayout = layout.replace(
+      /material-symbols-subset\.woff2\?v=(\d+)/,
+      (_m, v) => `material-symbols-subset.woff2?v=${Number(v) + 1}`
+    );
+    if (nextLayout !== layout) fs.writeFileSync(layoutPath, nextLayout);
+  }
+
   return { bytes: buffer.length, count: nombres.length };
 }
 
