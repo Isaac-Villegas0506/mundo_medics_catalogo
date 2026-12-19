@@ -286,7 +286,7 @@ export const getCachedSearchCorpus = unstable_cache(
     const [corpusRes, popularity] = await Promise.all([
       supabase
         .from('products')
-        .select(`${CARD_FIELDS}, description, material`)
+        .select(`${CARD_FIELDS}, description, material, materials`)
         .neq('status', 'Oculto')
         .order('is_featured', { ascending: false })
         .order('order_index', { ascending: true })

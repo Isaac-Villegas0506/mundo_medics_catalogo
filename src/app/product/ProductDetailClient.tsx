@@ -191,6 +191,7 @@ export default function ProductDetailClient({
               calidad de tela → color → talla → leyenda → bordado. */}
           <FabricQuality
             material={product.material}
+            materials={product.materials}
             careInstructions={product.care_instructions}
             variant="detail"
           />

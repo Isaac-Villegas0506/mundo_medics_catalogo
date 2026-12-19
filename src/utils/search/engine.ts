@@ -246,7 +246,7 @@ export function buildSearchIndex(
         field('tags', product.tags ?? []),
         field('sizes', product.sizes ?? []),
         field('description', product.description ?? ''),
-        field('material', product.material ?? ''),
+        field('material', [product.material, ...(product.materials ?? [])].filter(Boolean).join(' ')),
       ],
       concepts,
       families,

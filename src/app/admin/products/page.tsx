@@ -37,6 +37,7 @@ interface ProductRow {
   color_name: string | null;
   description: string | null;
   material: string | null;
+  materials: string[] | null;
   audience: string | null;
   university_id: string | null;
   career_ids: string[] | null;
@@ -89,7 +90,7 @@ export default function AdminProductsPage() {
     return supabase
       .from('products')
       .select(
-        'id, name, internal_code, category, status, image_url, tags, sizes, color_name, description, material, audience, university_id, career_ids, color_variants, is_featured, order_index, created_at'
+        'id, name, internal_code, category, status, image_url, tags, sizes, color_name, description, material, materials, audience, university_id, career_ids, color_variants, is_featured, order_index, created_at'
       )
       .order('created_at', { ascending: false });
   };

@@ -17,6 +17,7 @@ import ProductEmbroiderySection from '@/components/admin/product-editor/ProductE
 import ProductClassificationSection from '@/components/admin/product-editor/ProductClassificationSection';
 import ProductSidebarSection from '@/components/admin/product-editor/ProductSidebarSection';
 import { useEmbroideryPrice } from '@/hooks/useEmbroideryPrice';
+import { parseMaterialOptions, serializeMaterialOptions } from '@/utils/materials';
 import { SINGLE_COLOR_TAG } from '@/utils/productColor';
 import { sortSizes } from '@/utils/catalogConstants';
 import type {
@@ -32,6 +33,7 @@ const INITIAL_FORM_DATA: ProductFormData = {
   internal_code: '',
   description: '',
   material: '',
+  materials: [],
   care_instructions: '',
   category: '',
   status: 'Disponible',
@@ -72,7 +74,25 @@ export default function ProductEditorPage() {
   const [embroideryUploadingFiles, setEmbroideryUploadingFiles] = useState<UploadingFile[]>([]);
   const [uploadingColorHex, setUploadingColorHex] = useState<string | null>(null);
   const [formData, setFormData] = useState<ProductFormData>(INITIAL_FORM_DATA);
+  /* Fase 51: lista configurable de materiales (Ajustes → material_options). */
+  const [materialOptions, setMaterialOptions] = useState<string[]>([]);
   const embroideryPrice = useEmbroideryPrice();
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from('settings')
+        .select('value')
+        .eq('key', 'material_options')
+        .maybeSingle();
+      if (cancelled) return;
+      if (data?.value) setMaterialOptions(parseMaterialOptions(data.value));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -110,6 +130,7 @@ export default function ProductEditorPage() {
           internal_code: data.internal_code || '',
           description: data.description || '',
           material: data.material || '',
+          materials: Array.isArray(data.materials) ? data.materials : (data.material ? [data.material] : []),
           care_instructions: data.care_instructions || '',
           category: data.category || '',
           status: data.status || 'Disponible',
@@ -142,6 +163,31 @@ export default function ProductEditorPage() {
 
   const handleChange = <K extends keyof ProductFormData>(field: K, value: ProductFormData[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  /* Fase 51: el administrador puede crear una calidad de tela nueva desde el
+     propio editor. Se añade al producto actual y a la lista global de Ajustes
+     (`settings.material_options`) para que quede disponible en los demás. */
+  const handleCreateMaterial = async (option: string) => {
+    const clean = option.trim();
+    if (!clean) return;
+    setFormData((prev) => {
+      const exists = prev.materials.some((m) => m.toLowerCase() === clean.toLowerCase());
+      return exists ? prev : { ...prev, materials: [...prev.materials, clean] };
+    });
+
+    const current = materialOptions.length > 0 ? materialOptions : parseMaterialOptions(null);
+    if (current.some((m) => m.toLowerCase() === clean.toLowerCase())) return;
+    const next = [...current, clean];
+    setMaterialOptions(next);
+
+    const { error } = await supabase
+      .from('settings')
+      .upsert({ key: 'material_options', value: serializeMaterialOptions(next) }, { onConflict: 'key' });
+    if (error) {
+      console.error('[admin/products] No se pudo guardar la lista de materiales:', error.message);
+      setFormError('El material se añadió al producto, pero no se pudo guardar en Ajustes.');
+    }
   };
 
   const toggleArrayField = (
@@ -438,6 +484,13 @@ export default function ProductEditorPage() {
       UUID_RE.test(id)
     );
 
+    /* Fase 51: los materiales se guardan como lista y, además, como texto
+       unido en `material` para no romper el buscador ni consultas antiguas. */
+    const materialesLimpios = (formData.materials || [])
+      .map((m) => m.trim())
+      .filter(Boolean);
+    const materialLegacy = materialesLimpios.length > 0 ? materialesLimpios.join(', ') : null;
+
     const payload = {
       ...formData,
       /* Las tallas se guardan siempre en orden canÃ³nico (XS, S, M, L, XLâ€¦)
@@ -453,6 +506,8 @@ export default function ProductEditorPage() {
       university_id: universityIdLimpio,
       career_ids: careerIdsLimpios,
       included_products: includedProductsLimpios,
+      materials: materialesLimpios,
+      material: materialLegacy,
     };
 
     const { data: inserted, error } = isNew
@@ -534,9 +589,11 @@ export default function ProductEditorPage() {
 
           <ProductBasicInfoSection
             name={formData.name}
-            material={formData.material}
+            materials={formData.materials}
+            materialOptions={materialOptions}
             careInstructions={formData.care_instructions}
-            onMaterialChange={(v) => handleChange('material', v)}
+            onMaterialsChange={(next) => handleChange('materials', next)}
+            onCreateMaterial={handleCreateMaterial}
             onCareInstructionsChange={(v) => handleChange('care_instructions', v)}
             internalCode={formData.internal_code}
             category={formData.category}

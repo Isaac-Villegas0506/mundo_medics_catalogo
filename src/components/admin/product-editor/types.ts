@@ -10,6 +10,8 @@ export interface ProductFormData {
   description: string;
   /** Calidad de tela (Antifluido, Drill, Tafeta…). Se guarda en `products.material`. */
   material: string;
+  /** Fase 51: varias calidades de tela. Se guarda en `products.materials`. */
+  materials: string[];
   /** Cuidados de la prenda. Se guarda en `products.care_instructions`. */
   care_instructions: string;
   category: string;

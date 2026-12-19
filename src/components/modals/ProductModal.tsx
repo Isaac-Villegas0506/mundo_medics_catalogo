@@ -344,6 +344,7 @@ function ModalContent({
                       selector de bordado. */}
                   <FabricQuality
                     material={product.material}
+                    materials={product.materials}
                     careInstructions={product.care_instructions}
                     variant="modal"
                   />

@@ -9,6 +9,7 @@ import { invalidateSettingsCache } from '@/utils/settingsCache';
 import { revalidateCatalog } from '@/app/admin/actions';
 import AdminDialog from '@/components/admin/AdminDialog';
 import { AdminPageHeader, AdminButton } from '@/components/admin/ui';
+import { parseMaterialOptions } from '@/utils/materials';
 
 const INITIAL_SETTINGS = {
   whatsapp_number: '',
@@ -22,6 +23,8 @@ const INITIAL_SETTINGS = {
   map_photo_url: '',
   map_directions_url: '',
   embroidery_price: '5.00',
+  /* Fase 51: lista de calidades de tela ofrecidas en el editor de productos. */
+  material_options: 'Antifluido, Drill, Tafeta',
   banner_enabled: 'false',
   banner_text: '',
   /* SEO y datos comerciales (Google / Google Maps). Editables desde aquí
@@ -207,6 +210,37 @@ export default function AdminSettingsPage() {
                 className="mm-input"
                 placeholder="5.00"
               />
+            </div>
+          </div>
+
+          {/* Fase 51 — Calidades de tela disponibles en el editor de productos */}
+          <div className="mm-panel mm-panel-pad flex w-full flex-col gap-4">
+            <div>
+              <h3 className="font-semibold text-lg text-[#10244D]">Calidades de tela</h3>
+              <p className="mt-1 text-xs text-[#7B879B]">
+                Lista de materiales que se ofrecen al crear o editar un producto.
+                Sepáralos con comas. Cada producto puede tener varias calidades.
+              </p>
+            </div>
+            <div>
+              <label className="mm-label">Materiales (separados por comas)</label>
+              <input
+                type="text"
+                value={settings.material_options}
+                onChange={(e) => handleChange('material_options', e.target.value)}
+                className="mm-input"
+                placeholder="Antifluido, Drill, Tafeta"
+              />
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {parseMaterialOptions(settings.material_options).map((m) => (
+                  <span
+                    key={m}
+                    className="rounded-full border border-[#E5EAF5] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#465775]"
+                  >
+                    {m}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 

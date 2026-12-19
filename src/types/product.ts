@@ -19,6 +19,8 @@ export interface Product {
   description: string;
   care_instructions: string | null;
   material: string | null;
+  /** Fase 51: lista de calidades de tela del producto (Antifluido, Drill, Tafeta…). */
+  materials?: string[] | null;
   category: string;
   sizes: string[];
   tags?: string[];
