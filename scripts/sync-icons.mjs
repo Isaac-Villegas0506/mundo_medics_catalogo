@@ -80,6 +80,19 @@ export async function regenerateFont(iconNames) {
   fs.writeFileSync(temporal, buffer);
   fs.renameSync(temporal, destino);
 
+  /* La URL de la fuente en globals.css lleva `?v=N`. Si no se sube, el
+     navegador reutiliza la copia cacheada del subconjunto anterior y los
+     iconos nuevos se ven como TEXTO aunque ya estén en el woff2. */
+  const cssPath = path.join(ROOT, 'src', 'app', 'globals.css');
+  if (fs.existsSync(cssPath)) {
+    const css = fs.readFileSync(cssPath, 'utf8');
+    const next = css.replace(
+      /material-symbols-subset\.woff2\?v=(\d+)/,
+      (_m, v) => `material-symbols-subset.woff2?v=${Number(v) + 1}`
+    );
+    if (next !== css) fs.writeFileSync(cssPath, next);
+  }
+
   return { bytes: buffer.length, count: nombres.length };
 }
 
