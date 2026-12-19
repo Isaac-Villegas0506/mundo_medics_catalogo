@@ -12,7 +12,7 @@ import {
 } from '@/utils/productColor';
 import { areSameImage } from '@/utils/imageSignature';
 import { buildProductWhatsappMessage, buildWhatsappUrl } from '@/utils/whatsapp';
-import { locationLabels } from '@/utils/embroidery';
+import { embroideryCharge, locationLabels } from '@/utils/embroidery';
 import {
   addToInquiry,
   getInquiryServerSnapshot,
@@ -43,7 +43,7 @@ interface UseProductDetailsOptions {
   initialIncludedProducts?: IncludedProductSummary[];
   /** Ubicaciones de bordado elegidas por el cliente (ids). */
   embroideryLocations?: string[];
-  /** Precio del bordado por prenda, leído de settings. */
+  /** Precio del bordado por ubicación, leído de settings. */
   embroideryPrice?: number;
   /** Selección que viene de la tarjeta del catálogo. */
   initialSize?: string | null;
@@ -332,7 +332,10 @@ export function useProductDetails({
       embroidery_locations: embroideryLocations?.length
         ? locationLabels(embroideryLocations)
         : undefined,
-      embroidery_price: embroideryLocations?.length ? embroideryPrice : undefined,
+      /* Fase 47: el bordado se cobra por ubicación. */
+      embroidery_price: embroideryLocations?.length
+        ? embroideryCharge(embroideryLocations, embroideryPrice ?? 0)
+        : undefined,
     });
     return true;
   }, [
@@ -364,7 +367,10 @@ export function useProductDetails({
       embroideryLocations: embroideryLocations?.length
         ? locationLabels(embroideryLocations)
         : undefined,
-      embroideryPrice: embroideryLocations?.length ? embroideryPrice : undefined,
+      /* Fase 47: el bordado se cobra por ubicación. */
+      embroideryPrice: embroideryLocations?.length
+        ? embroideryCharge(embroideryLocations, embroideryPrice ?? 0)
+        : undefined,
     });
     return buildWhatsappUrl(whatsappNumber, message);
   }, [

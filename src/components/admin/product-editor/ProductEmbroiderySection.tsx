@@ -11,7 +11,7 @@ interface ProductEmbroiderySectionProps {
   onUpdateImages: (next: string[]) => void;
   uploadingFiles: UploadingFile[];
   onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  /** Precio por prenda, para mostrarlo en el texto de ayuda. */
+  /** Precio por ubicación, para mostrarlo en el texto de ayuda. */
   unitPrice: number;
 }
 
@@ -39,8 +39,8 @@ export default function ProductEmbroiderySection({
         <div>
           <h3 className="font-semibold text-[#10244D]">Bordado personalizado</h3>
           <p className="mt-1 text-xs text-[#7B879B]">
-            Se cobra S/ {unitPrice.toFixed(2)} por prenda, sin importar cuántas
-            ubicaciones elija el cliente. El precio se cambia en Ajustes.
+            Se cobra S/ {unitPrice.toFixed(2)} por cada ubicación de bordado que elija
+            el cliente. El precio se cambia en Ajustes.
           </p>
         </div>
 

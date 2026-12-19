@@ -326,16 +326,14 @@ function ModalContent({
 
                   <AvailabilityNotice status={product.status} />
 
-                  {(product.embroidery_enabled ||
-                    (product.customization_options?.length ?? 0) > 0) && (
-                    <div className="mb-5 md:mb-3">
-                      <CustomizationLabel
-                        options={product.customization_options}
-                        variant="modal"
-                        embroideryEnabled={product.embroidery_enabled}
-                      />
-                    </div>
-                  )}
+                  {/* Fase 47 — Orden pedido: título → descripción → calidad de
+                      tela → color → talla → leyenda «con y sin bordado» →
+                      selector de bordado. */}
+                  <FabricQuality
+                    material={product.material}
+                    careInstructions={product.care_instructions}
+                    variant="modal"
+                  />
 
                   <ProductOptions
                     variant="modal"
@@ -350,6 +348,17 @@ function ModalContent({
                     sizeError={sizeError}
                     singleColor={isSingleColorProduct(product) || variants.length === 1}
                   />
+
+                  {(product.embroidery_enabled ||
+                    (product.customization_options?.length ?? 0) > 0) && (
+                    <div className="mb-5 md:mb-3">
+                      <CustomizationLabel
+                        options={product.customization_options}
+                        variant="modal"
+                        embroideryEnabled={product.embroidery_enabled}
+                      />
+                    </div>
+                  )}
 
                   {product.embroidery_enabled && (
                     <div className="mb-5 md:mb-0">
@@ -369,12 +378,6 @@ function ModalContent({
                       onItemNavigate={onClose}
                     />
                   )}
-
-                  <FabricQuality
-                    material={product.material}
-                    careInstructions={product.care_instructions}
-                    variant="modal"
-                  />
 
                   {relatedProductsData.length > 0 && (
                     <div className="mt-5 border-t border-line-subtle pt-5 dark:border-zinc-800">

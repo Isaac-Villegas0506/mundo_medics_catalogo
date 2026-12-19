@@ -78,8 +78,8 @@ export function buildProductWhatsappMessage({
     }
   }
 
-  /* El bordado se cobra una vez por prenda: se listan las ubicaciones y se
-     muestra el cargo, sin multiplicarlo por zona. */
+  /* Fase 47: el bordado se cobra por ubicación. El cargo que llega ya viene
+     multiplicado (ubicaciones × precio unitario). */
   if (embroideryLocations && embroideryLocations.length > 0) {
     msg += `\n\u2022 Bordado personalizado: ${embroideryLocations.join(', ')}`;
     if (embroideryPrice && embroideryPrice > 0) {

@@ -28,7 +28,7 @@ export default function FabricQuality({
     <div
       className={
         compact
-          ? 'border-t border-line-subtle pt-4 dark:border-zinc-800'
+          ? 'mb-5 border-t border-line-subtle pt-4 md:mb-4 dark:border-zinc-800'
           : 'mb-6 rounded-2xl border border-line bg-surface-subtle p-4 md:p-5'
       }
     >

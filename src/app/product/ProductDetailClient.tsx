@@ -45,8 +45,8 @@ export default function ProductDetailClient({
     return null;
   });
 
-  /* Bordado: el precio viene de `settings.embroidery_price` y la selección es
-     local a esta ficha. Se cobra UNA vez por prenda, no por ubicación.
+  /* Bordado: el precio unitario viene de `settings.embroidery_price` y la
+     selección es local a esta ficha. Se cobra POR CADA ubicación elegida.
      Se declara ANTES de useProductDetails porque el hook lo consume. */
   const embroideryPrice = useEmbroideryPrice();
   const [embroideryLocations, setEmbroideryLocations] = useState<string[]>([]);
@@ -187,23 +187,13 @@ export default function ProductDetailClient({
 
           <AvailabilityNotice status={product.status} />
 
-          {(product.embroidery_enabled ||
-            (product.customization_options?.length ?? 0) > 0) && (
-            <div className="mb-7">
-              <CustomizationLabel
-                options={product.customization_options}
-                embroideryEnabled={product.embroidery_enabled}
-              />
-            </div>
-          )}
-
-          {product.is_set && (
-            <ProductIncludedSet
-              variant="detail"
-              expectedCount={product.included_products?.length || 0}
-              items={includedProducts}
-            />
-          )}
+          {/* Fase 47 — Mismo orden que el modal: título → descripción →
+              calidad de tela → color → talla → leyenda → bordado. */}
+          <FabricQuality
+            material={product.material}
+            careInstructions={product.care_instructions}
+            variant="detail"
+          />
 
           <ProductOptions
             variant="detail"
@@ -219,6 +209,16 @@ export default function ProductDetailClient({
             singleColor={isSingleColorProduct(product) || variants.length === 1}
           />
 
+          {(product.embroidery_enabled ||
+            (product.customization_options?.length ?? 0) > 0) && (
+            <div className="mb-7">
+              <CustomizationLabel
+                options={product.customization_options}
+                embroideryEnabled={product.embroidery_enabled}
+              />
+            </div>
+          )}
+
           {/* Bordado personalizado: solo si el producto lo admite. */}
           {product.embroidery_enabled && (
             <div className="mb-6">
@@ -230,11 +230,13 @@ export default function ProductDetailClient({
             </div>
           )}
 
-          <FabricQuality
-            material={product.material}
-            careInstructions={product.care_instructions}
-            variant="detail"
-          />
+          {product.is_set && (
+            <ProductIncludedSet
+              variant="detail"
+              expectedCount={product.included_products?.length || 0}
+              items={includedProducts}
+            />
+          )}
         </div>
 
         {/* Pie CTA */}

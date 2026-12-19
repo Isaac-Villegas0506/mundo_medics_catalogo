@@ -189,13 +189,14 @@ export default function AdminSettingsPage() {
             <div>
               <h3 className="font-semibold text-lg text-[#10244D]">Bordado personalizado</h3>
               <p className="mt-1 text-xs text-[#7B879B]">
-                Se cobra una vez por prenda, sin importar cuántas ubicaciones elija el
-                cliente. Cambiar este valor actualiza la ficha y el mensaje de WhatsApp.
+                Se cobra por CADA ubicación de bordado que elija el cliente (pecho +
+                espalda = 2 × precio). Cambiar este valor actualiza la ficha y el
+                mensaje de WhatsApp.
               </p>
             </div>
             <div>
               <label className="mm-label">
-                Precio por prenda (S/)
+                Precio por ubicación (S/)
               </label>
               <input
                 type="number"

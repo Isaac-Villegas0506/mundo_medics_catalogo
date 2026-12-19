@@ -1,12 +1,12 @@
 /**
  * Bordado personalizado — catálogo de ubicaciones y cálculo del adicional.
  *
- * REGLA COMERCIAL (confirmada por el dueño):
- *   Se cobra un precio FIJO por PRENDA que lleva bordado, sin importar cuántas
- *   ubicaciones elija el cliente. Elegir pecho + espalda NO duplica el precio.
+ * REGLA COMERCIAL (Fase 47):
+ *   Se cobra un precio FIJO por CADA UBICACIÓN de bordado elegida. Elegir pecho
+ *   + espalda suma dos veces el precio unitario (S/ 5 + S/ 5 = S/ 10).
  *
- * El precio vive en `settings.embroidery_price` para poder cambiarlo desde el
- * administrador sin tocar código.
+ * El precio unitario vive en `settings.embroidery_price` para poder cambiarlo
+ * desde el administrador sin tocar código.
  */
 
 /** Ubicaciones disponibles, en el orden en que se muestran al cliente. */
@@ -29,15 +29,16 @@ export const DEFAULT_EMBROIDERY_PRICE = 5;
 /**
  * Precio del bordado para una prenda.
  *
- * Devuelve 0 si el cliente no eligió ninguna ubicación: el bordado NO se cobra
- * automáticamente. Si eligió una o varias, devuelve el precio unitario UNA vez.
+ * Devuelve 0 si el cliente no eligió ninguna ubicación. Si eligió una o varias,
+ * cobra el precio unitario POR CADA UNA: `ubicaciones × precio`.
  */
 export function embroideryCharge(
   selectedLocations: readonly string[],
   unitPrice: number
 ): number {
   if (!selectedLocations || selectedLocations.length === 0) return 0;
-  return Number.isFinite(unitPrice) && unitPrice > 0 ? unitPrice : 0;
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0) return 0;
+  return unitPrice * selectedLocations.length;
 }
 
 /** Formatea un monto en soles peruanos. */
