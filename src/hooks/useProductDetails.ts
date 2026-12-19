@@ -13,6 +13,7 @@ import {
 import { areSameImage } from '@/utils/imageSignature';
 import { buildProductWhatsappMessage, buildWhatsappUrl } from '@/utils/whatsapp';
 import { embroideryCharge, locationLabels } from '@/utils/embroidery';
+import { logProductEvent } from '@/utils/productEvents';
 import {
   addToInquiry,
   getInquiryServerSnapshot,
@@ -314,12 +315,16 @@ export function useProductDetails({
   const toggleInquiry = useCallback(() => {
     if (inInquiry) {
       removeFromInquiry(product.id);
+      /* Fase 48 — Evento de retiro de la lista. */
+      logProductEvent(product.id, 'remove_from_list', 'inquiry_panel');
       return false;
     }
     if (sizeMissing) {
       setSizeError('Elige una talla disponible antes de añadir el producto.');
       return false;
     }
+    /* Fase 48 — Evento de añadido a la lista. */
+    logProductEvent(product.id, 'add_to_list', 'inquiry_panel');
     addToInquiry({
       id: product.id,
       name: product.name,

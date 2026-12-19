@@ -12,7 +12,7 @@ import {
 } from '@/utils/productColor';
 import { sortSizes } from '@/utils/catalogConstants';
 import { useProductViewTracker } from '@/hooks/useProductViewTracker';
-import type { ProductEventSource } from '@/utils/productEvents';
+import { logProductEvent, type ProductEventSource } from '@/utils/productEvents';
 
 /** Selección hecha en la tarjeta que se conserva al abrir la ficha. */
 export interface ProductCardSelection {
@@ -73,6 +73,13 @@ function CatalogProductCard({
   const [colorIndex, setColorIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
 
+  /* Fase 48 — Clic en la tarjeta: se registra una vez por apertura. El modal
+     registra aparte `modal_open`; aquí solo se anota la intención de clic. */
+  const handleOpen = () => {
+    logProductEvent(product.id, 'card_click', source);
+    onClick(product, { size: selectedSize, colorIndex: safeColorIndex });
+  };
+
   const safeColorIndex = Math.min(colorIndex, Math.max(variants.length - 1, 0));
   const selectedVariant = variants[safeColorIndex];
   const displayImage = selectedVariant?.image || product.image_url;
@@ -101,7 +108,7 @@ function CatalogProductCard({
       <div className="relative -mx-2.5 -mt-2.5 aspect-[3/4] w-auto overflow-hidden bg-surface-subtle md:-mx-3 md:-mt-3 dark:bg-zinc-800">
         <button
           type="button"
-          onClick={() => onClick(product, { size: selectedSize, colorIndex: safeColorIndex })}
+          onClick={handleOpen}
           aria-label={`Ver ${product.name}${selectedColorLabel ? `, color ${selectedColorLabel}` : ''}`}
           className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden focus-visible:outline-offset-[-4px]"
         >
@@ -161,7 +168,7 @@ function CatalogProductCard({
       <div className="mt-3 flex min-w-0 flex-1 flex-col items-center px-0.5 pb-1 text-center">
         <button
           type="button"
-          onClick={() => onClick(product, { size: selectedSize, colorIndex: safeColorIndex })}
+          onClick={handleOpen}
           className="flex w-full items-start justify-center rounded-sm focus-visible:outline-offset-2"
         >
           <h3 className="line-clamp-2 text-[15px] font-bold leading-snug tracking-[-0.01em] text-ink [overflow-wrap:break-word] md:text-base dark:text-zinc-100">
@@ -281,6 +288,10 @@ function CompactProductCard({
   const viewRef = useProductViewTracker(product.id, source);
   const variants = normalizeColorVariants(product);
   const [colorIndex, setColorIndex] = useState(0);
+  const handleOpen = () => {
+    logProductEvent(product.id, 'card_click', source);
+    onClick(product);
+  };
   const safeColorIndex = Math.min(colorIndex, Math.max(variants.length - 1, 0));
   const selectedVariant = variants[safeColorIndex];
   const displayImage = selectedVariant?.image || product.image_url;
@@ -292,7 +303,7 @@ function CompactProductCard({
       <div className="relative mb-3 aspect-[3/4] w-full overflow-hidden rounded-[20px] bg-surface-subtle ring-1 ring-line/80 dark:bg-zinc-800 dark:ring-white/[0.08]">
         <button
           type="button"
-          onClick={() => onClick(product)}
+          onClick={handleOpen}
           aria-label={`Ver ${product.name}${selectedColorLabel ? `, color ${selectedColorLabel}` : ''}`}
           className="absolute inset-0 z-0 cursor-zoom-in overflow-hidden rounded-2xl focus-visible:outline-offset-[-4px]"
         >
@@ -362,7 +373,7 @@ function CompactProductCard({
         <div className="flex items-start gap-2">
           <button
             type="button"
-            onClick={() => onClick(product)}
+            onClick={handleOpen}
             className="min-w-0 flex-1 rounded-sm text-left focus-visible:outline-offset-2"
           >
             <h3 className="line-clamp-2 text-[13px] font-semibold leading-snug tracking-[-0.015em] text-ink [overflow-wrap:break-word] md:text-sm dark:text-zinc-100">

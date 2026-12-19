@@ -21,7 +21,7 @@ import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 import { useDragToClose } from '@/hooks/useDragToClose';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { useProductDetails } from '@/hooks/useProductDetails';
-import { logProductEvent } from '@/utils/productEvents';
+import { logModalDuration, logProductEvent } from '@/utils/productEvents';
 import type { Product } from '@/types/product';
 
 export type { Product };
@@ -91,7 +91,20 @@ function ModalContent({
      relacionados). El antiduplicado de `logProductEvent` cubre el doble render
      de React y el servidor ignora repeticiones de la misma sesión. */
   useEffect(() => {
+    const openedAt = Date.now();
     logProductEvent(product.id, 'modal_open', 'modal');
+    /* Fase 48 — Al cerrar el modal se envía el tiempo que estuvo abierto.
+       Se usa `pagehide` además de la limpieza del efecto para no perderlo si
+       el visitante cierra la pestaña. */
+    const sendDuration = () => {
+      const ms = Date.now() - openedAt;
+      if (ms > 300) logModalDuration(product.id, ms);
+    };
+    window.addEventListener('pagehide', sendDuration);
+    return () => {
+      window.removeEventListener('pagehide', sendDuration);
+      sendDuration();
+    };
   }, [product.id]);
   const [embroideryLocations, setEmbroideryLocations] = React.useState<string[]>([]);
   const [relatedProductsData, setRelatedProductsData] = React.useState<Product[]>([]);

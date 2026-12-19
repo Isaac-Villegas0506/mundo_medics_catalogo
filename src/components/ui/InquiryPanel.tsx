@@ -19,7 +19,7 @@ import {
   getInquirySnapshot,
   getInquiryServerSnapshot,
 } from '@/utils/inquiryList';
-import { logInquiryList } from '@/utils/productEvents';
+import { logInquiryList, logProductEvent } from '@/utils/productEvents';
 
 const HINT_KEY = 'inquiryHintDismissed';
 
@@ -468,7 +468,10 @@ function InquirySheetContent({
                   {/* Eliminar */}
                   <button
                     type="button"
-                    onClick={() => removeFromInquiry(item.id)}
+                    onClick={() => {
+                      logProductEvent(item.id, 'remove_from_list', 'inquiry_panel');
+                      removeFromInquiry(item.id);
+                    }}
                     aria-label={`Quitar ${item.name} de la lista`}
                     className="absolute right-2.5 top-2.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[#10244D] shadow-[0_2px_8px_rgba(16,36,77,0.12)] ring-1 ring-[#EDF0F7] transition-transform active:scale-90"
                   >

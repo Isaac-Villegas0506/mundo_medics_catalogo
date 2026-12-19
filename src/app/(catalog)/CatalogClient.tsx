@@ -34,6 +34,7 @@ import {
   toggleFavoriteStorage,
 } from '@/utils/favorites';
 import InquiryPanel from '@/components/ui/InquiryPanel';
+import { logFilterApply, logSearch } from '@/utils/productEvents';
 
 /**
  * Fase 9 (rendimiento): los modales se cargan BAJO DEMANDA.
@@ -143,11 +144,14 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   const changeGender = (gender: GenderFilter) => {
     setActiveGender(gender);
     syncCatalogUrl(gender);
+    /* Fase 48 — Filtro aplicado: se guarda qué se filtró. */
+    logFilterApply('catalog', { filter: 'gender', value: gender });
   };
 
   const changeUniversity = (universityId: string) => {
     setActiveUniversity(universityId);
     syncCatalogUrl(activeGender, universityId);
+    logFilterApply('catalog', { filter: 'university', value: universityId || 'all' });
   };
 
   const resetFilters = () => {
@@ -307,6 +311,15 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     return { ...raw, hits: filtered };
   }, [searchIndex, debouncedQuery, activeGender, activeUniversity]);
 
+  /* Fase 48 — Registra la búsqueda cuando el texto ya está estabilizado.
+     Se guarda el texto exacto y cuántos resultados devolvió (0 = sin
+     resultados, para poder listar las búsquedas vacías en el panel). */
+  useEffect(() => {
+    if (!debouncedQuery) return;
+    const count = searchResult?.hits.length ?? 0;
+    logSearch(debouncedQuery, count);
+  }, [debouncedQuery, searchResult]);
+
   /* Cuántos resultados de búsqueda se muestran (paginación local). El contador
      se reinicia solo cuando cambia la consulta o un filtro, sin efecto. */
   const searchKey = `${debouncedQuery}|${activeGender}|${activeUniversity}`;
@@ -423,8 +436,14 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         viewMode={viewMode}
         onGenderChange={changeGender}
         onUniversityChange={changeUniversity}
-        onSortChange={setSortBy}
-        onViewChange={setViewMode}
+        onSortChange={(next) => {
+          setSortBy(next);
+          logFilterApply('catalog', { filter: 'sort', value: next });
+        }}
+        onViewChange={(next) => {
+          setViewMode(next);
+          logFilterApply('catalog', { filter: 'view', value: next });
+        }}
       />
 
         {/* Search result label */}
