@@ -121,43 +121,6 @@ function ListIcon({ className = '', strokeWidth = 2.3 }: { className?: string; s
   );
 }
 
-/* ── Iconos del selector de género (Fase 43) ──────────────────────────── */
-function GenderIcon({ gender, className = '' }: { gender: string; className?: string }) {
-  if (gender === 'Mujer') {
-    return (
-      <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="9" r="5.2" />
-        <path d="M12 14.2V22M8.6 18.6h6.8" />
-      </svg>
-    );
-  }
-  if (gender === 'Hombre') {
-    return (
-      <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="10" cy="14" r="5.2" />
-        <path d="M14 10l6.4-6.4M15 3.6h5.4V9" />
-      </svg>
-    );
-  }
-  if (gender === 'Unisex') {
-    return (
-      <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="5.2" />
-        <path d="M12 6.8V2.6M9.6 4.4h4.8M12 17.2v4.2M9.6 19.4h4.8" />
-      </svg>
-    );
-  }
-  // «Todos»: cuatro cuadrantes.
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
-      <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
-      <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
-      <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
-    </svg>
-  );
-}
-
 /**
  * Contenedor plegable con animación de altura (Fase 18).
  *
@@ -390,23 +353,18 @@ export default function CatalogFilters({
           />
         </button>
 
-        <Collapse open={genderOpen} id="catalog-gender-panel" className="mmf-gender" role="group" ariaLabel="Género">
-          {GENDER_FILTERS.map((gender) => {
-            const active = gender === activeGender;
-            return (
-              <button
-                key={gender}
-                type="button"
-                className="mmf-gender-btn"
-                onClick={() => onGenderChange(gender)}
-                aria-pressed={active}
-                aria-label={gender === 'Todos' ? 'Todos los géneros' : gender}
-              >
-                <GenderIcon gender={gender} className="mmf-gender-icon" />
-                <span className="mmf-gender-label">{gender}</span>
-              </button>
-            );
-          })}
+        <Collapse open={genderOpen} id="catalog-gender-panel" className="mmf-pills" role="group" ariaLabel="Género">
+          {GENDER_FILTERS.map((gender) => (
+            <button
+              key={gender}
+              type="button"
+              className="mmf-pill"
+              onClick={() => onGenderChange(gender)}
+              aria-pressed={gender === activeGender}
+            >
+              {gender}
+            </button>
+          ))}
         </Collapse>
       </div>
 

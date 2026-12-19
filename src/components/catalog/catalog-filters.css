@@ -67,7 +67,8 @@
 }
 
 .mmf-title {
-  font-size: clamp(19px, 3.6vw, 25px);
+  /* Fase 44: −15% respecto al tamaño anterior (19→16, 25→21). */
+  font-size: clamp(16px, 3.1vw, 21px);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -211,11 +212,13 @@
   height: clamp(58px, 11.6vw, 80px);
   align-items: center;
   justify-content: center;
-  border-radius: clamp(16px, 3.3vw, 23px);
+  /* Fase 44: bordes más cuadrados (antes clamp(16px, 3.3vw, 23px)). */
+  border-radius: clamp(9px, 1.9vw, 13px);
   background: #ffffff;
   border: 1.5px solid #e5eaf5;
   box-shadow: 0 2px 8px rgba(20, 40, 80, 0.03);
-  padding: 10px;
+  /* Menos relleno: el logo crece dentro del mismo botón. */
+  padding: 6px;
   cursor: pointer;
   transition: background-color 200ms ease-in-out, border-color 200ms ease-in-out,
     transform 180ms ease-in-out;
@@ -233,8 +236,9 @@
 .mmf-uni img {
   width: auto;
   height: auto;
-  max-width: clamp(64px, 13.6vw, 94px);
-  max-height: clamp(28px, 6vw, 42px);
+  /* Fase 44: logo más grande dentro del mismo botón. */
+  max-width: clamp(76px, 16vw, 110px);
+  max-height: clamp(34px, 7.4vw, 52px);
   object-fit: contain;
 }
 
@@ -252,7 +256,8 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  border-radius: clamp(16px, 3.2vw, 22px);
+  /* Fase 44: mismo radio más cuadrado que los botones de universidad. */
+  border-radius: clamp(9px, 1.9vw, 13px);
   background: #eef2ff;
   border: 0;
   font-size: clamp(11px, 2.2vw, 15px);
@@ -339,81 +344,6 @@
   color: #ffffff;
   font-weight: 600;
   box-shadow: 0 4px 12px rgba(36, 94, 214, 0.22);
-}
-
-/* ── Selector de género (Fase 43) ───────────────────────────────────────
-   Control segmentado: una pista con las cuatro opciones, cada una con icono
-   y etiqueta. La opción activa se eleva sobre la pista con fondo blanco y
-   sombra suave; el resto queda en gris azulado. Compacto en móvil (una sola
-   fila) y aún más en escritorio (sin etiqueta, solo icono + tooltip). */
-.mmf-gender {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 16px;
-  background: #eef2fb;
-  border: 1px solid #e4e9f5;
-}
-
-.mmf-gender-btn {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 46px;
-  padding: 0 2px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: #5a6b8c;
-  font-size: clamp(11px, 2.5vw, 15px);
-  font-weight: 600;
-  line-height: 1.1;
-  cursor: pointer;
-  transition: background-color 180ms ease-in-out, color 180ms ease-in-out,
-    box-shadow 180ms ease-in-out, transform 140ms ease-out;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.mmf-gender-btn:hover {
-  color: var(--mmf-ink);
-  background: rgba(255, 255, 255, 0.6);
-}
-
-.mmf-gender-btn:active {
-  transform: scale(0.97);
-}
-
-.mmf-gender-btn[aria-pressed='true'] {
-  background: #ffffff;
-  color: #245ed6;
-  box-shadow: 0 2px 8px rgba(36, 94, 214, 0.16);
-}
-
-.mmf-gender-btn:focus-visible {
-  outline: 2px solid #2460db;
-  outline-offset: 1px;
-}
-
-.mmf-gender-icon {
-  flex-shrink: 0;
-  width: clamp(17px, 3.4vw, 21px);
-  height: clamp(17px, 3.4vw, 21px);
-}
-
-.mmf-gender-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mmf-gender-btn {
-    transition: none;
-  }
 }
 
 /* ── Barra Ordenar por ──────────────────────────────────────────────── */
@@ -636,13 +566,15 @@
   .mmf-uni {
     width: 54px;
     height: 38px;
-    padding: 4px;
-    border-radius: 10px;
+    /* Fase 44: menos relleno y borde más cuadrado; el botón no cambia de tamaño. */
+    padding: 2px;
+    border-radius: 8px;
   }
 
   .mmf-uni img {
-    max-width: 42px;
-    max-height: 22px;
+    /* Fase 44: logo más grande dentro del mismo botón. */
+    max-width: 48px;
+    max-height: 30px;
   }
 
   .mmf-uni-fallback {
@@ -670,26 +602,6 @@
 
   .mmf-pill[aria-pressed='true'] {
     box-shadow: 0 2px 8px rgba(36, 94, 214, 0.18);
-  }
-  /* Selector de genero en escritorio: pista compacta */
-  .mmf-gender {
-    display: inline-flex;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 12px;
-  }
-
-  .mmf-gender-btn {
-    min-height: 32px;
-    padding: 0 10px;
-    border-radius: 9px;
-    gap: 5px;
-    font-size: 12.5px;
-  }
-
-  .mmf-gender-icon {
-    width: 16px;
-    height: 16px;
   }
 
   /* Orden + vista: a la derecha de la barra */
@@ -754,11 +666,13 @@
   .mmf-uni {
     width: 46px;
     height: 34px;
+    padding: 2px;
+    border-radius: 7px;
   }
 
   .mmf-uni img {
-    max-width: 36px;
-    max-height: 20px;
+    max-width: 42px;
+    max-height: 26px;
   }
 
   .mmf-pill {

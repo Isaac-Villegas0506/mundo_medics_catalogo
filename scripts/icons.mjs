@@ -98,6 +98,18 @@ function extractFromSource(source) {
     add(s[1], s.index);
   }
 
+  /* ── Patrón 5: mapas `const X_ICON = { clave: 'nombre' }` ────────────────
+     Se usan para traducir un tipo a su icono (p. ej. KIND_ICON en las
+     sugerencias del buscador). Sin esto, esos glifos no entraban en la fuente
+     y se veían como texto («group», «checkroom»…). */
+  for (const mapMatch of source.matchAll(
+    /const\s+[A-Z0-9_]*ICON[A-Z0-9_]*\s*(?::[^=]+)?=\s*\{([\s\S]*?)\};/g
+  )) {
+    for (const s of mapMatch[1].matchAll(new RegExp(`:\\s*'${ICON_RE}'`, 'g'))) {
+      add(s[1], mapMatch.index);
+    }
+  }
+
   return found;
 }
 
