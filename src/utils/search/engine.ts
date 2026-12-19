@@ -52,6 +52,7 @@ export interface SearchIndex {
 
 type FieldKey =
   | 'name'
+  | 'code'
   | 'category'
   | 'career'
   | 'university'
@@ -99,6 +100,7 @@ export interface SearchResult {
 
 const FIELD_WEIGHTS: Record<FieldKey, number> = {
   name: 10,
+  code: 9,
   career: 7,
   category: 6,
   university: 6,
@@ -233,6 +235,7 @@ export function buildSearchIndex(
       nameCompact: compactKey(product.name),
       fields: [
         field('name', product.name),
+        field('code', product.internal_code ?? ''),
         field('category', product.category),
         field('career', careerNames),
         field('university', uniText),
@@ -563,15 +566,23 @@ export function searchProducts(
     // Desempate estable: destacados primero, luego orden manual.
     const featuredBonus = doc.product.is_featured ? 0.5 : 0;
 
+    /* Fase 43 — La popularidad es criterio SECUNDARIO: solo desempata, no
+       altera la relevancia. Se acota a un valor pequeño (máx. ~0.9) para que
+       un producto muy consultado no adelante a uno que coincide mejor. */
+    const popularityBonus = Math.min(Math.max(doc.product.popularity ?? 0, 0), 30) * 0.03;
+
     hits.push({
       product: doc.product,
-      score: total + featuredBonus,
+      score: total + featuredBonus + popularityBonus,
       matchedFields: [...matchedFields],
     });
   }
 
   hits.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
+    const pa = a.product.popularity ?? 0;
+    const pb = b.product.popularity ?? 0;
+    if (Math.abs(pb - pa) > 1e-9) return pb - pa;
     const fa = a.product.is_featured ? 1 : 0;
     const fb = b.product.is_featured ? 1 : 0;
     if (fb !== fa) return fb - fa;
@@ -633,6 +644,12 @@ export interface Suggestion {
   /** Texto que se coloca en el buscador al elegirla. */
   query: string;
   kind: ConceptKind | 'producto';
+  /**
+   * Clave estable para React. Dos productos distintos pueden compartir nombre
+   * (p. ej. la misma chaqueta en Mujer y en Hombre), así que la etiqueta sola
+   * no sirve como key: se usa el id del producto cuando existe.
+   */
+  key?: string;
 }
 
 /**
@@ -690,6 +707,7 @@ export function getSuggestions(
           label: doc.product.name,
           query: doc.product.name,
           kind: 'producto',
+          key,
         });
       }
     }

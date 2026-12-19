@@ -31,6 +31,7 @@ function GraduationCapIcon({ className = '' }: { className?: string }) {
 const navLinks = [
   { icon: 'dashboard', label: 'Dashboard', href: '/admin' },
   { icon: 'inventory_2', label: 'Productos', href: '/admin/products' },
+  { icon: 'insights', label: 'Analíticas', href: '/admin/analytics' },
   { icon: 'category', label: 'Categorías', href: '/admin/categories' },
   { icon: 'school', label: 'Universidades', href: '/admin/universities' },
   { icon: 'star', label: 'Destacados', href: '/admin/featured' },
@@ -41,6 +42,7 @@ const navLinks = [
 const TITLES: Record<string, string> = {
   '/admin': 'Panel de Control',
   '/admin/products': 'Productos',
+  '/admin/analytics': 'Analíticas de productos',
   '/admin/categories': 'Categorías',
   '/admin/featured': 'Destacados',
   '/admin/settings': 'Ajustes',

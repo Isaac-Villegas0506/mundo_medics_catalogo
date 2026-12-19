@@ -167,7 +167,7 @@ export default function TopAppBar({ onSearch, suggestionsFor }: TopAppBarProps) 
         className="absolute left-0 right-0 top-[calc(100%+6px)] z-[60] max-h-[320px] overflow-y-auto rounded-xl border border-line bg-surface py-1.5 shadow-[0_14px_36px_rgba(16,36,77,0.14)] dark:border-white/10 dark:bg-zinc-900"
       >
         {suggestions.map((suggestion, index) => (
-          <li key={`${suggestion.kind}:${suggestion.label}`} role="presentation">
+          <li key={suggestion.key ?? `${suggestion.kind}:${suggestion.label}`} role="presentation">
             <button
               type="button"
               role="option"

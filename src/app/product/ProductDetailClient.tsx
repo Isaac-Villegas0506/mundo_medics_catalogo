@@ -17,6 +17,7 @@ import { useEmbroideryPrice } from '@/hooks/useEmbroideryPrice';
 import { seedSettingsCache, type StoreSettings } from '@/utils/settingsCache';
 import { isSingleColorProduct } from '@/utils/productColor';
 import { callPublicRpc } from '@/utils/supabase/publicRest';
+import { logProductEvent } from '@/utils/productEvents';
 
 const ImageLightbox = dynamic(() => import('@/components/ui/ImageLightbox'), {
   ssr: false,
@@ -90,6 +91,10 @@ export default function ProductDetailClient({
 
     const send = () => {
       void callPublicRpc('log_product_view', { p_product_id: product.id });
+      /* Fase 43 — La ficha completa también es una visualización del producto
+         en el sistema de popularidad (además de la tabla histórica
+         `product_views` que ya usa el dashboard). */
+      logProductEvent(product.id, 'view', 'product_detail');
     };
 
     if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
@@ -251,6 +256,7 @@ export default function ProductDetailClient({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => logProductEvent(product.id, 'inquiry', 'product_detail')}
                 className="flex min-w-0 flex-1 items-center justify-center gap-2.5 rounded-2xl bg-whatsapp py-3.5 text-base font-semibold text-white shadow-[0_4px_20px_rgba(37,211,102,0.35)] transition-colors hover:bg-whatsapp-hover active:scale-[0.98] md:py-4"
               >
                 <WhatsappIcon className="h-5 w-5" />

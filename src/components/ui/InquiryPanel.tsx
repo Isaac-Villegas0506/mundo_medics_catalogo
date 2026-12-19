@@ -19,6 +19,7 @@ import {
   getInquirySnapshot,
   getInquiryServerSnapshot,
 } from '@/utils/inquiryList';
+import { logInquiryList } from '@/utils/productEvents';
 
 const HINT_KEY = 'inquiryHintDismissed';
 
@@ -150,6 +151,9 @@ export default function InquiryPanel({ placement = 'default' }: InquiryPanelProp
 
   const handleSend = () => {
     if (!whatsappUrl) return;
+    /* Fase 43 — Envío de la lista: una fila de lote más una consulta
+       `inquiry_list` por cada producto. El servidor ignora repetidos. */
+    logInquiryList(items.map((item) => item.id), 'inquiry_panel');
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 

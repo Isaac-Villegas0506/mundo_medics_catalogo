@@ -20,6 +20,7 @@ import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 import { useDragToClose } from '@/hooks/useDragToClose';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { useProductDetails } from '@/hooks/useProductDetails';
+import { logProductEvent } from '@/utils/productEvents';
 import type { Product } from '@/types/product';
 
 export type { Product };
@@ -82,6 +83,15 @@ function ModalContent({
 }) {
   const router = useRouter();
   const embroideryPrice = useEmbroideryPrice();
+
+  /* Fase 43 — Apertura de modal. `ModalContent` se monta una sola vez por
+     apertura (lleva `key` por producto y selección), así que este efecto es el
+     punto único: da igual desde dónde se abrió (tarjeta, buscador, ficha,
+     relacionados). El antiduplicado de `logProductEvent` cubre el doble render
+     de React y el servidor ignora repeticiones de la misma sesión. */
+  useEffect(() => {
+    logProductEvent(product.id, 'modal_open', 'modal');
+  }, [product.id]);
   const [embroideryLocations, setEmbroideryLocations] = React.useState<string[]>([]);
   const [relatedProductsData, setRelatedProductsData] = React.useState<Product[]>([]);
   const [showHint, setShowHint] = React.useState(() => {
@@ -414,6 +424,7 @@ function ModalContent({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => logProductEvent(product.id, 'inquiry', 'modal')}
                   className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-whatsapp px-2 text-[13px] font-semibold text-white transition-colors hover:bg-whatsapp-hover active:scale-[0.97] md:text-sm"
                 >
                   <WhatsappIcon className="h-4 w-4" />

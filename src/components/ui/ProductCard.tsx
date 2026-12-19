@@ -11,6 +11,8 @@ import {
   SINGLE_COLOR_TAG,
 } from '@/utils/productColor';
 import { sortSizes } from '@/utils/catalogConstants';
+import { useProductViewTracker } from '@/hooks/useProductViewTracker';
+import type { ProductEventSource } from '@/utils/productEvents';
 
 /** Selección hecha en la tarjeta que se conserva al abrir la ficha. */
 export interface ProductCardSelection {
@@ -31,6 +33,12 @@ interface ProductCardProps {
    * relacionados dentro del modal de detalles.
    */
   variant?: 'catalog' | 'compact';
+  /**
+   * Fase 43: origen que se guarda con la visualización (catálogo, búsqueda,
+   * categoría, favoritos, relacionados…). La vista se cuenta cuando la tarjeta
+   * entra en pantalla, no al montar.
+   */
+  source?: ProductEventSource;
 }
 
 /** Etiquetas antiguas de género que ya no se pintan como badge. */
@@ -58,7 +66,9 @@ function CatalogProductCard({
   isFavorite,
   onToggleFavorite,
   onClick,
+  source = 'catalog',
 }: ProductCardProps) {
+  const viewRef = useProductViewTracker(product.id, source);
   const variants = normalizeColorVariants(product);
   const [colorIndex, setColorIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
@@ -84,7 +94,10 @@ function CatalogProductCard({
   const showColorCircles = !singleColor && variants.length > 1;
 
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden bg-white p-2.5 shadow-[0_8px_26px_rgba(16,36,77,0.07)] ring-1 ring-line/70 transition-shadow duration-300 [@media(hover:hover)]:hover:shadow-[0_12px_32px_rgba(16,36,77,0.10)] dark:bg-zinc-900 dark:ring-white/[0.08] md:p-3">
+    <article
+      ref={viewRef}
+      className="group flex h-full min-w-0 flex-col overflow-hidden bg-white p-2.5 shadow-[0_8px_26px_rgba(16,36,77,0.07)] ring-1 ring-line/70 transition-shadow duration-300 [@media(hover:hover)]:hover:shadow-[0_12px_32px_rgba(16,36,77,0.10)] dark:bg-zinc-900 dark:ring-white/[0.08] md:p-3"
+    >
       <div className="relative -mx-2.5 -mt-2.5 aspect-[3/4] w-auto overflow-hidden bg-surface-subtle md:-mx-3 md:-mt-3 dark:bg-zinc-800">
         <button
           type="button"
@@ -263,7 +276,9 @@ function CompactProductCard({
   isFavorite,
   onToggleFavorite,
   onClick,
+  source = 'related',
 }: ProductCardProps) {
+  const viewRef = useProductViewTracker(product.id, source);
   const variants = normalizeColorVariants(product);
   const [colorIndex, setColorIndex] = useState(0);
   const safeColorIndex = Math.min(colorIndex, Math.max(variants.length - 1, 0));
@@ -273,7 +288,7 @@ function CompactProductCard({
   const isOutOfStock = product.status === 'Agotado';
 
   return (
-    <article className="group flex h-full min-w-0 flex-col">
+    <article ref={viewRef} className="group flex h-full min-w-0 flex-col">
       <div className="relative mb-3 aspect-[3/4] w-full overflow-hidden rounded-[20px] bg-surface-subtle ring-1 ring-line/80 dark:bg-zinc-800 dark:ring-white/[0.08]">
         <button
           type="button"

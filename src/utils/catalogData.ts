@@ -24,6 +24,53 @@ export type { IncludedProductSummary };
 
 const CACHE_REVALIDATE_SECONDS = 60;
 
+/**
+ * Fase 43 — Mapa `id → índice de popularidad` desde la vista
+ * `product_popularity` (pública: solo el número de orden, sin conteos).
+ *
+ * Si la migración 015 todavía no está aplicada la vista no existe: se devuelve
+ * un mapa vacío y el catálogo conserva su orden de siempre. Nunca rompe la
+ * tienda por una migración pendiente.
+ */
+export const getCachedPopularity = unstable_cache(
+  async (): Promise<Record<string, number>> => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('product_popularity')
+      .select('product_id, popularity')
+      .limit(2000);
+
+    if (error || !data) return {};
+
+    const map: Record<string, number> = {};
+    for (const row of data as { product_id: string; popularity: number | string }[]) {
+      const value = Number(row.popularity);
+      if (row.product_id && Number.isFinite(value)) map[row.product_id] = value;
+    }
+    return map;
+  },
+  ['catalog-popularity'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products', 'analytics'] }
+);
+
+/** Añade `popularity` a cada producto y los ordena por interés real. */
+function withPopularity(products: Product[], scores: Record<string, number>): Product[] {
+  return products
+    .map((p) => ({ ...p, popularity: scores[p.id] ?? 0 }))
+    .sort((a, b) => {
+      const diff = (b.popularity ?? 0) - (a.popularity ?? 0);
+      if (Math.abs(diff) > 1e-9) return diff;
+      // Empate: se conserva el criterio de siempre (destacados, orden, fecha).
+      const fa = a.is_featured ? 1 : 0;
+      const fb = b.is_featured ? 1 : 0;
+      if (fb !== fa) return fb - fa;
+      const oa = a.order_index ?? 0;
+      const ob = b.order_index ?? 0;
+      if (oa !== ob) return oa - ob;
+      return (b.created_at ?? '').localeCompare(a.created_at ?? '');
+    });
+}
+
 export const getCachedCategories = unstable_cache(
   async (): Promise<{ id: string; name: string }[]> => {
     const supabase = createPublicClient();
@@ -196,19 +243,24 @@ export const getCachedCareers = unstable_cache(
 export const getCachedCategoryProducts = unstable_cache(
   async (categoryNames: string[]): Promise<Product[]> => {
     const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from('products')
-      .select(CARD_FIELDS)
-      .in('category', categoryNames)
-      .neq('status', 'Oculto')
-      .order('is_featured', { ascending: false })
-      .order('order_index', { ascending: true })
-      .order('created_at', { ascending: false });
+    const [catRes, popularity] = await Promise.all([
+      supabase
+        .from('products')
+        .select(CARD_FIELDS)
+        .in('category', categoryNames)
+        .neq('status', 'Oculto')
+        .order('is_featured', { ascending: false })
+        .order('order_index', { ascending: true })
+        .order('created_at', { ascending: false })
+        .limit(500),
+      getCachedPopularity(),
+    ]);
 
-    if (error) {
-      throw new Error(`category products query failed: ${error.message}`);
+    if (catRes.error) {
+      throw new Error(`category products query failed: ${catRes.error.message}`);
     }
-    return (data || []) as unknown as Product[];
+    /* Fase 43 — Mismo orden inteligente que el catálogo general. */
+    return withPopularity((catRes.data || []) as unknown as Product[], popularity);
   },
   ['category-products'],
   { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products'] }
@@ -225,18 +277,24 @@ export const getCachedCategoryProducts = unstable_cache(
 export const getCachedSearchCorpus = unstable_cache(
   async (): Promise<Product[]> => {
     const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from('products')
-      .select(`${CARD_FIELDS}, description, material`)
-      .neq('status', 'Oculto')
-      .order('is_featured', { ascending: false })
-      .order('order_index', { ascending: true })
-      .order('created_at', { ascending: false });
+    const [corpusRes, popularity] = await Promise.all([
+      supabase
+        .from('products')
+        .select(`${CARD_FIELDS}, description, material`)
+        .neq('status', 'Oculto')
+        .order('is_featured', { ascending: false })
+        .order('order_index', { ascending: true })
+        .order('created_at', { ascending: false })
+        .limit(500),
+      getCachedPopularity(),
+    ]);
 
-    if (error) {
-      throw new Error(`search corpus query failed: ${error.message}`);
+    if (corpusRes.error) {
+      throw new Error(`search corpus query failed: ${corpusRes.error.message}`);
     }
-    return (data || []) as unknown as Product[];
+    /* Fase 43 — El corpus lleva la popularidad para usarla como criterio
+       secundario de la búsqueda (la relevancia manda; la popularidad desempata). */
+    return withPopularity((corpusRes.data || []) as unknown as Product[], popularity);
   },
   ['catalog-search-corpus'],
   { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products'] }
@@ -253,13 +311,17 @@ export const getCachedCatalogPageZero = unstable_cache(
   ): Promise<{ products: Product[]; totalCount: number }> => {
     const supabase = createPublicClient();
 
+    /* Fase 43 — Sin `range`: se trae el conjunto completo filtrado (el catálogo
+       es pequeño) para ordenarlo por popularidad real y paginar después. El
+       orden de la consulta queda como desempate estable. */
     let productsQuery = supabase
       .from('products')
       .select(CARD_FIELDS, { count: 'exact' })
       .order('is_featured', { ascending: false })
       .order('order_index', { ascending: true })
       .order('created_at', { ascending: false })
-      .neq('status', 'Oculto');
+      .neq('status', 'Oculto')
+      .limit(500);
 
     if (safeCategory && safeCategory !== 'Todos') {
       productsQuery = productsQuery.eq('category', safeCategory);
@@ -289,14 +351,25 @@ export const getCachedCatalogPageZero = unstable_cache(
       productsQuery = productsQuery.eq('status', 'Disponible');
     }
 
-    const { data, count, error } = await productsQuery.range(0, PAGE_SIZE - 1);
-    if (error) {
-      throw new Error(`products page 0 query failed: ${error.message}`);
+    /* Fase 43 — El catálogo es pequeño (decenas de productos), así que se trae
+       completo para poder ordenar por popularidad real y después paginar en
+       memoria. Ordenar en la base exigiría un join con la vista y perderíamos
+       el orden por defecto cuando la vista aún no existe. */
+    const [productsRes, popularity] = await Promise.all([
+      productsQuery,
+      getCachedPopularity(),
+    ]);
+
+    if (productsRes.error) {
+      throw new Error(`products page 0 query failed: ${productsRes.error.message}`);
     }
 
+    const all = (productsRes.data || []) as unknown as Product[];
+    const sorted = withPopularity(all, popularity);
+
     return {
-      products: (data || []) as unknown as Product[],
-      totalCount: count ?? 0,
+      products: sorted.slice(0, PAGE_SIZE),
+      totalCount: productsRes.count ?? sorted.length,
     };
   },
   ['catalog-page-0'],

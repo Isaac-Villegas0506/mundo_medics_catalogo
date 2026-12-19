@@ -40,6 +40,15 @@ export interface Product {
   order_index?: number;
   /** Fecha de creación: se usa para ordenar por «Más recientes». */
   created_at?: string;
+  /** Código interno del producto (solo visible en el panel de administración). */
+  internal_code?: string | null;
+  /**
+   * Fase 43 — Índice de popularidad calculado en Supabase (vista
+   * `product_popularity`): interacciones recientes con decaimiento temporal
+   * más un impulso de exploración para productos nuevos. Solo es un número de
+   * orden: no expone conteos ni datos de sesiones.
+   */
+  popularity?: number;
 }
 
 /** Resumen mínimo de un producto incluido dentro de un set. */

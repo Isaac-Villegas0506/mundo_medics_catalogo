@@ -399,6 +399,7 @@ export default function CategoryCatalog({
                       isFavorite={favoriteIds.includes(product.id)}
                       onToggleFavorite={toggleFavorite}
                       onClick={openProductModal}
+                      source="category"
                     />
                   </div>
                 ))}

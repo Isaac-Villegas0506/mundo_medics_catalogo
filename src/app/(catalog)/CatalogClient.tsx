@@ -202,7 +202,44 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
       if (activeUniversity) {
         query = query.eq('university_id', activeUniversity);
       }
-      return query.range(from, from + PAGE_SIZE - 1);
+
+      /* Fase 43 — La página se ordena por popularidad real. Como el catálogo es
+         pequeño, se trae el conjunto filtrado completo y se pagina en memoria;
+         así el orden es coherente entre la carga inicial (SSR) y «Ver más». */
+      const [productsRes, popularityRes] = await Promise.all([
+        query.limit(500),
+        supabase.from('product_popularity').select('product_id, popularity').limit(2000),
+      ]);
+
+      if (productsRes.error) {
+        return { data: null, count: null, error: productsRes.error };
+      }
+
+      const scores = new Map<string, number>();
+      for (const row of (popularityRes.data || []) as { product_id: string; popularity: number | string }[]) {
+        const value = Number(row.popularity);
+        if (row.product_id && Number.isFinite(value)) scores.set(row.product_id, value);
+      }
+
+      const sorted = ((productsRes.data || []) as unknown as Product[])
+        .map((p) => ({ ...p, popularity: scores.get(p.id) ?? 0 }))
+        .sort((a, b) => {
+          const diff = (b.popularity ?? 0) - (a.popularity ?? 0);
+          if (Math.abs(diff) > 1e-9) return diff;
+          const fa = a.is_featured ? 1 : 0;
+          const fb = b.is_featured ? 1 : 0;
+          if (fb !== fa) return fb - fa;
+          const oa = a.order_index ?? 0;
+          const ob = b.order_index ?? 0;
+          if (oa !== ob) return oa - ob;
+          return (b.created_at ?? '').localeCompare(a.created_at ?? '');
+        });
+
+      return {
+        data: sorted.slice(from, from + PAGE_SIZE),
+        count: sorted.length,
+        error: null,
+      };
     },
     [activeGender, activeUniversity]
   );
@@ -482,6 +519,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
                     isFavorite={favorites.includes(product.id)}
                     onToggleFavorite={toggleFavorite}
                     onClick={openProductModal}
+                    source={searchResult ? 'search' : 'catalog'}
                   />
                 </div>
               ))}

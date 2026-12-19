@@ -229,6 +229,7 @@ export default function FavoritesPage() {
                 isFavorite={favorites.includes(product.id)}
                 onToggleFavorite={toggleFavorite}
                 onClick={openProductModal}
+                source="favorites"
               />
             ))
           )}
