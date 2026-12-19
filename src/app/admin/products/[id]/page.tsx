@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/utils/supabase/client';
@@ -65,7 +65,7 @@ export default function ProductEditorPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [successDialog, setSuccessDialog] = useState(false);
   const [categories, setCategories] = useState<AdminCategoryOption[]>([]);
-  const [universities, setUniversities] = useState<{ id: string; name: string; short_name: string | null; logo_url?: string | null }[]>([]);
+  const [universities, setUniversities] = useState<{ id: string; name: string; short_name: string | null; logo_url?: string | null; kind?: 'universidad' | 'instituto' | null }[]>([]);
   const [careers, setCareers] = useState<{ id: string; name: string; university_id: string | null }[]>([]);
   const [allProducts, setAllProducts] = useState<AdminProductSummary[]>([]);
   const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([]);
@@ -85,22 +85,22 @@ export default function ProductEditorPage() {
         creatingNew
           ? Promise.resolve(null)
           : supabase.from('products').select('*').eq('id', productId).single(),
-        supabase.from('universities').select('id, name, short_name, logo_url').order('order_index'),
+        supabase.from('universities').select('id, name, short_name, logo_url, kind').order('order_index'),
         supabase.from('careers').select('id, name, university_id').order('order_index'),
       ]);
 
       if (cancelled) return;
       if (catRes.data) setCategories(catRes.data as AdminCategoryOption[]);
       if (prodListRes.data) setAllProducts(prodListRes.data as AdminProductSummary[]);
-      /* Universidades y carreras pueden no existir si la migración 011 aún no
-         se aplicó. En ese caso el formulario sigue funcionando sin ellas. */
+      /* Universidades y carreras pueden no existir si la migraciÃ³n 011 aÃºn no
+         se aplicÃ³. En ese caso el formulario sigue funcionando sin ellas. */
       if (uniRes.data) setUniversities(uniRes.data);
       if (careerRes.data) setCareers(careerRes.data);
 
       if (productRes) {
         if (productRes.error || !productRes.data) {
           console.error('[admin/products] No se pudo cargar el producto:', productRes.error?.message);
-          setFormError('No se encontró el producto o no se pudo cargar. Verifica el ID.');
+          setFormError('No se encontrÃ³ el producto o no se pudo cargar. Verifica el ID.');
           setLoading(false);
           return;
         }
@@ -166,11 +166,11 @@ export default function ProductEditorPage() {
       return false;
     }
     if (!name) {
-      setFormError('Escribe un nombre para el color (por ejemplo «Rojo vino»).');
+      setFormError('Escribe un nombre para el color (por ejemplo Â«Rojo vinoÂ»).');
       return false;
     }
     if (formData.color_variants.some((v) => v.hex.toLowerCase() === hex)) {
-      setFormError('Ese tono ya está añadido. Elige otro o edita el existente.');
+      setFormError('Ese tono ya estÃ¡ aÃ±adido. Elige otro o edita el existente.');
       return false;
     }
 
@@ -272,7 +272,7 @@ export default function ProductEditorPage() {
       } catch (err) {
         console.error('Error uploading:', err);
         setFormError(
-          `No se pudo subir "${item.file.name}". ${err instanceof Error ? err.message : 'Inténtalo de nuevo.'}`
+          `No se pudo subir "${item.file.name}". ${err instanceof Error ? err.message : 'IntÃ©ntalo de nuevo.'}`
         );
       }
 
@@ -291,9 +291,9 @@ export default function ProductEditorPage() {
   };
 
   /**
-   * Subida de imágenes de REFERENCIA de bordado.
+   * Subida de imÃ¡genes de REFERENCIA de bordado.
    *
-   * Va a un estado y a un campo distintos de la galería: una referencia nunca
+   * Va a un estado y a un campo distintos de la galerÃ­a: una referencia nunca
    * se convierte en portada ni reemplaza una foto del producto.
    */
   const handleEmbroideryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -335,7 +335,7 @@ export default function ProductEditorPage() {
       } catch (err) {
         console.error('Error uploading embroidery reference:', err);
         setFormError(
-          `No se pudo subir "${item.file.name}". ${err instanceof Error ? err.message : 'Inténtalo de nuevo.'}`
+          `No se pudo subir "${item.file.name}". ${err instanceof Error ? err.message : 'IntÃ©ntalo de nuevo.'}`
         );
       }
 
@@ -374,16 +374,16 @@ export default function ProductEditorPage() {
       return;
     }
 
-    /* Público objetivo: clasificación obligatoria (ya no es una etiqueta). */
+    /* PÃºblico objetivo: clasificaciÃ³n obligatoria (ya no es una etiqueta). */
     if (!formData.audience) {
-      setFormError('Indica para quién es el producto: Hombre, Mujer o Unisex.');
+      setFormError('Indica para quiÃ©n es el producto: Hombre, Mujer o Unisex.');
       setSaving(false);
       return;
     }
 
-    /* Color único y varias variantes son excluyentes: si la casilla está
+    /* Color Ãºnico y varias variantes son excluyentes: si la casilla estÃ¡
        marcada solo se persiste la primera variante (si existe) para no dejar
-       un producto «de color único» con varios colores guardados. */
+       un producto Â«de color ÃºnicoÂ» con varios colores guardados. */
     const singleColor = formData.tags.includes(SINGLE_COLOR_TAG);
 
     const variantesLimpias = formData.color_variants
@@ -394,10 +394,10 @@ export default function ProductEditorPage() {
     const nombreColor =
       variantesFinales.length > 0
         ? variantesFinales.map((v) => v.name).join(', ')
-        : formData.color_name?.trim() || (singleColor ? 'Color único' : '');
+        : formData.color_name?.trim() || (singleColor ? 'Color Ãºnico' : '');
 
     if (!nombreColor) {
-      setFormError('Indica el color (o añade al menos una variante de color).');
+      setFormError('Indica el color (o aÃ±ade al menos una variante de color).');
       setSaving(false);
       return;
     }
@@ -412,22 +412,22 @@ export default function ProductEditorPage() {
       if (v.image) colorImages[v.hex] = v.image;
     }
 
-    /* La galería se deduplica ANTES de persistir: si la misma URL entra dos
+    /* La galerÃ­a se deduplica ANTES de persistir: si la misma URL entra dos
        veces, `image_url` y `gallery` acaban describiendo la misma foto dos
-       veces y la galería pública la pinta duplicada. El orden se conserva,
-       así que la portada sigue siendo la primera foto. */
+       veces y la galerÃ­a pÃºblica la pinta duplicada. El orden se conserva,
+       asÃ­ que la portada sigue siendo la primera foto. */
     const galeriaLimpia = Array.from(new Set(formData.gallery.filter(Boolean)));
 
-    /* El público objetivo ya no es una etiqueta: si un producto antiguo aún
-       trae «Varón»/«Mujer»/«Unisex» en `tags`, se limpia al guardar. */
-    const ETIQUETAS_GENERO = ['Varón', 'Hombre', 'Mujer', 'Unisex'];
+    /* El pÃºblico objetivo ya no es una etiqueta: si un producto antiguo aÃºn
+       trae Â«VarÃ³nÂ»/Â«MujerÂ»/Â«UnisexÂ» en `tags`, se limpia al guardar. */
+    const ETIQUETAS_GENERO = ['VarÃ³n', 'Hombre', 'Mujer', 'Unisex'];
     const etiquetasLimpias = (formData.tags || []).filter(
       (t) => !ETIQUETAS_GENERO.includes(t)
     );
 
-    /* `university_id` y `career_ids` son uuid en Postgres: un string vacío
-       revienta con «invalid input syntax for type uuid: ""». Se normaliza a
-       NULL (producto general) y se descartan carreras vacías. */
+    /* `university_id` y `career_ids` son uuid en Postgres: un string vacÃ­o
+       revienta con Â«invalid input syntax for type uuid: ""Â». Se normaliza a
+       NULL (producto general) y se descartan carreras vacÃ­as. */
     const UUID_RE =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const universityIdLimpio = UUID_RE.test(formData.university_id || '')
@@ -440,7 +440,7 @@ export default function ProductEditorPage() {
 
     const payload = {
       ...formData,
-      /* Las tallas se guardan siempre en orden canónico (XS, S, M, L, XL…)
+      /* Las tallas se guardan siempre en orden canÃ³nico (XS, S, M, L, XLâ€¦)
          para que no aparezcan desordenadas en la tarjeta ni en el modal. */
       sizes: sortSizes(formData.sizes),
       tags: etiquetasLimpias,
@@ -463,7 +463,7 @@ export default function ProductEditorPage() {
       console.error('Error al guardar el producto:', error);
       setFormError(
         error.code === '42501'
-          ? 'No tienes permiso para guardar. Tu cuenta no está como administrador.'
+          ? 'No tienes permiso para guardar. Tu cuenta no estÃ¡ como administrador.'
           : `No se pudo guardar: ${error.message}`
       );
       setSaving(false);
@@ -612,7 +612,7 @@ export default function ProductEditorPage() {
         open={successDialog}
         variant="success"
         title={isNew ? 'Producto creado' : 'Cambios guardados'}
-        confirmLabel="Seguir aquí"
+        confirmLabel="Seguir aquÃ­"
         cancelLabel="Ir a la lista"
         onConfirm={() => setSuccessDialog(false)}
         onCancel={() => {
@@ -621,8 +621,8 @@ export default function ProductEditorPage() {
         }}
       >
         {isNew
-          ? 'El producto ya está disponible en el catálogo.'
-          : 'Los datos del producto se actualizaron y el catálogo ya los muestra.'}
+          ? 'El producto ya estÃ¡ disponible en el catÃ¡logo.'
+          : 'Los datos del producto se actualizaron y el catÃ¡logo ya los muestra.'}
       </AdminDialog>
     </main>
   );

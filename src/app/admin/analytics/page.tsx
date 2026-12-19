@@ -724,7 +724,7 @@ export default function AnalyticsPage() {
                   />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7B879B]">Universidad</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7B879B]">Universidad / instituto</span>
                   <select
                     value={uniFilter}
                     onChange={(e) => setUniFilter(e.target.value)}

@@ -261,7 +261,7 @@ export default function CatalogFilters({
           >
             <span className="mmf-head-left">
               <GraduationCapIcon className="mmf-icon size-[clamp(22px,4.2vw,29px)]" />
-              <span className="mmf-title">Universidades</span>
+              <span className="mmf-title">Universidades e institutos</span>
             </span>
             <ChevronUpIcon
               className="mmf-chevron size-[clamp(18px,3.4vw,23px)]"
@@ -270,7 +270,7 @@ export default function CatalogFilters({
             />
           </button>
 
-          <Collapse open={universityOpen} id="catalog-university-panel" className="mmf-unis" role="group" ariaLabel="Universidades">
+          <Collapse open={universityOpen} id="catalog-university-panel" className="mmf-unis" role="group" ariaLabel="Universidades e institutos">
               {universities.map((uni) => {
                 const active = activeUniversity === uni.id;
                 const logoSrc = uni.logo_url || localLogoFor(uni);

@@ -395,7 +395,7 @@ export default function AdminProductsPage() {
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7B879B]">Universidad</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7B879B]">Universidad / instituto</span>
           <select
             value={universityFilter}
             onChange={(e) => setUniversityFilter(e.target.value)}
@@ -405,7 +405,7 @@ export default function AdminProductsPage() {
             {universities.map((u) => (
               <option key={u.id} value={u.id}>{u.short_name || u.name}</option>
             ))}
-            <option value="Sin universidad">Sin universidad</option>
+            <option value="Sin universidad">Sin universidad ni instituto</option>
           </select>
         </label>
 

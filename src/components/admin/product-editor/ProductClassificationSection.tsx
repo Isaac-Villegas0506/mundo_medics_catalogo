@@ -8,6 +8,8 @@ interface UniversityOption {
   name: string;
   short_name: string | null;
   logo_url?: string | null;
+  /** Fase 49: universidad o instituto. */
+  kind?: 'universidad' | 'instituto' | null;
 }
 
 interface CareerOption {
@@ -114,10 +116,10 @@ export default function ProductClassificationSection({
       {/* Logo de universidad: sí o no */}
       <fieldset className="mb-5">
         <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#AAB3C2]">
-          Logo de universidad
+          Logo de universidad o instituto
         </legend>
         <p className="mb-2.5 text-[11px] text-[#7B879B]">
-          ¿La prenda lleva el logo bordado de una universidad?
+          ¿La prenda lleva el logo bordado de una universidad o instituto?
         </p>
         <div className="flex flex-wrap gap-2">
           <button
@@ -130,7 +132,7 @@ export default function ProductClassificationSection({
                 : 'bg-[#F0F4FC] text-[#465775] hover:bg-[#E8ECF4]'
             }`}
           >
-            Sin logo de universidad
+            Sin logo
           </button>
           <button
             type="button"
@@ -146,14 +148,14 @@ export default function ProductClassificationSection({
                 : 'bg-[#F0F4FC] text-[#465775] hover:bg-[#E8ECF4]'
             }`}
           >
-            Con logo de universidad
+            Con logo de universidad o instituto
           </button>
         </div>
 
         {!hasUniversityLogo && (
           <p className="mt-1.5 text-[11px] text-[#7B879B]">
             Producto general: aparecerá en las categorías que elijas, sin filtro de
-            universidad.
+            universidad ni instituto.
           </p>
         )}
       </fieldset>
@@ -161,19 +163,20 @@ export default function ProductClassificationSection({
       {/* Universidad: solo si lleva logo de universidad */}
       {hasUniversityLogo && (
         <div className="mb-5">
-          <label className="mm-label">Universidad</label>
+          <label className="mm-label">Universidad o instituto</label>
           <div className="flex flex-wrap gap-2">
             {universities.map((u) => {
               const active = universityId === u.id;
               const logoSrc = u.logo_url || localLogoFor(u.short_name);
+              const isInstitute = u.kind === 'instituto';
               return (
                 <button
                   key={u.id}
                   type="button"
                   onClick={() => selectUniversity(u.id)}
                   aria-pressed={active}
-                  title={u.name}
-                  className={`flex h-12 min-w-[92px] items-center justify-center rounded-xl border px-3 transition-colors ${
+                  title={`${u.name}${isInstitute ? ' (instituto)' : ' (universidad)'}`}
+                  className={`flex h-12 min-w-[92px] flex-col items-center justify-center gap-0.5 rounded-xl border px-3 transition-colors ${
                     active
                       ? 'border-[#2460DB] bg-[#EAF0FF]'
                       : 'border-[#E5EAF5] bg-white hover:bg-[#F0F4FC]'
@@ -189,6 +192,11 @@ export default function ProductClassificationSection({
                   ) : (
                     <span className="text-[12px] font-semibold text-[#10244D]">
                       {u.short_name || u.name}
+                    </span>
+                  )}
+                  {isInstitute && (
+                    <span className="text-[9px] font-semibold uppercase tracking-wide text-[#245ED6]">
+                      Instituto
                     </span>
                   )}
                 </button>

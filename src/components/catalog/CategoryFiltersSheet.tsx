@@ -226,9 +226,9 @@ export default function CategoryFiltersSheet({
             )}
 
             {facets.universities.length > 0 && (
-              <section aria-label="Universidad" className={SECTION_CLASS}>
-                <h3 className={SECTION_TITLE_CLASS}>Universidad</h3>
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Universidad">
+              <section aria-label="Universidad o instituto" className={SECTION_CLASS}>
+                <h3 className={SECTION_TITLE_CLASS}>Universidad o instituto</h3>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Universidad o instituto">
                   <button
                     type="button"
                     className={optionClass(draft.universityId === '')}

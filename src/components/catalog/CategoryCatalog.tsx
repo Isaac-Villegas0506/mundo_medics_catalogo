@@ -153,7 +153,7 @@ export default function CategoryCatalog({
     const university = universities.find((item) => item.id === filters.universityId);
     activeChips.push({
       key: 'university',
-      label: `Universidad: ${university?.short_name || university?.name || 'Seleccionada'}`,
+      label: `Universidad / instituto: ${university?.short_name || university?.name || 'Seleccionada'}`,
     });
   }
   if (filters.careerId) {

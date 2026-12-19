@@ -25,6 +25,8 @@ interface University {
   description: string | null;
   is_active: boolean;
   order_index: number;
+  /** Fase 49: universidad o instituto. */
+  kind: 'universidad' | 'instituto' | null;
 }
 
 interface Career {
@@ -54,6 +56,7 @@ export default function UniversitiesPage() {
   const [selectedUniversity, setSelectedUniversity] = useState<string | null>(null);
   const [newUniversityName, setNewUniversityName] = useState('');
   const [newUniversityShort, setNewUniversityShort] = useState('');
+  const [newUniversityKind, setNewUniversityKind] = useState<'universidad' | 'instituto'>('universidad');
   const [newCareerName, setNewCareerName] = useState('');
 
   const [dialog, setDialog] = useState<{
@@ -116,6 +119,7 @@ export default function UniversitiesPage() {
       {
         name,
         short_name: newUniversityShort.trim() || null,
+        kind: newUniversityKind,
         order_index: universities.length + 1,
       },
     ]);
@@ -240,13 +244,13 @@ export default function UniversitiesPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-10">
       <AdminPageHeader
-        title="Universidades y carreras"
-        subtitle="Organiza el catálogo por universidad y por carrera. Los productos generales pueden quedarse sin universidad."
+        title="Universidades e institutos"
+        subtitle="Organiza el catálogo por universidad o instituto y por carrera. Los productos generales pueden quedarse sin institución."
       />
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* ── Universidades ─────────────────────────────────────────────── */}
-        <AdminCard title="Universidades">
+        <AdminCard title="Universidades e institutos">
 
           <div className="mb-4 flex flex-col gap-2 sm:flex-row">
             <AdminInput
@@ -261,6 +265,15 @@ export default function UniversitiesPage() {
               placeholder="Siglas"
               className="w-full sm:w-24"
             />
+            <select
+              value={newUniversityKind}
+              onChange={(e) => setNewUniversityKind(e.target.value as 'universidad' | 'instituto')}
+              aria-label="Tipo de institución"
+              className="min-h-11 rounded-xl border border-[#E5EAF5] bg-white px-3 text-sm text-[#10244D] focus:border-[#2460DB] focus:outline-none"
+            >
+              <option value="universidad">Universidad</option>
+              <option value="instituto">Instituto</option>
+            </select>
             <AdminButton onClick={addUniversity} disabled={saving || !newUniversityName.trim()}>
               Añadir
             </AdminButton>
@@ -294,6 +307,15 @@ export default function UniversitiesPage() {
                   >
                     <p className="truncate text-sm font-semibold text-[#10244D]">
                       {uni.short_name || uni.name}
+                      <span
+                        className={`ml-2 rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
+                          uni.kind === 'instituto'
+                            ? 'bg-[#EAF0FF] text-[#245ED6]'
+                            : 'bg-[#F0F4FC] text-[#7B879B]'
+                        }`}
+                      >
+                        {uni.kind === 'instituto' ? 'Instituto' : 'Universidad'}
+                      </span>
                     </p>
                     <p className="truncate text-[11px] text-[#7B879B]">{uni.name}</p>
                   </button>
@@ -328,8 +350,8 @@ export default function UniversitiesPage() {
               <li>
                 <AdminEmptyState
                   icon="school"
-                  title="Todavía no hay universidades"
-                  description="Agrega la primera con el formulario de arriba."
+                  title="Todavía no hay universidades ni institutos"
+                  description="Agrega el primero con el formulario de arriba."
                 />
               </li>
             )}
@@ -343,7 +365,7 @@ export default function UniversitiesPage() {
           </div>
           <p className="mb-4 text-[11px] leading-relaxed text-[#7B879B]">
             Las carreras son globales: una sola «Enfermería» sirve para todas las
-            universidades. La universidad se elige en cada producto.
+            universidades e institutos. La institución se elige en cada producto.
           </p>
 
           <div className="mb-4 flex gap-2">

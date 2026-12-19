@@ -167,12 +167,18 @@ export const getCachedCategoriesWithImages = unstable_cache(
 
 export const getCachedUniversities = unstable_cache(
   async (): Promise<
-    { id: string; name: string; short_name: string | null; logo_url: string | null }[]
+    {
+      id: string;
+      name: string;
+      short_name: string | null;
+      logo_url: string | null;
+      kind?: 'universidad' | 'instituto' | null;
+    }[]
   > => {
     const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('universities')
-      .select('id, name, short_name, logo_url')
+      .select('id, name, short_name, logo_url, kind')
       .eq('is_active', true)
       .order('order_index', { ascending: true });
 
