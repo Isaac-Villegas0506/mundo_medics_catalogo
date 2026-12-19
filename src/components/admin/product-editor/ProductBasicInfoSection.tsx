@@ -8,12 +8,19 @@ interface ProductBasicInfoSectionProps {
   internalCode: string;
   category: string;
   description: string;
+  material: string;
+  careInstructions: string;
   categories: AdminCategoryOption[];
   onNameChange: (value: string) => void;
   onInternalCodeChange: (value: string) => void;
   onCategoryChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
+  onMaterialChange: (value: string) => void;
+  onCareInstructionsChange: (value: string) => void;
 }
+
+/** Calidades de tela habituales. El campo admite cualquier otro texto. */
+const MATERIAL_OPTIONS = ['Antifluido', 'Drill', 'Tafeta'] as const;
 
 /** Sección de datos básicos del producto (nombre, SKU, categoría y descripción). */
 export default function ProductBasicInfoSection({
@@ -21,11 +28,15 @@ export default function ProductBasicInfoSection({
   internalCode,
   category,
   description,
+  material,
+  careInstructions,
   categories,
   onNameChange,
   onInternalCodeChange,
   onCategoryChange,
   onDescriptionChange,
+  onMaterialChange,
+  onCareInstructionsChange,
 }: ProductBasicInfoSectionProps) {
   return (
     <div className="mm-panel mm-panel-pad">
@@ -97,6 +108,55 @@ export default function ProductBasicInfoSection({
             rows={4}
             className="mm-input resize-none"
             placeholder="Describe las características principales..."
+          />
+        </div>
+
+        {/* Fase 46 — Calidad de tela y cuidados. Se muestran en el modal y en la ficha. */}
+        <div>
+          <label className="mm-label">Calidad de tela</label>
+          <input
+            type="text"
+            value={material}
+            onChange={(e) => onMaterialChange(e.target.value)}
+            className="mm-input"
+            placeholder="Ej. Antifluido"
+            list="material-options"
+          />
+          <datalist id="material-options">
+            {MATERIAL_OPTIONS.map((option) => (
+              <option key={option} value={option} />
+            ))}
+          </datalist>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {MATERIAL_OPTIONS.map((option) => {
+              const active = material.trim().toLowerCase() === option.toLowerCase();
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => onMaterialChange(option)}
+                  aria-pressed={active}
+                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                    active
+                      ? 'border-[#2460DB] bg-[#EAF0FF] text-[#245ED6]'
+                      : 'border-[#E5EAF5] bg-white text-[#465775] hover:bg-[#F0F4FC]'
+                  }`}
+                >
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <label className="mm-label">Cuidados de la prenda</label>
+          <textarea
+            value={careInstructions}
+            onChange={(e) => onCareInstructionsChange(e.target.value)}
+            rows={2}
+            className="mm-input resize-none"
+            placeholder="Ej. Lavar a mano, no usar lejía."
           />
         </div>
       </div>

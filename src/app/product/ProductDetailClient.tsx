@@ -8,6 +8,7 @@ import ProductGallery from '@/components/product/ProductGallery';
 import ProductOptions from '@/components/product/ProductOptions';
 import EmbroiderySelector from '@/components/product/EmbroiderySelector';
 import ProductIncludedSet from '@/components/product/ProductIncludedSet';
+import FabricQuality from '@/components/product/FabricQuality';
 import WhatsappIcon from '@/components/product/WhatsappIcon';
 import InquiryPanel from '@/components/ui/InquiryPanel';
 import SizeGuideModal from '@/components/modals/SizeGuideModal';
@@ -229,23 +230,11 @@ export default function ProductDetailClient({
             </div>
           )}
 
-          {product.care_instructions && (
-            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-line bg-surface-subtle p-4 md:p-5">
-              <span
-                className="material-symbols-outlined mt-0.5 text-ink-subtle"
-                style={{ fontVariationSettings: "'wght' 300" }}
-                aria-hidden="true"
-              >
-                laundry
-              </span>
-              <div>
-                <h4 className="mb-1 text-sm font-semibold text-ink">Cuidados de la prenda</h4>
-                <p className="text-xs leading-relaxed text-ink-secondary">
-                  {product.care_instructions}
-                </p>
-              </div>
-            </div>
-          )}
+          <FabricQuality
+            material={product.material}
+            careInstructions={product.care_instructions}
+            variant="detail"
+          />
         </div>
 
         {/* Pie CTA */}

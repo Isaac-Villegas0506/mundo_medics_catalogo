@@ -8,6 +8,10 @@ export interface ProductFormData {
   name: string;
   internal_code: string;
   description: string;
+  /** Calidad de tela (Antifluido, Drill, Tafeta…). Se guarda en `products.material`. */
+  material: string;
+  /** Cuidados de la prenda. Se guarda en `products.care_instructions`. */
+  care_instructions: string;
   category: string;
   status: string;
   action_text: string;

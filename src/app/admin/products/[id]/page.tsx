@@ -31,6 +31,8 @@ const INITIAL_FORM_DATA: ProductFormData = {
   name: '',
   internal_code: '',
   description: '',
+  material: '',
+  care_instructions: '',
   category: '',
   status: 'Disponible',
   action_text: 'Consultar',
@@ -107,6 +109,8 @@ export default function ProductEditorPage() {
           name: data.name || '',
           internal_code: data.internal_code || '',
           description: data.description || '',
+          material: data.material || '',
+          care_instructions: data.care_instructions || '',
           category: data.category || '',
           status: data.status || 'Disponible',
           action_text: data.action_text || 'Consultar',
@@ -530,6 +534,10 @@ export default function ProductEditorPage() {
 
           <ProductBasicInfoSection
             name={formData.name}
+            material={formData.material}
+            careInstructions={formData.care_instructions}
+            onMaterialChange={(v) => handleChange('material', v)}
+            onCareInstructionsChange={(v) => handleChange('care_instructions', v)}
             internalCode={formData.internal_code}
             category={formData.category}
             description={formData.description}

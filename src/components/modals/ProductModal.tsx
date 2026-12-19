@@ -11,6 +11,7 @@ import ProductOptions from '@/components/product/ProductOptions';
 import EmbroiderySelector from '@/components/product/EmbroiderySelector';
 import { useEmbroideryPrice } from '@/hooks/useEmbroideryPrice';
 import ProductIncludedSet from '@/components/product/ProductIncludedSet';
+import FabricQuality from '@/components/product/FabricQuality';
 import WhatsappIcon from '@/components/product/WhatsappIcon';
 import SizeGuideModal from '@/components/modals/SizeGuideModal';
 import { CARD_FIELDS } from '@/utils/catalogConstants';
@@ -369,20 +370,11 @@ function ModalContent({
                     />
                   )}
 
-                  {(product.material || product.care_instructions) && (
-                    <div className="border-t border-line-subtle pt-4 dark:border-zinc-800">
-                      {product.material && (
-                        <p className="mb-1 text-xs font-normal text-ink-muted dark:text-zinc-400">
-                          Material: {product.material}
-                        </p>
-                      )}
-                      {product.care_instructions && (
-                        <p className="text-xs font-normal text-ink-muted dark:text-zinc-400">
-                          Cuidado: {product.care_instructions}
-                        </p>
-                      )}
-                    </div>
-                  )}
+                  <FabricQuality
+                    material={product.material}
+                    careInstructions={product.care_instructions}
+                    variant="modal"
+                  />
 
                   {relatedProductsData.length > 0 && (
                     <div className="mt-5 border-t border-line-subtle pt-5 dark:border-zinc-800">
