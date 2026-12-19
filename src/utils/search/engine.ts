@@ -117,6 +117,7 @@ const FAMILY_BY_KIND: Record<ConceptKind, string> = {
   carrera: 'carrera',
   prenda: 'prenda',
   universidad: 'universidad',
+  instituto: 'instituto',
   publico: 'publico',
   color: 'color',
 };
@@ -126,6 +127,7 @@ const FIELD_FOR_KIND: Record<ConceptKind, FieldKey> = {
   carrera: 'career',
   prenda: 'category',
   universidad: 'university',
+  instituto: 'university',
   publico: 'audience',
   color: 'color',
 };

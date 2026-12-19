@@ -25,6 +25,7 @@ const KIND_ICON: Record<Suggestion['kind'], string> = {
   carrera: 'school',
   prenda: 'checkroom',
   universidad: 'account_balance',
+  instituto: 'account_balance',
   publico: 'group',
   color: 'palette',
   producto: 'search',

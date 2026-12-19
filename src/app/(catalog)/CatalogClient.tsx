@@ -585,10 +585,11 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
                 reales de cada modelo y sus colores y tallas disponibles.
               </p>
               <p className="mt-3 text-sm leading-relaxed text-ink-secondary dark:text-zinc-400">
-                Atendemos a estudiantes universitarios de carreras de salud y a
-                profesionales que buscan uniformes clínicos cómodos y
-                duraderos. Explora el catálogo por categoría, filtra por
-                universidad o público y consulta disponibilidad por WhatsApp.
+                Atendemos a estudiantes de universidades e institutos de
+                carreras de salud y a profesionales que buscan uniformes
+                clínicos cómodos y duraderos. Explora el catálogo por categoría,
+                filtra por universidad o público y consulta disponibilidad por
+                WhatsApp.
               </p>
             </div>
             <div>
@@ -600,7 +601,7 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
                 <li>Uniformes de enfermería y de psicología.</li>
                 <li>Uniformes de medicina y de otras especialidades de la salud.</li>
                 <li>Batas médicas y prendas profesionales.</li>
-                <li>Uniformes universitarios para carreras de salud.</li>
+                <li>Uniformes universitarios y de institutos para carreras de salud.</li>
               </ul>
             </div>
           </div>

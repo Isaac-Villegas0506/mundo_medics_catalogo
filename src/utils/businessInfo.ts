@@ -44,7 +44,7 @@ export const BUSINESS = {
   category: 'Tienda de uniformes',
   /** Descripción comercial para Google Maps y el pie de página. */
   description:
-    "Mundo Medic's es una tienda de uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de psicología, batas y ropa profesional para estudiantes universitarios y profesionales del sector salud. Atención personalizada por WhatsApp.",
+    "Mundo Medic's es una tienda de uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de psicología, batas y ropa profesional para estudiantes de universidades e institutos y profesionales del sector salud. Atención personalizada por WhatsApp.",
 } as const;
 
 /** Dirección en una línea, tal como se muestra en Google Maps. */

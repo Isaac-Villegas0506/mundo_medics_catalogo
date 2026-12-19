@@ -7,7 +7,7 @@
  * nunca inventan productos, solo ayudan a encontrar los que ya existen.
  */
 
-export type ConceptKind = 'carrera' | 'prenda' | 'universidad' | 'publico' | 'color';
+export type ConceptKind = 'carrera' | 'prenda' | 'universidad' | 'instituto' | 'publico' | 'color';
 
 export interface Concept {
   id: string;
@@ -105,7 +105,7 @@ export const CONCEPTS: Concept[] = [
     kind: 'prenda',
     label: 'Uniforme médico',
     generic: true,
-    terms: ['scrub', 'scrubs', 'uniforme medico', 'uniformes medicos', 'uniforme clinico', 'uniformes clinicos', 'uniforme sanitario', 'uniformes sanitarios', 'ropa medica', 'ropa profesional', 'uniforme universitario', 'uniformes universitarios', 'ropa universitaria', 'uniforme', 'uniformes', 'pijama quirurgica', 'pijamas quirurgicas', 'pijama', 'pijamas', 'conjunto medico', 'conjunto clinico'],
+    terms: ['scrub', 'scrubs', 'uniforme medico', 'uniformes medicos', 'uniforme clinico', 'uniformes clinicos', 'uniforme sanitario', 'uniformes sanitarios', 'ropa medica', 'ropa profesional', 'uniforme universitario', 'uniformes universitarios', 'ropa universitaria', 'uniforme de instituto', 'uniformes de instituto', 'uniforme instituto', 'uniforme', 'uniformes', 'pijama quirurgica', 'pijamas quirurgicas', 'pijama', 'pijamas', 'conjunto medico', 'conjunto clinico'],
   },
   {
     id: 'prenda:bata',
@@ -150,6 +150,15 @@ export const CONCEPTS: Concept[] = [
     kind: 'universidad',
     label: 'USAT',
     terms: ['usat', 'universidad catolica santo toribio de mogrovejo', 'santo toribio de mogrovejo', 'santo toribio', 'mogrovejo'],
+  },
+
+  /* ── Institutos (carreras de salud) ────────────────────────────────── */
+  {
+    id: 'instituto:generico',
+    kind: 'instituto',
+    label: 'Instituto',
+    generic: true,
+    terms: ['instituto', 'institutos', 'instituto superior', 'instituto tecnico', 'instituto de salud', 'instituto superior tecnologico', 'iests', 'escuela tecnica', 'carrera tecnica', 'tecnico en enfermeria', 'tecnica en enfermeria'],
   },
 
   /* ── Público ───────────────────────────────────────────────────────── */

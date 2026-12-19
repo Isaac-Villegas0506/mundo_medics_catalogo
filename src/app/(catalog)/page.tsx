@@ -13,7 +13,7 @@ import type { Product } from '@/types/product';
 
 const HOME_TITLE = "Uniformes médicos en Chiclayo | Mundo Medic's";
 const HOME_DESCRIPTION =
-  "Tienda de uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de psicología, batas y ropa profesional para estudiantes y profesionales del sector salud. Consulta por WhatsApp.";
+  "Tienda de uniformes médicos en Chiclayo: scrubs médicos, uniformes de enfermería y de psicología, batas y ropa profesional para estudiantes de universidades e institutos y profesionales del sector salud. Consulta por WhatsApp.";
 
 /* La vista previa al compartir (WhatsApp, Facebook, X) es distinta del SEO:
    invita a entrar y explorar el catálogo, no a leer una página informativa.
@@ -21,7 +21,7 @@ const HOME_DESCRIPTION =
    los cambió. */
 const OG_TITLE = "Mundo Medic's | Catálogo de Uniformes Médicos en Chiclayo";
 const OG_DESCRIPTION =
-  "Explora nuestro catálogo virtual de uniformes médicos en Chiclayo. Descubre scrubs, uniformes de medicina, enfermería, psicología y ropa profesional para el área de salud. ¡Encuentra tu modelo ideal!";
+  "Explora nuestro catálogo virtual de uniformes médicos en Chiclayo. Descubre scrubs, uniformes de medicina, enfermería, psicología y ropa profesional para estudiantes de universidades e institutos y para el área de salud. ¡Encuentra tu modelo ideal!";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getCachedSettings().catch(() => ({} as Record<string, string>));
@@ -43,6 +43,8 @@ export async function generateMetadata(): Promise<Metadata> {
       'uniformes clínicos',
       'batas médicas',
       'uniformes universitarios para carreras de salud',
+      'uniformes para institutos de salud',
+      'uniformes de enfermería y psicología Chiclayo',
       'ropa profesional para el sector salud',
     ],
     alternates: { canonical: '/' },
