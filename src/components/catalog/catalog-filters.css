@@ -94,13 +94,24 @@
   display: grid;
   grid-template-rows: 1fr;
   opacity: 1;
-  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 200ms ease-in-out;
+  /* Fase 50: plegado más suave. Antes 260ms se sentía de gol al deslizar. */
+  transition: grid-template-rows 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 340ms ease-in-out;
 }
 
 .mmf-collapse[data-open='false'] {
   grid-template-rows: 0fr;
   opacity: 0;
+}
+
+/* Escalonado: Género se pliega un poco después que Universidades para que
+   el cierre se lea como una secuencia y no como un salto único. */
+#catalog-gender-panel {
+  transition-delay: 70ms;
+}
+
+#catalog-gender-panel[data-open='true'] {
+  transition-delay: 0ms;
 }
 
 .mmf-collapse-inner {

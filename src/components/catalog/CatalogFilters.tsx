@@ -193,10 +193,16 @@ export default function CatalogFilters({
   const autoCollapsedRef = useRef(false);
 
   useEffect(() => {
-    const onScroll = () => {
+    /* Fase 50: el plegado por scroll se dispara tras un desliz sostenido, no
+       con el primer movimiento. Antes bastaba pasar de 90px y las secciones se
+       cerraban de gol; ahora se espera ~180ms de scroll para que la animación
+       se lea como una transición y no como un salto. */
+    let settleTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const applyScrollState = () => {
       if (manualToggleRef.current) return;
       const y = window.scrollY;
-      if (y > 90 && !autoCollapsedRef.current) {
+      if (y > 120 && !autoCollapsedRef.current) {
         autoCollapsedRef.current = true;
         setUniversityOpen(false);
         setGenderOpen(false);
@@ -207,8 +213,17 @@ export default function CatalogFilters({
         setGenderOpen(true);
       }
     };
+
+    const onScroll = () => {
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(applyScrollState, 160);
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (settleTimer) clearTimeout(settleTimer);
+    };
   }, []);
 
   const toggleUniversity = () => {
