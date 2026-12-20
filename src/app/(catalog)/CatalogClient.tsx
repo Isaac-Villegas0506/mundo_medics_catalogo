@@ -35,6 +35,12 @@ import {
 } from '@/utils/favorites';
 import InquiryPanel from '@/components/ui/InquiryPanel';
 import { logFilterApply, logSearch } from '@/utils/productEvents';
+import {
+  attachRanking,
+  buildRankingMap,
+  rankProducts,
+  type ProductRankingRow,
+} from '@/utils/productRanking';
 
 /**
  * Fase 9 (rendimiento): los modales se cargan BAJO DEMANDA.
@@ -85,8 +91,9 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResetKey, setSearchResetKey] = useState(0);
   const [careers] = useState<SearchCareer[]>(initial.careers ?? []);
-  /* Fase 14: orden y vista del catálogo (controles de la barra «Ordenar por»). */
-  const [sortBy, setSortBy] = useState<CatalogSortKey>('destacados');
+  /* Fase 14: orden y vista del catálogo (controles de la barra «Ordenar por»).
+     Fase 52: el orden por defecto es «Recomendados» (ranking inteligente). */
+  const [sortBy, setSortBy] = useState<CatalogSortKey>('recomendados');
   const [viewMode, setViewMode] = useState<CatalogViewMode>('grid');
 
   const [products, setProducts] = useState<Product[]>(initial.products);
@@ -207,37 +214,36 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
         query = query.eq('university_id', activeUniversity);
       }
 
-      /* Fase 43 — La página se ordena por popularidad real. Como el catálogo es
-         pequeño, se trae el conjunto filtrado completo y se pagina en memoria;
-         así el orden es coherente entre la carga inicial (SSR) y «Ver más». */
-      const [productsRes, popularityRes] = await Promise.all([
+      /* Fase 43 / Fase 52 — La página se ordena con el ranking inteligente
+         (puntuación + diversidad + exploración). Como el catálogo es pequeño,
+         se trae el conjunto filtrado completo y se pagina en memoria; así el
+         orden es coherente entre la carga inicial (SSR) y «Ver más». */
+      const [productsRes, rankingRes] = await Promise.all([
         query.limit(500),
-        supabase.from('product_popularity').select('product_id, popularity').limit(2000),
+        supabase
+          .from('product_ranking')
+          .select(
+            'product_id, category, open_rate, add_rate, novelty, size_score, score, category_score, confidence, rotation_key, exploration_priority'
+          )
+          .limit(2000),
       ]);
 
       if (productsRes.error) {
         return { data: null, count: null, error: productsRes.error };
       }
 
-      const scores = new Map<string, number>();
-      for (const row of (popularityRes.data || []) as { product_id: string; popularity: number | string }[]) {
-        const value = Number(row.popularity);
-        if (row.product_id && Number.isFinite(value)) scores.set(row.product_id, value);
-      }
+      /* Si la migración 019 aún no está aplicada, el ranking llega vacío y el
+         orden cae al criterio estable de siempre (destacados, orden, fecha). */
+      const rankingMap = buildRankingMap(
+        (rankingRes.data || []) as ProductRankingRow[]
+      );
 
-      const sorted = ((productsRes.data || []) as unknown as Product[])
-        .map((p) => ({ ...p, popularity: scores.get(p.id) ?? 0 }))
-        .sort((a, b) => {
-          const diff = (b.popularity ?? 0) - (a.popularity ?? 0);
-          if (Math.abs(diff) > 1e-9) return diff;
-          const fa = a.is_featured ? 1 : 0;
-          const fb = b.is_featured ? 1 : 0;
-          if (fb !== fa) return fb - fa;
-          const oa = a.order_index ?? 0;
-          const ob = b.order_index ?? 0;
-          if (oa !== ob) return oa - ob;
-          return (b.created_at ?? '').localeCompare(a.created_at ?? '');
-        });
+      const sorted = attachRanking(
+        rankProducts((productsRes.data || []) as unknown as Product[], rankingMap, {
+          pageSize: PAGE_SIZE,
+        }),
+        rankingMap
+      );
 
       return {
         data: sorted.slice(from, from + PAGE_SIZE),
@@ -337,11 +343,12 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
   /* Lista final que pinta la rejilla: resultados de búsqueda o catálogo. */
   const baseProducts = searchResult ? searchProductsList : products;
 
-  /* Fase 14: orden local sobre la página cargada. «Destacados» conserva el
-     orden del servidor (destacados primero, luego order_index y fecha). En
-     búsqueda, «Destacados» conserva el orden de relevancia. */
+  /* Fase 14: orden local sobre la página cargada. «Recomendados» conserva el
+     orden del servidor (ranking inteligente); «Destacados» conserva el orden
+     de siempre (destacados primero, luego order_index y fecha). En búsqueda,
+     ambos conservan el orden de relevancia. */
   const sortedProducts = useMemo(() => {
-    if (sortBy === 'destacados') return baseProducts;
+    if (sortBy === 'recomendados' || sortBy === 'destacados') return baseProducts;
     const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
     return [...baseProducts].sort((a, b) =>
       sortBy === 'nombre-az'

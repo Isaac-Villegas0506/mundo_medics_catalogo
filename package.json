@@ -13,6 +13,7 @@
     "icons:fix": "node scripts/check-icons.mjs --fix",
     "typecheck": "tsc --noEmit",
     "test:search": "tsx --test tests/search.test.ts",
+    "test:ranking": "tsx --test tests/ranking.test.ts",
     "search:fixture": "node scripts/capture-search-fixture.mjs"
   },
   "dependencies": {

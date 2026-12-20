@@ -9,6 +9,13 @@ import {
   type SizeFilter,
 } from '@/utils/catalogConstants';
 import type { IncludedProductSummary, Product } from '@/types/product';
+import {
+  attachRanking,
+  buildRankingMap,
+  rankProducts,
+  type ProductRankingRow,
+  type RankingMetrics,
+} from '@/utils/productRanking';
 export type { IncludedProductSummary };
 
 /**
@@ -53,22 +60,51 @@ export const getCachedPopularity = unstable_cache(
   { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products', 'analytics'] }
 );
 
-/** Añade `popularity` a cada producto y los ordena por interés real. */
-function withPopularity(products: Product[], scores: Record<string, number>): Product[] {
-  return products
-    .map((p) => ({ ...p, popularity: scores[p.id] ?? 0 }))
-    .sort((a, b) => {
-      const diff = (b.popularity ?? 0) - (a.popularity ?? 0);
-      if (Math.abs(diff) > 1e-9) return diff;
-      // Empate: se conserva el criterio de siempre (destacados, orden, fecha).
-      const fa = a.is_featured ? 1 : 0;
-      const fb = b.is_featured ? 1 : 0;
-      if (fb !== fa) return fb - fa;
-      const oa = a.order_index ?? 0;
-      const ob = b.order_index ?? 0;
-      if (oa !== ob) return oa - ob;
-      return (b.created_at ?? '').localeCompare(a.created_at ?? '');
-    });
+/**
+ * Fase 52 — Métricas del ranking inteligente desde la vista `product_ranking`
+ * (migración 019). Solo índices normalizados: sin conteos ni sesiones.
+ *
+ * Si la migración aún no está aplicada, la vista no existe y se devuelve un
+ * mapa vacío: el catálogo conserva su orden de siempre sin romperse.
+ */
+export const getCachedRanking = unstable_cache(
+  async (): Promise<Record<string, RankingMetrics>> => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('product_ranking')
+      .select(
+        'product_id, category, open_rate, add_rate, novelty, size_score, score, category_score, confidence, rotation_key, exploration_priority'
+      )
+      .limit(2000);
+
+    if (error || !data) return {};
+
+    const map = buildRankingMap(data as ProductRankingRow[]);
+    const out: Record<string, RankingMetrics> = {};
+    for (const [id, metrics] of map) out[id] = metrics;
+    return out;
+  },
+  ['catalog-ranking'],
+  { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'products', 'analytics'] }
+);
+
+/** Convierte el mapa serializable en el Map que usa el algoritmo. */
+export function toRankingMap(
+  scores: Record<string, RankingMetrics> | null | undefined
+): Map<string, RankingMetrics> {
+  return new Map(Object.entries(scores ?? {}));
+}
+
+/**
+ * Fase 52 — Orden inteligente: puntuación ponderada + diversidad + exploración
+ * + rotación diaria. Respeta el conjunto filtrado que recibe.
+ */
+function withPopularity(
+  products: Product[],
+  scores: Record<string, RankingMetrics>
+): Product[] {
+  const map = toRankingMap(scores);
+  return attachRanking(rankProducts(products, map), map);
 }
 
 export const getCachedCategories = unstable_cache(
@@ -259,7 +295,7 @@ export const getCachedCategoryProducts = unstable_cache(
         .order('order_index', { ascending: true })
         .order('created_at', { ascending: false })
         .limit(500),
-      getCachedPopularity(),
+      getCachedRanking(),
     ]);
 
     if (catRes.error) {
@@ -292,7 +328,7 @@ export const getCachedSearchCorpus = unstable_cache(
         .order('order_index', { ascending: true })
         .order('created_at', { ascending: false })
         .limit(500),
-      getCachedPopularity(),
+      getCachedRanking(),
     ]);
 
     if (corpusRes.error) {
@@ -363,7 +399,7 @@ export const getCachedCatalogPageZero = unstable_cache(
        el orden por defecto cuando la vista aún no existe. */
     const [productsRes, popularity] = await Promise.all([
       productsQuery,
-      getCachedPopularity(),
+      getCachedRanking(),
     ]);
 
     if (productsRes.error) {

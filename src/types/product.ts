@@ -51,6 +51,22 @@ export interface Product {
    * orden: no expone conteos ni datos de sesiones.
    */
   popularity?: number;
+  /**
+   * Fase 52 — Métricas del ranking inteligente (vista `product_ranking`):
+   * puntuación, popularidad relativa de categoría, tasas suavizadas,
+   * confianza, rotación diaria y prioridad de exploración. Solo índices 0..1.
+   */
+  ranking?: {
+    score: number;
+    categoryScore: number;
+    openRate: number;
+    addRate: number;
+    novelty: number;
+    sizeScore: number;
+    confidence: number;
+    rotationKey: number;
+    explorationPriority: number;
+  };
 }
 
 /** Resumen mínimo de un producto incluido dentro de un set. */

@@ -90,6 +90,29 @@ interface EventRow {
   created_at: string;
 }
 
+/** Fase 52 — Fila del ranking inteligente (RPC `analytics_ranking`, solo admin). */
+interface RankingRow {
+  product_id: string;
+  product_name: string;
+  image_url: string | null;
+  category: string | null;
+  status: string | null;
+  created_at: string | null;
+  views: number;
+  modal_opens: number;
+  add_to_list: number;
+  inquiries: number;
+  open_rate: number | null;
+  add_rate: number | null;
+  novelty: number | null;
+  size_score: number | null;
+  score: number | null;
+  category_score: number | null;
+  confidence: number | null;
+  exploration_priority: number | null;
+  computed_at: string | null;
+}
+
 const EMPTY_OVERVIEW: Overview = {
   views: 0,
   unique_products: 0,
@@ -221,13 +244,18 @@ export default function AnalyticsPage() {
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
 
+  /* Fase 52 — Ranking inteligente (puntuación, exploración, diversidad). */
+  const [ranking, setRanking] = useState<RankingRow[]>([]);
+  const [rankingAvailable, setRankingAvailable] = useState(false);
+  const [refreshingRanking, setRefreshingRanking] = useState(false);
+
   const range = useMemo(() => periodRange(period, fromInput, toInput), [period, fromInput, toInput]);
   const prev = useMemo(() => previousRange(range.from, range.to), [range]);
 
   const load = useCallback(async () => {
     setLoading(true);
 
-    const [ovRes, prevRes, prodRes, searchRes, tsRes, hourRes] = await Promise.all([
+    const [ovRes, prevRes, prodRes, searchRes, tsRes, hourRes, rankRes] = await Promise.all([
       supabase.rpc('analytics_overview', {
         p_from: range.from.toISOString(),
         p_to: range.to.toISOString(),
@@ -252,7 +280,13 @@ export default function AnalyticsPage() {
         p_from: range.from.toISOString(),
         p_to: range.to.toISOString(),
       }),
+      supabase.rpc('analytics_ranking'),
     ]);
+
+    /* Fase 52 — El ranking puede no existir si la migración 019 está pendiente:
+       se oculta su bloque sin afectar al resto del panel. */
+    setRankingAvailable(!rankRes.error);
+    setRanking((rankRes.data || []) as RankingRow[]);
 
     if (ovRes.error || prodRes.error) {
       // La migración 016 aún no está aplicada: se avisa sin romper el panel.
@@ -409,6 +443,41 @@ export default function AnalyticsPage() {
     () => [...products].sort((a, b) => b.views - a.views).slice(0, 5),
     [products]
   );
+
+  /* Fase 52 — Listas del ranking inteligente, solo con datos reales. */
+  const rankingLists = useMemo(() => {
+    const byScore = [...ranking].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+    const withViews = ranking.filter((r) => r.views > 0);
+    return {
+      byScore: byScore.slice(0, 8),
+      byOpenRate: [...withViews]
+        .sort((a, b) => (b.open_rate ?? 0) - (a.open_rate ?? 0))
+        .slice(0, 5),
+      byAddRate: [...withViews]
+        .sort((a, b) => (b.add_rate ?? 0) - (a.add_rate ?? 0))
+        .slice(0, 5),
+      lowImpressions: [...ranking]
+        .sort((a, b) => a.views - b.views)
+        .slice(0, 6),
+      newest: [...ranking]
+        .filter((r) => r.created_at)
+        .sort((a, b) => Date.parse(b.created_at || '') - Date.parse(a.created_at || ''))
+        .slice(0, 5),
+      exploration: [...ranking]
+        .sort((a, b) => (b.exploration_priority ?? 0) - (a.exploration_priority ?? 0))
+        .slice(0, 6),
+    };
+  }, [ranking]);
+
+  const refreshRanking = async () => {
+    setRefreshingRanking(true);
+    const { error } = await supabase.rpc('refresh_product_ranking');
+    if (!error) {
+      const { data } = await supabase.rpc('analytics_ranking');
+      setRanking((data || []) as RankingRow[]);
+    }
+    setRefreshingRanking(false);
+  };
 
   /* Recomendaciones automáticas basadas SOLO en los datos del período. */
   const recommendations = useMemo(() => {
@@ -701,6 +770,171 @@ export default function AnalyticsPage() {
               onSelect={setSelectedId}
             />
           </div>
+
+          {/* ── Ranking inteligente (Fase 52) ─────────────────────────── */}
+          {rankingAvailable && (
+            <section className="mm-panel mm-panel-pad">
+              <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                  <h2 className="text-[15px] font-semibold text-[#10244D]">Ranking inteligente</h2>
+                  <p className="mt-0.5 text-[11px] text-[#7B879B]">
+                    Puntuación = 35% apertura · 35% lista de consulta · 15% novedad · 15% tallas.
+                    Tasas suavizadas y ventana de 30 días.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void refreshRanking()}
+                  disabled={refreshingRanking}
+                  className="mm-btn mm-btn-secondary min-h-9 px-3 py-1.5 text-[12px]"
+                >
+                  <span
+                    className="material-symbols-outlined text-[16px]"
+                    style={{ fontVariationSettings: "'wght' 300" }}
+                    aria-hidden="true"
+                  >
+                    refresh
+                  </span>
+                  {refreshingRanking ? 'Recalculando…' : 'Recalcular ranking'}
+                </button>
+              </div>
+
+              {ranking.length === 0 ? (
+                <p className="rounded-xl bg-[#F7F9FE] px-4 py-6 text-center text-[12px] text-[#7B879B]">
+                  Aún no hay datos suficientes para calcular el ranking.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  <div>
+                    <h3 className="mb-2 text-[13px] font-semibold text-[#10244D]">
+                      Puntuación de popularidad
+                    </h3>
+                    <ul className="flex flex-col gap-1.5">
+                      {rankingLists.byScore.map((r) => (
+                        <li
+                          key={r.product_id}
+                          className="flex items-center gap-2.5 rounded-xl bg-[#F7F9FE] px-3 py-2"
+                        >
+                          <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#EAF0FF]">
+                            {r.image_url ? (
+                              <Image
+                                src={r.image_url}
+                                alt={r.product_name}
+                                width={32}
+                                height={32}
+                                className="size-full object-cover"
+                              />
+                            ) : (
+                              <span className="material-symbols-outlined text-[14px] text-[#AAB3C2]">
+                                image
+                              </span>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[12px] font-medium text-[#10244D]">
+                              {r.product_name}
+                            </p>
+                            <p className="text-[10px] text-[#7B879B]">
+                              {r.category || 'General'} · {r.views} vistas ·{' '}
+                              {Math.round((r.open_rate ?? 0) * 100)}% apertura
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full bg-[#EAF0FF] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#245ED6]">
+                            {(r.score ?? 0).toFixed(2)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="flex flex-col gap-4">
+                    <div>
+                      <h3 className="mb-2 text-[13px] font-semibold text-[#10244D]">
+                        Mayor tasa de apertura
+                      </h3>
+                      <ul className="flex flex-col gap-1">
+                        {rankingLists.byOpenRate.map((r) => (
+                          <li key={r.product_id} className="flex items-center justify-between gap-2 text-[12px]">
+                            <span className="min-w-0 truncate text-[#465775]">{r.product_name}</span>
+                            <span className="shrink-0 font-semibold tabular-nums text-[#245ED6]">
+                              {Math.round((r.open_rate ?? 0) * 100)}%
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h3 className="mb-2 text-[13px] font-semibold text-[#10244D]">
+                        Más añadidos a la lista de consulta
+                      </h3>
+                      <ul className="flex flex-col gap-1">
+                        {rankingLists.byAddRate.map((r) => (
+                          <li key={r.product_id} className="flex items-center justify-between gap-2 text-[12px]">
+                            <span className="min-w-0 truncate text-[#465775]">{r.product_name}</span>
+                            <span className="shrink-0 font-semibold tabular-nums text-[#16A36A]">
+                              {r.add_to_list} · {Math.round((r.add_rate ?? 0) * 100)}%
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h3 className="mb-2 text-[13px] font-semibold text-[#10244D]">
+                        Productos nuevos
+                      </h3>
+                      <ul className="flex flex-col gap-1">
+                        {rankingLists.newest.map((r) => (
+                          <li key={r.product_id} className="flex items-center justify-between gap-2 text-[12px]">
+                            <span className="min-w-0 truncate text-[#465775]">{r.product_name}</span>
+                            <span className="shrink-0 text-[11px] text-[#7B879B]">
+                              {formatDate(r.created_at)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="mb-2 text-[13px] font-semibold text-[#10244D]">
+                      Con pocas impresiones
+                    </h3>
+                    <ul className="flex flex-col gap-1">
+                      {rankingLists.lowImpressions.map((r) => (
+                        <li key={r.product_id} className="flex items-center justify-between gap-2 text-[12px]">
+                          <span className="min-w-0 truncate text-[#465775]">{r.product_name}</span>
+                          <span className="shrink-0 rounded-full bg-[#FFF8E6] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#B07A1E]">
+                            {r.views} vistas
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h3 className="mb-2 text-[13px] font-semibold text-[#10244D]">
+                      Oportunidades de exposición (exploración)
+                    </h3>
+                    <p className="mb-2 text-[11px] text-[#7B879B]">
+                      Productos con pocos datos que el catálogo reserva en posiciones iniciales.
+                    </p>
+                    <ul className="flex flex-col gap-1">
+                      {rankingLists.exploration.map((r) => (
+                        <li key={r.product_id} className="flex items-center justify-between gap-2 text-[12px]">
+                          <span className="min-w-0 truncate text-[#465775]">{r.product_name}</span>
+                          <span className="shrink-0 rounded-full bg-[#F0F4FC] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#465775]">
+                            {(r.exploration_priority ?? 0).toFixed(2)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
 
           {/* ── Ranking inteligente ───────────────────────────────────── */}
           <section className="mm-panel mm-panel-pad">

@@ -11,10 +11,11 @@ export interface CatalogUniversity {
   logo_url?: string | null;
 }
 
-export type CatalogSortKey = 'destacados' | 'nombre-az' | 'nombre-za';
+export type CatalogSortKey = 'recomendados' | 'destacados' | 'nombre-az' | 'nombre-za';
 export type CatalogViewMode = 'grid' | 'list';
 
 export const CATALOG_SORT_OPTIONS: { key: CatalogSortKey; label: string }[] = [
+  { key: 'recomendados', label: 'Recomendados' },
   { key: 'destacados', label: 'Destacados' },
   { key: 'nombre-az', label: 'Nombre (A–Z)' },
   { key: 'nombre-za', label: 'Nombre (Z–A)' },
@@ -260,7 +261,7 @@ export default function CatalogFilters({
   };
 
   const activeSortLabel =
-    CATALOG_SORT_OPTIONS.find((option) => option.key === sortBy)?.label ?? 'Destacados';
+    CATALOG_SORT_OPTIONS.find((option) => option.key === sortBy)?.label ?? 'Recomendados';
 
   return (
     <section aria-label="Filtros del catálogo" className="mmf-root">
