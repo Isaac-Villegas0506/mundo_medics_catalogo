@@ -58,3 +58,6 @@ dev.log
 
 # Andamiaje local de Perch
 .perch/
+
+# Log local del servidor de desarrollo
+dev-server.log

@@ -201,6 +201,13 @@ export const getCachedCategoriesWithImages = unstable_cache(
   { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'categories'] }
 );
 
+/**
+ * Universidades e institutos activos, ordenados por la CANTIDAD REAL de
+ * productos activos (no ocultos) que tiene cada uno. A igualdad de cantidad se
+ * respeta el `order_index` manual. El conteo se calcula en cada revalidación
+ * (60 s) y se invalida al guardar productos/universidades, así que el orden se
+ * actualiza solo cuando cambia el inventario. Sin cantidades escritas a mano.
+ */
 export const getCachedUniversities = unstable_cache(
   async (): Promise<
     {
@@ -212,21 +219,54 @@ export const getCachedUniversities = unstable_cache(
     }[]
   > => {
     const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from('universities')
-      .select('id, name, short_name, logo_url, kind')
-      .eq('is_active', true)
-      .order('order_index', { ascending: true });
+    const [uniRes, prodRes] = await Promise.all([
+      supabase
+        .from('universities')
+        .select('id, name, short_name, logo_url, kind, order_index')
+        .eq('is_active', true)
+        .order('order_index', { ascending: true }),
+      supabase
+        .from('products')
+        .select('university_id')
+        .neq('status', 'Oculto')
+        .not('university_id', 'is', null)
+        .limit(2000),
+    ]);
 
-    if (error) {
-      throw new Error(`universities query failed: ${error.message}`);
+    if (uniRes.error) {
+      throw new Error(`universities query failed: ${uniRes.error.message}`);
     }
-    return (data || []) as {
+
+    /* Conteo real de productos visibles por universidad. */
+    const counts = new Map<string, number>();
+    if (!prodRes.error) {
+      for (const row of (prodRes.data || []) as { university_id: string | null }[]) {
+        if (!row.university_id) continue;
+        counts.set(row.university_id, (counts.get(row.university_id) ?? 0) + 1);
+      }
+    }
+
+    const list = (uniRes.data || []) as {
       id: string;
       name: string;
       short_name: string | null;
       logo_url: string | null;
+      kind?: 'universidad' | 'instituto' | null;
+      order_index?: number;
     }[];
+
+    /* Más productos primero; empate → order_index; empate → nombre. */
+    return [...list]
+      .sort((a, b) => {
+        const ca = counts.get(a.id) ?? 0;
+        const cb = counts.get(b.id) ?? 0;
+        if (cb !== ca) return cb - ca;
+        const oa = a.order_index ?? 0;
+        const ob = b.order_index ?? 0;
+        if (oa !== ob) return oa - ob;
+        return a.name.localeCompare(b.name, 'es');
+      })
+      .map(({ order_index: _order, ...rest }) => rest);
   },
   ['catalog-universities'],
   { revalidate: CACHE_REVALIDATE_SECONDS, tags: ['catalog', 'universities'] }

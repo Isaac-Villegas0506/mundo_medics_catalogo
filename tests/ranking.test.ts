@@ -165,6 +165,22 @@ test('el algoritmo no añade ni quita productos: respeta el conjunto filtrado', 
   );
 });
 
+test('la rotación por franja cambia el orden entre franjas distintas y es estable dentro de una', () => {
+  const products = Array.from({ length: 8 }, (_, i) =>
+    product({ id: `p${i}`, name: `Chaqueta Modelo ${i}` })
+  );
+  /* Puntuaciones idénticas: solo la rotación decide. */
+  const rows = products.map((p) => rankingRow(p.id, 0.5, { rotation_key: 0.5 }));
+  const ranking = buildRankingMap(rows);
+
+  const a1 = rankProducts(products, ranking, { pageSize: 8, seed: '2026-12-20-3' }).map((p) => p.id);
+  const a2 = rankProducts(products, ranking, { pageSize: 8, seed: '2026-12-20-3' }).map((p) => p.id);
+  const b1 = rankProducts(products, ranking, { pageSize: 8, seed: '2026-12-21-0' }).map((p) => p.id);
+
+  assert.deepEqual(a1, a2);
+  assert.notDeepEqual(a1, b1);
+});
+
 test('sin datos de ranking se conserva el orden estable de siempre', () => {
   const products = [
     product({ id: 'b', name: 'B', is_featured: false, order_index: 2 }),

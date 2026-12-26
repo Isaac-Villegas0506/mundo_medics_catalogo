@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import PageViewTracker from "@/components/PageViewTracker";
+import PushNotificationsRoot from "@/components/PushNotificationsRoot";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -95,7 +96,7 @@ export default function RootLayout({
             texto de la ligadura ("menu", "search") mientras carga. */}
         <link
           rel="preload"
-          href="/fonts/material-symbols-subset.woff2?v=5"
+          href="/fonts/material-symbols-subset.woff2?v=7"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
@@ -125,6 +126,7 @@ export default function RootLayout({
           {/* Fase 33 / Fase 2: registra las visitas de la tienda pública de forma
               diferida y sin arrastrar el SDK completo de Supabase al bundle inicial. */}
           <PageViewTracker />
+          <PushNotificationsRoot />
           {children}
         </ThemeProvider>
         {/* Fase 9 (4.5): Vercel Web Analytics.

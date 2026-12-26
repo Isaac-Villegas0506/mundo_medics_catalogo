@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { BUSINESS, BUSINESS_ADDRESS_LINE, resolveSeo } from '@/utils/businessInfo';
+import PushFooterControl from '@/components/PushFooterControl';
 
 /**
 * Cierre sobrio del catálogo. La ubicación y las redes viven ahora en
@@ -46,6 +47,7 @@ className="text-ink-secondary underline underline-offset-2 hover:text-ink"
 <p className="mt-2">
 Catálogo informativo. Tallas y disponibilidad se confirman por WhatsApp.
 </p>
+<PushFooterControl />
 </div>
 </div>
 </footer>

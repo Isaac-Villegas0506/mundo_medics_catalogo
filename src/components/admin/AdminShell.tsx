@@ -35,6 +35,7 @@ const navLinks = [
   { icon: 'category', label: 'Categorías', href: '/admin/categories' },
   { icon: 'school', label: 'Universidades', href: '/admin/universities' },
   { icon: 'star', label: 'Destacados', href: '/admin/featured' },
+  { icon: 'notifications', label: 'Notificaciones', href: '/admin/push' },
   { icon: 'settings', label: 'Ajustes', href: '/admin/settings' },
 ];
 
@@ -45,6 +46,7 @@ const TITLES: Record<string, string> = {
   '/admin/analytics': 'Analíticas de productos',
   '/admin/categories': 'Categorías',
   '/admin/featured': 'Destacados',
+  '/admin/push': 'Notificaciones Push',
   '/admin/settings': 'Ajustes',
 };
 
