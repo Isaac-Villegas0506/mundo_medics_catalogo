@@ -18,8 +18,11 @@ import assert from 'node:assert/strict';
 import type { Product } from '../src/types/product';
 import {
   buildRankingMap,
+  dailyHeroId,
   effectiveScore,
+  previousRotationDay,
   rankProducts,
+  rotationDay,
   type ProductRankingRow,
 } from '../src/utils/productRanking';
 
@@ -86,8 +89,11 @@ test('un producto popular conserva una posición alta', () => {
     rankingRow('low', 0.1, { confidence: 0.1 }),
   ]);
 
-  const ordered = rankProducts(products, ranking, { pageSize: 3 });
-  assert.equal(ordered[0].id, 'pop');
+  const ordered = rankProducts(products, ranking, { pageSize: 3, day: '2026-12-26' });
+  /* La posición 0 es el principal del día (rotación); el popular debe quedar
+     igualmente arriba (dentro de las dos primeras). */
+  const popPos = ordered.findIndex((p) => p.id === 'pop');
+  assert.ok(popPos <= 1, `el popular quedó en ${popPos}`);
 });
 
 test('un producto con pocos datos entra en las posiciones iniciales (exploración)', () => {
@@ -125,9 +131,15 @@ test('la diversidad desempata puntuaciones cercanas y evita repetir modelo', () 
     rankingRow('b1', 0.85),
   ]);
 
-  const ordered = rankProducts(products, ranking, { pageSize: 4 });
-  assert.equal(ordered[0].id, 'a1');
-  assert.notEqual(ordered[1].id, 'a2');
+  /* La posición 0 es el principal del día (rotación). En el resto, la
+     penalización por repetir modelo evita que los tres del mismo modelo
+     queden juntos: el mejor puntuado (a1) sigue por delante de sus gemelos. */
+  const ordered = rankProducts(products, ranking, { pageSize: 4, day: '2026-12-26' });
+  /* La diversidad debe colocar b1 (otro modelo) entre los a*, para no juntar
+     los tres del mismo modelo. Con 4 productos, b1 debe quedar en el medio. */
+  const ids = ordered.map((p) => p.id);
+  const bPos = ids.indexOf('b1');
+  assert.ok(bPos > 0 && bPos < ids.length - 1, `b1 quedó en ${bPos}`);
 });
 
 test('el orden es estable dentro del mismo día y cambia con la rotación diaria', () => {
@@ -165,7 +177,7 @@ test('el algoritmo no añade ni quita productos: respeta el conjunto filtrado', 
   );
 });
 
-test('la rotación por franja cambia el orden entre franjas distintas y es estable dentro de una', () => {
+test('la rotación diaria es estable dentro del día y cambia al día siguiente', () => {
   const products = Array.from({ length: 8 }, (_, i) =>
     product({ id: `p${i}`, name: `Chaqueta Modelo ${i}` })
   );
@@ -173,9 +185,9 @@ test('la rotación por franja cambia el orden entre franjas distintas y es estab
   const rows = products.map((p) => rankingRow(p.id, 0.5, { rotation_key: 0.5 }));
   const ranking = buildRankingMap(rows);
 
-  const a1 = rankProducts(products, ranking, { pageSize: 8, seed: '2026-12-20-3' }).map((p) => p.id);
-  const a2 = rankProducts(products, ranking, { pageSize: 8, seed: '2026-12-20-3' }).map((p) => p.id);
-  const b1 = rankProducts(products, ranking, { pageSize: 8, seed: '2026-12-21-0' }).map((p) => p.id);
+  const a1 = rankProducts(products, ranking, { pageSize: 8, day: '2026-12-26' }).map((p) => p.id);
+  const a2 = rankProducts(products, ranking, { pageSize: 8, day: '2026-12-26' }).map((p) => p.id);
+  const b1 = rankProducts(products, ranking, { pageSize: 8, day: '2026-12-27' }).map((p) => p.id);
 
   assert.deepEqual(a1, a2);
   assert.notDeepEqual(a1, b1);
@@ -188,7 +200,83 @@ test('sin datos de ranking se conserva el orden estable de siempre', () => {
     product({ id: 'c', name: 'C', is_featured: false, order_index: 1 }),
   ];
   const ordered = rankProducts(products, new Map(), { pageSize: 3 });
-  assert.equal(ordered[0].id, 'a'); // destacado primero
-  assert.equal(ordered[1].id, 'c'); // luego order_index
-  assert.equal(ordered[2].id, 'b');
+  assert.equal(ordered[0].id, 'a'); // destacado manual siempre primero
+  // El resto mantiene el criterio estable (order_index): c (1) antes que b (2).
+  assert.deepEqual(ordered.slice(1).map((p) => p.id), ['c', 'b']);
+});
+
+test('los productos destacados por el administrador van siempre primero', () => {
+  const products = [
+    product({ id: 'pop', name: 'Chaqueta Popular' }),
+    product({ id: 'featured', name: 'Chaqueta Destacada', is_featured: true, order_index: 2 }),
+    product({ id: 'other', name: 'Chaqueta Otra' }),
+  ];
+  const ranking = buildRankingMap([
+    rankingRow('pop', 0.95),
+    rankingRow('featured', 0.1),
+    rankingRow('other', 0.5),
+  ]);
+
+  const ordered = rankProducts(products, ranking, { pageSize: 3, day: '2026-12-26' });
+  assert.equal(ordered[0].id, 'featured');
+  /* El resto son exactamente los dos no destacados (principal del día + mejor
+     puntuado), sin perder ni duplicar ninguno. */
+  assert.deepEqual(ordered.slice(1).map((p) => p.id).sort(), ['other', 'pop']);
+});
+
+test('los destacados respetan su orden manual (order_index) al ir primero', () => {
+  const products = [
+    product({ id: 'f2', name: 'Destacada 2', is_featured: true, order_index: 2 }),
+    product({ id: 'f1', name: 'Destacada 1', is_featured: true, order_index: 1 }),
+    product({ id: 'n', name: 'Normal' }),
+  ];
+  const ranking = buildRankingMap([
+    rankingRow('f1', 0.2),
+    rankingRow('f2', 0.3),
+    rankingRow('n', 0.9),
+  ]);
+  const ordered = rankProducts(products, ranking, { pageSize: 3, day: '2026-12-26' });
+  assert.deepEqual(ordered.slice(0, 2).map((p) => p.id), ['f1', 'f2']);
+});
+
+test('el producto principal del día rota cada 24 h y no repite el de ayer', () => {
+  const products = Array.from({ length: 8 }, (_, i) =>
+    product({ id: `p${i}`, name: `Chaqueta Modelo ${i}`, is_featured: false })
+  );
+  const rows = products.map((p, i) => rankingRow(p.id, 0.8 - i * 0.02));
+  const ranking = buildRankingMap(rows);
+
+  const day = '2026-12-26';
+  const yesterday = previousRotationDay(day);
+  const heroToday = dailyHeroId(products, ranking, day);
+  const heroYesterday = dailyHeroId(products, ranking, yesterday);
+
+  assert.ok(heroToday, 'debe haber un principal del día');
+  assert.ok(heroYesterday, 'debe haber un principal de ayer');
+  assert.notEqual(heroToday, heroYesterday, 'no puede repetir el principal de ayer');
+
+  /* Mismo día → mismo principal (estable, sin Math.random). */
+  assert.equal(dailyHeroId(products, ranking, day), heroToday);
+
+  /* Está primero en el orden final. */
+  const ordered = rankProducts(products, ranking, { pageSize: 8, day });
+  assert.equal(ordered[0].id, heroToday);
+});
+
+test('un producto agotado u oculto no es principal del día', () => {
+  const products = [
+    product({ id: 'agotado', name: 'Chaqueta Agotada', status: 'Agotado' }),
+    product({ id: 'ok', name: 'Chaqueta Disponible', status: 'Disponible' }),
+  ];
+  const ranking = buildRankingMap([
+    rankingRow('agotado', 0.95),
+    rankingRow('ok', 0.2),
+  ]);
+  assert.equal(dailyHeroId(products, ranking, '2026-12-26'), 'ok');
+});
+
+test('la rotación diaria usa la fecha comercial de Lima', () => {
+  assert.equal(rotationDay(new Date('2026-12-26T15:00:00Z')), '2026-12-26');
+  // 02:00 UTC del 27 = 21:00 del 26 en Lima.
+  assert.equal(rotationDay(new Date('2026-12-27T02:00:00Z')), '2026-12-26');
 });

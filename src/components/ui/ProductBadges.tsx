@@ -97,8 +97,6 @@ export default function ProductBadges({
   className = 'top-2.5 left-2.5',
   direction = 'col',
 }: ProductBadgesProps) {
-  void isFeatured;
-
   const statusMeta = status ? STATUS_STYLES[status] : undefined;
   const visibleTags: string[] = [];
 
@@ -108,8 +106,15 @@ export default function ProductBadges({
   /* Marca técnica de «Color único»: se pinta en la tarjeta, nunca como badge. */
   const HIDDEN_TAGS = [...LEGACY_GENDER_TAGS, 'Color único'];
 
+  const remainingSlots = Math.max(max - (statusMeta ? 1 : 0), 0);
+
+  /* Fase 55 — El destacado manual del administrador se identifica con una
+     etiqueta discreta propia y ocupa el primer hueco libre. */
+  if (isFeatured) {
+    visibleTags.push('__featured__');
+  }
+
   if (tags && tags.length > 0) {
-    const remainingSlots = Math.max(max - (statusMeta ? 1 : 0), 0);
     for (const t of tags) {
       if (t === 'Destacado') continue;
       if (HIDDEN_TAGS.includes(t)) continue;
@@ -139,6 +144,23 @@ export default function ProductBadges({
         </span>
       )}
       {visibleTags.map((tag, idx) => {
+        if (tag === '__featured__') {
+          return (
+            <span
+              key={`featured-${idx}`}
+              className={`inline-flex items-center gap-1 ${sizeClasses} rounded-md border border-warning-line bg-warning-soft font-semibold text-warning shadow-sm`}
+            >
+              <span
+                className="material-symbols-outlined text-[11px] leading-none"
+                style={{ fontVariationSettings: "'FILL' 1, 'wght' 400" }}
+                aria-hidden="true"
+              >
+                star
+              </span>
+              Destacado
+            </span>
+          );
+        }
         const style = getTagStyle(tag);
         return (
           <span

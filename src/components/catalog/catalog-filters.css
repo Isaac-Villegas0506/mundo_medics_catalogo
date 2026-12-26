@@ -508,8 +508,11 @@
    ============================================================================= */
 @media (min-width: 768px) {
   .mmf-root {
+    /* Fase 55 — Una sola fila en escritorio: las secciones no saltan de línea.
+       Si falta ancho, lo que se recorta es la tira de universidades (scroll
+       horizontal con aviso), nunca la barra entera. */
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: stretch;
     gap: 0;
     margin-bottom: 22px;
@@ -518,6 +521,7 @@
     border: 1px solid var(--mmf-border);
     border-radius: 18px;
     box-shadow: 0 6px 24px rgba(20, 40, 80, 0.05);
+    overflow: hidden;
   }
 
   /* Cada sección: etiqueta + control, con separador vertical entre ellas. */
@@ -535,6 +539,11 @@
 
   .mmf-panel + .mmf-panel {
     border-left: 1px solid #eef1f8;
+  }
+
+  /* Género y Orden conservan su ancho natural: nunca se comprimen. */
+  .mmf-panel:not(:first-child) {
+    flex: 0 0 auto;
   }
 
   .mmf-head {
@@ -582,10 +591,38 @@
   }
 
   /* ── Universidades ─────────────────────────────────────────────────── */
+  /* Fase 55: la primera sección (Universidades) puede encogerse y desplazarse
+     en horizontal si hay muchas universidades. El resto de secciones no se
+     encoge, para que «Ordenar» y «Género» nunca se recorten. */
+  .mmf-panel:first-child {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .mmf-panel:first-child .mmf-collapse,
+  .mmf-panel:first-child .mmf-collapse-inner {
+    min-width: 0;
+  }
+
   .mmf-unis {
     gap: 6px;
-    overflow: visible;
+    overflow-x: auto;
+    overflow-y: hidden;
     padding-bottom: 0;
+    /* Indicador discreto de que hay más universidades a la derecha. */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    mask-image: linear-gradient(to right, #000 0, #000 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 92%, transparent 100%);
+  }
+
+  .mmf-unis::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mmf-unis > .mmf-uni,
+  .mmf-unis > .mmf-ver {
+    flex: 0 0 auto;
   }
 
   .mmf-uni {
@@ -768,28 +805,16 @@
    Filtros arriba (universidades + género) y orden/vista abajo a la derecha,
    separados por una línea horizontal en vez de vertical. */
 @media (min-width: 768px) and (max-width: 1100px) {
+  /* Fase 55 — La barra sigue en una sola fila también en portátiles estrechos:
+     se comprime la tira de universidades, el resto mantiene su tamaño. */
   .mmf-root {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   .mmf-panel {
     gap: 9px;
     min-height: 56px;
     padding: 0 13px;
-  }
-
-  /* La sección de orden ocupa la fila completa y se alinea a la derecha como
-     un bloque compacto (botón + separador + vistas), no estirada. */
-  .mmf-sort {
-    flex: 1 1 100%;
-    justify-content: flex-end;
-    min-height: 52px;
-    border-left: 0;
-    border-top: 1px solid #eef1f8;
-  }
-
-  .mmf-sort .mmf-views {
-    margin-left: 0;
   }
 
   .mmf-title {

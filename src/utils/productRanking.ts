@@ -42,27 +42,85 @@ export const EXPLORATION_SHARE = 0.25;
 /** Confianza por debajo de la cual un producto se considera «con pocos datos». */
 export const LOW_CONFIDENCE_THRESHOLD = 0.5;
 
-/** Horas por franja de rotación: el orden se renueva cada 4 h (hora de Lima). */
-export const ROTATION_BUCKET_HOURS = 4;
-
 /**
- * Clave de rotación por franja horaria. Estable durante toda la navegación de
- * una visita (el servidor y el cliente calculan lo mismo) y cambia entre
- * franjas, para que distintas visitas vean distintas primeras posiciones.
+ * Fase 55 — Ciclo de rotación DIARIO (hora de Lima).
+ *
+ * La selección principal cambia una vez al día, a medianoche de Lima, y se
+ * mantiene estable durante toda la jornada. No se usa Math.random(): la clave
+ * es la fecha comercial, así que servidor y todos los visitantes ven el mismo
+ * orden el mismo día, y la rotación sobrevive a un reinicio del servidor.
  */
-export function rotationBucket(date: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
+export function rotationDay(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Lima',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-    hour: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(date);
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
-  const hour = Number(get('hour'));
-  const bucket = Math.floor(hour / ROTATION_BUCKET_HOURS);
-  return `${get('year')}-${get('month')}-${get('day')}-${bucket}`;
+  }).format(date);
+}
+
+/** Alias histórico: la clave de rotación es el día comercial de Lima. */
+export function rotationBucket(date: Date = new Date()): string {
+  return rotationDay(date);
+}
+
+/** Día anterior al dado (YYYY-MM-DD), en la misma escala comercial de Lima. */
+export function previousRotationDay(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  // Ancla a mediodía UTC para esquivar los cambios de horario al restar.
+  const date = new Date(Date.UTC(y || 2024, (m || 1) - 1, (d || 1) - 1, 12, 0, 0));
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Lima',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+/** Puntuación de un candidato a producto principal del ciclo diario. */
+function heroScore(product: Product, metrics: RankingMetrics, day: string): number {
+  const featured = product.is_featured ? 1 : 0;
+  return (
+    featured * 10 +
+    metrics.novelty * 1.2 +
+    metrics.explorationPriority * 0.8 +
+    effectiveScore(metrics) * 0.6 +
+    seedHash(day, product.id) * 0.35
+  );
+}
+
+/**
+ * Fase 55 — Producto «principal» del ciclo diario.
+ *
+ * Se elige de forma determinista entre los productos elegibles (no agotados).
+ * Tienen más opciones los productos nuevos, los que necesitan exposición y los
+ * de mayor puntuación; el hash del día desempata y rota. El principal de ayer
+ * NO puede repetir hoy si hay más de un elegible, así ningún producto dura dos
+ * días seguidos en la posición principal. Devuelve null si no hay elegibles.
+ */
+export function dailyHeroId(
+  products: Product[],
+  ranking: Map<string, RankingMetrics> | undefined,
+  day: string = rotationDay()
+): string | null {
+  const eligible = products.filter((p) => p.status !== 'Agotado' && p.status !== 'Oculto');
+  if (eligible.length === 0) return null;
+
+  const todayRanked = [...eligible]
+    .map((p) => ({ p, v: heroScore(p, metricsFor(ranking, p.id), day) }))
+    .sort((a, b) => b.v - a.v);
+
+  if (todayRanked.length === 1) return todayRanked[0].p.id;
+
+  /* ¿Cuál habría sido el principal de ayer? Se calcula con la misma fórmula y
+     el día anterior: si es el mismo, se excluye de hoy (hay alternativas). */
+  const yesterday = previousRotationDay(day);
+  const yesterdayPick = [...eligible]
+    .map((p) => ({ p, v: heroScore(p, metricsFor(ranking, p.id), yesterday) }))
+    .sort((a, b) => b.v - a.v)[0]?.p.id;
+
+  const pick = todayRanked.find(({ p }) => p.id !== yesterdayPick) ?? todayRanked[0];
+  return pick.p.id;
 }
 
 /** Hash estable de texto → número 0..1 (mismo producto + franja → mismo valor). */
@@ -209,22 +267,49 @@ function compareTieBreak(a: Product, b: Product): number {
 export function rankProducts(
   products: Product[],
   ranking: Map<string, RankingMetrics> | undefined,
-  options: { pageSize?: number; seed?: string } = {}
+  options: { pageSize?: number; seed?: string; day?: string } = {}
 ): Product[] {
   if (products.length <= 1) return [...products];
 
-  /* Sin datos de ranking (migración 019 pendiente o catálogo recién creado) no
-     hay nada que puntuar: se conserva el orden estable de siempre. */
-  if (!ranking || ranking.size === 0) {
-    return [...products].sort(compareTieBreak);
-  }
-
+  const day = options.day ?? rotationDay();
   const pageSize = Math.max(1, options.pageSize ?? 16);
-  const seed = options.seed ?? rotationBucket();
   const metrics = (p: Product) => metricsFor(ranking, p.id);
 
-  /* 1. Orden base por puntuación efectiva. */
-  const ordered = [...products].sort((a, b) => {
+  /* Prioridad 1 — Destacados manuales del administrador: van siempre primero,
+     en su orden manual (order_index). Es una marca explícita del admin, no un
+     producto que el algoritmo puso arriba temporalmente. */
+  const featured = products
+    .filter((p) => p.is_featured)
+    .sort((a, b) => {
+      const oa = a.order_index ?? 0;
+      const ob = b.order_index ?? 0;
+      if (oa !== ob) return oa - ob;
+      return (b.created_at ?? '').localeCompare(a.created_at ?? '');
+    });
+
+  const pool = products.filter((p) => !p.is_featured);
+
+  /* Prioridad 2 — Producto principal del ciclo diario (rota cada 24 h).
+     Solo se elige cuando hay datos de ranking: sin ellos no hay puntuación que
+     comparar y se conserva el orden estable de siempre. */
+  const hasRanking = Boolean(ranking && ranking.size > 0);
+  const heroId = hasRanking && pool.length > 1 ? dailyHeroId(pool, ranking, day) : null;
+  const hero = heroId ? pool.find((p) => p.id === heroId) ?? null : null;
+  const restPool = hero ? pool.filter((p) => p.id !== hero.id) : pool;
+
+  /* Sin datos de ranking: los destacados manuales primero y el resto con el
+     orden estable de siempre. La diversidad y la exploración necesitan las
+     métricas, así que aquí no se aplican (evita alterar el orden sin datos). */
+  if (!hasRanking) {
+    return [...featured, ...pool].sort((a, b) => {
+      const fa = a.is_featured ? 1 : 0;
+      const fb = b.is_featured ? 1 : 0;
+      if (fb !== fa) return fb - fa;
+      return compareTieBreak(a, b);
+    });
+  }
+
+  const ordered = [...restPool].sort((a, b) => {
     const diff = effectiveScore(metrics(b)) - effectiveScore(metrics(a));
     if (Math.abs(diff) > 1e-9) return diff;
     return compareTieBreak(a, b);
@@ -255,9 +340,8 @@ export function rankProducts(
       if ((seenColors.get(color) ?? 0) > 0) value -= DIVERSITY_PENALTY.color;
       if ((seenCategories.get(category) ?? 0) > 0) value -= DIVERSITY_PENALTY.category;
 
-      /* La rotación de la franja desempata de forma estable dentro de esa
-         franja: mismos datos + misma franja → mismo orden. */
-      value += (0.6 * m.rotationKey + 0.4 * seedHash(seed, candidate.id)) * 0.04;
+      /* La rotación del día desempata de forma estable dentro del día. */
+      value += (0.6 * m.rotationKey + 0.4 * seedHash(day, candidate.id)) * 0.04;
 
       if (value > bestValue + 1e-12) {
         bestValue = value;
@@ -276,68 +360,63 @@ export function rankProducts(
   }
 
   /* 3. Exploración: se reservan algunas posiciones iniciales para productos con
-     pocos datos. Se eligen por prioridad de exploración (más alta primero) y
-     rotación diaria; nunca al azar. */
+     pocos datos. Se eligen por prioridad de exploración (más alta) y el rotor
+     del día; nunca al azar. */
+  const leading = featured.length + (hero ? 1 : 0);
+  const restPageSize = Math.max(1, pageSize - leading);
   const slots = Math.min(
-    Math.floor(pageSize * EXPLORATION_SHARE),
-    Math.max(0, Math.floor(pageSize / 4)),
-    diverse.length - 1
+    Math.floor(restPageSize * EXPLORATION_SHARE),
+    Math.max(0, Math.floor(restPageSize / 4)),
+    Math.max(0, diverse.length - 1)
   );
 
-  if (slots <= 0) return diverse;
+  let orderedRest = diverse;
+  if (slots > 0) {
+    const topCount = Math.min(restPageSize, diverse.length);
+    const explorationCandidates = diverse
+      .filter((p) => metrics(p).confidence < LOW_CONFIDENCE_THRESHOLD)
+      .sort((a, b) => {
+        const ma = metrics(a);
+        const mb = metrics(b);
+        const ka = 0.7 * ma.explorationPriority + 0.3 * seedHash(day, a.id);
+        const kb = 0.7 * mb.explorationPriority + 0.3 * seedHash(day, b.id);
+        const diff = kb - ka;
+        if (Math.abs(diff) > 1e-9) return diff;
+        return compareTieBreak(a, b);
+      })
+      .slice(0, slots);
 
-  const topCount = Math.min(pageSize, diverse.length);
+    if (explorationCandidates.length > 0) {
+      /* Posiciones reservadas repartidas en la primera página, sin tocar la nº 1. */
+      const reserved = new Set<number>();
+      for (let i = 0; i < explorationCandidates.length; i++) {
+        const position = Math.min(
+          topCount - 1,
+          Math.round(((i + 1) * topCount) / (explorationCandidates.length + 1))
+        );
+        if (position > 0 && reserved.size < slots) reserved.add(position);
+      }
 
-  const explorationCandidates = diverse
-    .filter((p) => {
-      const m = metrics(p);
-      return m.confidence < LOW_CONFIDENCE_THRESHOLD;
-    })
-    .sort((a, b) => {
-      const ma = metrics(a);
-      const mb = metrics(b);
-      /* La prioridad de exploración manda (0.7) y la franja horaria añade
-         variedad (0.3): dentro de la misma franja el orden es estable, y entre
-         franjas cambian los productos reservados sin volverse aleatorio. */
-      const ka = 0.7 * ma.explorationPriority + 0.3 * seedHash(seed, a.id);
-      const kb = 0.7 * mb.explorationPriority + 0.3 * seedHash(seed, b.id);
-      const diff = kb - ka;
-      if (Math.abs(diff) > 1e-9) return diff;
-      return compareTieBreak(a, b);
-    })
-    .slice(0, slots);
+      const exploreIds = new Set(explorationCandidates.map((p) => p.id));
+      const rest = diverse.filter((p) => !exploreIds.has(p.id));
+      const merged: Product[] = [];
+      let restIndex = 0;
+      let exploreIndex = 0;
 
-  if (explorationCandidates.length === 0) return diverse;
-
-  /* Posiciones reservadas repartidas en la primera página, sin tocar la nº 1.
-     Cada producto explorado entra en una posición concreta y se eleva por
-     encima de los siguientes, de modo que siempre aparece en la página. */
-  const reserved = new Set<number>();
-  for (let i = 0; i < explorationCandidates.length; i++) {
-    const position = Math.min(
-      topCount - 1,
-      Math.round(((i + 1) * topCount) / (explorationCandidates.length + 1))
-    );
-    if (position > 0 && reserved.size < slots) reserved.add(position);
-  }
-
-  const exploreIds = new Set(explorationCandidates.map((p) => p.id));
-  const rest = diverse.filter((p) => !exploreIds.has(p.id));
-  const result: Product[] = [];
-  let restIndex = 0;
-  let exploreIndex = 0;
-
-  for (let i = 0; i < diverse.length; i++) {
-    if (reserved.has(i) && exploreIndex < explorationCandidates.length) {
-      result.push(explorationCandidates[exploreIndex++]);
-    } else if (restIndex < rest.length) {
-      result.push(rest[restIndex++]);
-    } else if (exploreIndex < explorationCandidates.length) {
-      result.push(explorationCandidates[exploreIndex++]);
+      for (let i = 0; i < diverse.length; i++) {
+        if (reserved.has(i) && exploreIndex < explorationCandidates.length) {
+          merged.push(explorationCandidates[exploreIndex++]);
+        } else if (restIndex < rest.length) {
+          merged.push(rest[restIndex++]);
+        } else if (exploreIndex < explorationCandidates.length) {
+          merged.push(explorationCandidates[exploreIndex++]);
+        }
+      }
+      orderedRest = merged;
     }
   }
 
-  return result;
+  return [...featured, ...(hero ? [hero] : []), ...orderedRest];
 }
 
 /** Añade las métricas del ranking a cada producto (para el panel y el orden). */

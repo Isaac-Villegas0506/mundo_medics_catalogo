@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import type { Product } from '@/types/product';
 import { getStoreSettings, seedSettingsCache } from '@/utils/settingsCache';
@@ -368,22 +368,71 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
     ? searchVisibleCount < searchTotal
     : products.length < totalCount;
 
+  /* Guardas contra solicitudes duplicadas: si ya hay una carga en curso o no
+     quedan más productos, el observer no vuelve a pedir página. */
+  const loadingMoreRef = useRef(false);
+  const seenIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    seenIdsRef.current = new Set(products.map((p) => p.id));
+  }, [products]);
+
   const loadMore = async () => {
     if (searchResult) {
       showMoreSearch();
       return;
     }
+    if (loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
     setIsLoadingMore(true);
     const from = products.length;
 
     const { data, error } = await fetchProductsPage(from);
     if (!error && data) {
-      setProducts(prev => [...prev, ...(data as Product[])]);
+      /* Fase 55 — Sin duplicados entre páginas: solo se añaden ids nuevos. */
+      setProducts((prev) => {
+        const next = [...prev];
+        for (const item of data as Product[]) {
+          if (!seenIdsRef.current.has(item.id)) {
+            seenIdsRef.current.add(item.id);
+            next.push(item);
+          }
+        }
+        return next;
+      });
     } else if (error) {
       console.error('Error loading more products:', error);
     }
+    loadingMoreRef.current = false;
     setIsLoadingMore(false);
   };
+
+  /* Fase 55 — Carga progresiva: un centinela al final de la rejilla dispara la
+     siguiente página al acercarse, sin pulsar «Ver más productos». La página
+     de arranque (SSR) ya viene completa y esta función no reordena nada. */
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const loadMoreRef = useRef(loadMore);
+  loadMoreRef.current = loadMore;
+  const hasMoreRef = useRef(hasMore);
+  hasMoreRef.current = hasMore;
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    if (isLoading) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && hasMoreRef.current && !loadingMoreRef.current) {
+            void loadMoreRef.current();
+          }
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isLoading, visibleProducts.length, hasMore, searchResult]);
 
   /* Corrección sugerida ("¿Quisiste decir…?") cuando el motor reconoce una
      palabra mal escrita. Es un aviso: nunca reemplaza la búsqueda del usuario. */
@@ -552,9 +601,19 @@ export default function CatalogClient({ initial }: { initial: CatalogInitialData
             </div>
           )}
 
-          {/* Cargar más */}
+          {/* Cargar más: carga automática al acercarse al final (Fase 55).
+              El botón se conserva como respaldo accesible y para quien
+              prefiera pulsar en lugar de desplazarse. */}
           {hasMore && !isLoading && (
-            <div className="mt-8 flex justify-center pb-2">
+            <div className="mt-8 flex flex-col items-center gap-2 pb-2">
+              <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
+              <div
+                role="status"
+                aria-live="polite"
+                className={`text-[12px] font-medium text-ink-muted transition-opacity ${isLoadingMore ? 'opacity-100' : 'opacity-0'}`}
+              >
+                Cargando más productos…
+              </div>
               <button
                 type="button"
                 onClick={loadMore}

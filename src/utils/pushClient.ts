@@ -21,7 +21,17 @@ export type PushState =
   | 'granted'
   | 'denied'
   | 'subscribed'
-  | 'error';
+  | 'error'
+  /** El navegador no pudo registrar el service worker. */
+  | 'sw-unavailable'
+  /** Falta la clave pública VAPID en el servidor. */
+  | 'vapid-missing'
+  /** El navegador creó la suscripción pero no se pudo guardar en Supabase. */
+  | 'save-failed'
+  /** Fallo de red al crear o guardar la suscripción. */
+  | 'network-error'
+  /** Ya existía una suscripción activa en este navegador. */
+  | 'already';
 
 /** Clave pública VAPID (inyectada por el servidor). */
 let vapidPublicKey: string | null = null;
@@ -95,52 +105,76 @@ export async function registerPushWorker(): Promise<ServiceWorkerRegistration | 
 export async function subscribeToPush(): Promise<PushState> {
   if (!isPushSupported()) return 'unsupported';
 
+  /* 0. ¿Ya hay una suscripción guardada en este navegador? */
+  const existing = await getExistingSubscription();
+  if (existing) {
+    /* Ya suscrito: se asegura que el servidor la tenga y se confirma. */
+    const json = existing.toJSON();
+    if (json.endpoint && json.keys?.p256dh && json.keys?.auth) {
+      const saved = await callPublicRpc('push_subscribe', {
+        p_endpoint: json.endpoint,
+        p_p256dh: json.keys.p256dh,
+        p_auth: json.keys.auth,
+        p_visitor_id: getAnalyticsVisitorId(),
+        p_user_agent: navigator.userAgent.slice(0, 300),
+      });
+      if (!saved) return 'save-failed';
+      return 'subscribed';
+    }
+  }
+
   /* 1. Permiso nativo del navegador (el único que existe). */
-  const permission = await Notification.requestPermission();
+  let permission: NotificationPermission;
+  try {
+    permission = await Notification.requestPermission();
+  } catch {
+    return 'unsupported';
+  }
   if (permission !== 'granted') {
     return permission === 'denied' ? 'denied' : 'default';
   }
 
-  /* 2. Service worker + clave pública VAPID. */
+  /* 2. Service worker. */
   const registration = await registerPushWorker();
-  if (!registration) return 'unsupported';
+  if (!registration) return 'sw-unavailable';
 
+  /* 3. Clave pública VAPID del servidor. */
   const publicKey = await getVapidKey();
-  if (!publicKey) return 'unsupported';
+  if (!publicKey) return 'vapid-missing';
 
+  /* 4. Suscripción push del navegador. */
+  let subscription: PushSubscription;
   try {
-    let subscription = await registration.pushManager.getSubscription();
-    if (!subscription) {
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey),
-      });
-    }
-
-    const json = subscription.toJSON();
-    if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return 'unsupported';
-
-    /* 3. Guardar en Supabase mediante la RPC pública. */
-    const saved = await callPublicRpc('push_subscribe', {
-      p_endpoint: json.endpoint,
-      p_p256dh: json.keys.p256dh,
-      p_auth: json.keys.auth,
-      p_visitor_id: getAnalyticsVisitorId(),
-      p_user_agent: navigator.userAgent.slice(0, 300),
+    const current = await registration.pushManager.getSubscription();
+    subscription = current ?? await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey),
     });
-
-    if (!saved) {
-      /* El navegador quedó suscrito pero el servidor no guardó la suscripción:
-         no se puede decir «activado» porque el envío no llegaría. */
-      return 'error';
-    }
-
-    return 'subscribed';
   } catch {
-    /* El permiso ya está concedido: un fallo aquí es de suscripción/red, no
-       de permiso bloqueado. Se informa como error, no como bloqueo. */
-    return 'error';
+    /* Fallo al crear la suscripción: red, VAPID mal formada o bloqueo del
+       navegador. No es «permiso bloqueado» (ese caso ya se filtró antes). */
+    return 'network-error';
   }
+
+  const json = subscription.toJSON();
+  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return 'network-error';
+
+  /* 5. Guardar en Supabase mediante la RPC pública. */
+  const saved = await callPublicRpc('push_subscribe', {
+    p_endpoint: json.endpoint,
+    p_p256dh: json.keys.p256dh,
+    p_auth: json.keys.auth,
+    p_visitor_id: getAnalyticsVisitorId(),
+    p_user_agent: navigator.userAgent.slice(0, 300),
+  });
+
+  if (!saved) {
+    /* El navegador quedó suscrito pero el servidor no guardó la suscripción:
+       no se puede decir «activado» porque el envío no llegaría. */
+    return 'save-failed';
+  }
+
+  return 'subscribed';
 }
 
 /** Desactiva la suscripción en este navegador y en Supabase. */

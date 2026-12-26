@@ -26,6 +26,7 @@ type View = 'hidden' | 'invite' | 'blocked' | 'subscribed' | 'error';
 export default function PushInviteModal() {
   const [view, setView] = useState<View>('hidden');
   const [busy, setBusy] = useState(false);
+  const [errorDetail, setErrorDetail] = useState('');
 
   const decide = useCallback(async () => {
     if (!isPushSupported()) {
@@ -87,9 +88,31 @@ export default function PushInviteModal() {
       return;
     }
     if (result === 'unsupported') {
-      setView('hidden');
+      setErrorDetail('Tu navegador no permite notificaciones push. Prueba con Chrome, Edge, Firefox o Safari actualizados.');
+      setView('error');
       return;
     }
+    if (result === 'sw-unavailable') {
+      setErrorDetail('El navegador no pudo registrar el servicio de notificaciones. Recarga la página e inténtalo de nuevo.');
+      setView('error');
+      return;
+    }
+    if (result === 'vapid-missing') {
+      setErrorDetail('Las notificaciones no están configuradas en el servidor (falta la clave VAPID).');
+      setView('error');
+      return;
+    }
+    if (result === 'save-failed') {
+      setErrorDetail('Se concedió el permiso, pero no se pudo guardar la suscripción en el servidor. Inténtalo de nuevo en unos minutos.');
+      setView('error');
+      return;
+    }
+    if (result === 'network-error') {
+      setErrorDetail('No se pudo conectar con el servicio de notificaciones. Revisa tu conexión e inténtalo de nuevo.');
+      setView('error');
+      return;
+    }
+    setErrorDetail('No se pudieron activar las notificaciones. Inténtalo de nuevo en unos segundos.');
     setView('error');
   };
 
@@ -235,8 +258,8 @@ export default function PushInviteModal() {
               >
                 No se pudieron activar
               </h2>
-              <p className="mt-2 text-[12px] text-ink-secondary dark:text-zinc-400">
-                Inténtalo de nuevo en unos segundos o más tarde.
+              <p className="mt-2 text-pretty text-[12px] text-ink-secondary dark:text-zinc-400">
+                {errorDetail || 'Inténtalo de nuevo en unos segundos o más tarde.'}
               </p>
               <button
                 type="button"
