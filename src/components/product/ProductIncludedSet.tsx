@@ -24,21 +24,25 @@ export default function ProductIncludedSet({
   const isModal = variant === 'modal';
 
   return (
-    <div className={isModal ? 'mb-5' : 'mb-7'}>
+    <div
+      className={
+        isModal
+          ? 'mb-5 border-t border-line-subtle pt-4 md:mb-4 dark:border-zinc-800'
+          : 'mb-7 border-t border-line pt-5'
+      }
+    >
       <div className="mb-3">
- {!isModal && (
- <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
- Composición
- </p>
- )}
- <h3
- className={`text-[15px] font-semibold text-ink ${
- isModal ? 'dark:text-zinc-100' : ''
- }`}
- >
- Incluye {expectedCount} productos
- </h3>
- </div>
+        {/* Fase 57 — Mismo lenguaje que «Color» y «Talla»: etiqueta pequeña y
+            apagada, con aire arriba. Antes era un h3 grande pegado al bloque
+            anterior. */}
+        <h3
+          className={`text-xs font-semibold text-ink-muted ${
+            isModal ? 'dark:text-zinc-400' : ''
+          }`}
+        >
+          Incluye {expectedCount} {expectedCount === 1 ? 'producto' : 'productos'}
+        </h3>
+      </div>
       <div className="flex flex-col gap-3">
         {items.map((item) => (
           <div

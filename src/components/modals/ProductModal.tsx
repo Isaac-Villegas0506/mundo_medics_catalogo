@@ -363,6 +363,17 @@ function ModalContent({
                     singleColor={isSingleColorProduct(product) || variants.length === 1}
                   />
 
+                  {/* Fase 57 — Los productos que incluye el set van justo debajo
+                      de la talla, antes del bordado. */}
+                  {product.is_set && (
+                    <ProductIncludedSet
+                      variant="modal"
+                      expectedCount={product.included_products?.length || 0}
+                      items={includedProducts}
+                      onItemNavigate={onClose}
+                    />
+                  )}
+
                   {(product.embroidery_enabled ||
                     (product.customization_options?.length ?? 0) > 0) && (
                     <div className="mb-5 md:mb-3">
@@ -382,15 +393,6 @@ function ModalContent({
                         unitPrice={embroideryPrice}
                       />
                     </div>
-                  )}
-
-                  {product.is_set && (
-                    <ProductIncludedSet
-                      variant="modal"
-                      expectedCount={product.included_products?.length || 0}
-                      items={includedProducts}
-                      onItemNavigate={onClose}
-                    />
                   )}
 
                   {relatedProductsData.length > 0 && (

@@ -210,6 +210,16 @@ export default function ProductDetailClient({
             singleColor={isSingleColorProduct(product) || variants.length === 1}
           />
 
+          {/* Fase 57 — Los productos que incluye el set van justo debajo de la
+              talla, antes del bordado. */}
+          {product.is_set && (
+            <ProductIncludedSet
+              variant="detail"
+              expectedCount={product.included_products?.length || 0}
+              items={includedProducts}
+            />
+          )}
+
           {(product.embroidery_enabled ||
             (product.customization_options?.length ?? 0) > 0) && (
             <div className="mb-7">
@@ -229,14 +239,6 @@ export default function ProductDetailClient({
                 unitPrice={embroideryPrice}
               />
             </div>
-          )}
-
-          {product.is_set && (
-            <ProductIncludedSet
-              variant="detail"
-              expectedCount={product.included_products?.length || 0}
-              items={includedProducts}
-            />
           )}
         </div>
 
