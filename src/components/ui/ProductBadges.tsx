@@ -108,11 +108,10 @@ export default function ProductBadges({
 
   const remainingSlots = Math.max(max - (statusMeta ? 1 : 0), 0);
 
-  /* Fase 55 — El destacado manual del administrador se identifica con una
-     etiqueta discreta propia y ocupa el primer hueco libre. */
-  if (isFeatured) {
-    visibleTags.push('__featured__');
-  }
+  /* Fase 56 — El destacado manual del administrador ya NO pinta etiqueta en la
+     tarjeta: sigue teniendo prioridad en el orden del catálogo, pero sin
+     marcar visualmente la prenda. */
+  void isFeatured;
 
   if (tags && tags.length > 0) {
     for (const t of tags) {
@@ -144,23 +143,6 @@ export default function ProductBadges({
         </span>
       )}
       {visibleTags.map((tag, idx) => {
-        if (tag === '__featured__') {
-          return (
-            <span
-              key={`featured-${idx}`}
-              className={`inline-flex items-center gap-1 ${sizeClasses} rounded-md border border-warning-line bg-warning-soft font-semibold text-warning shadow-sm`}
-            >
-              <span
-                className="material-symbols-outlined text-[11px] leading-none"
-                style={{ fontVariationSettings: "'FILL' 1, 'wght' 400" }}
-                aria-hidden="true"
-              >
-                star
-              </span>
-              Destacado
-            </span>
-          );
-        }
         const style = getTagStyle(tag);
         return (
           <span
