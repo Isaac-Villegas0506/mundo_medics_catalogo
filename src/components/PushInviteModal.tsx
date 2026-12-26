@@ -7,10 +7,12 @@ import {
   getInviteSnooze,
   getPermissionState,
   isPushSupported,
+  markInviteDismissedByScroll,
   registerPushWorker,
   snoozeInvite,
   subscribeToPush,
   unsubscribeFromPush,
+  wasInviteDismissedByScroll,
 } from '@/utils/pushClient';
 
 type View = 'hidden' | 'invite' | 'blocked' | 'subscribed' | 'error';
@@ -66,12 +68,90 @@ export default function PushInviteModal() {
   }, []);
 
   useEffect(() => {
-    /* Pequeño retraso para no competir con la carga inicial del catálogo. */
-    const timer = setTimeout(() => {
-      void decide();
-    }, 3500);
-    return () => clearTimeout(timer);
+    /* Fase 56 — La invitación NO debe interrumpir mientras el visitante está
+       deslizando el catálogo: con la página en movimiento, el modal (que tapa
+       toda la pantalla) aparece a mitad de la exploración y la corta. Espera a
+       que haya estado quieto un par de segundos antes de decidir. */
+    if (wasInviteDismissedByScroll()) return;
+
+    let decideTimer: ReturnType<typeof setTimeout> | null = null;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    let shown = false;
+
+    /* ¿Cuánto lleva el visitante sin moverse? Se reinicia con cada gesto. */
+    const scheduleDecide = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (shown) return;
+        shown = true;
+        void decide();
+      }, 2200);
+    };
+
+    /* Arranque: primer retraso para no competir con la carga inicial. */
+    decideTimer = setTimeout(scheduleDecide, 3500);
+
+    const onActivity = () => {
+      if (shown) return;
+      scheduleDecide();
+    };
+
+    window.addEventListener('scroll', onActivity, { passive: true });
+    window.addEventListener('touchstart', onActivity, { passive: true });
+    window.addEventListener('pointerdown', onActivity, { passive: true });
+    window.addEventListener('wheel', onActivity, { passive: true });
+
+    return () => {
+      if (decideTimer) clearTimeout(decideTimer);
+      if (idleTimer) clearTimeout(idleTimer);
+      window.removeEventListener('scroll', onActivity);
+      window.removeEventListener('touchstart', onActivity);
+      window.removeEventListener('pointerdown', onActivity);
+      window.removeEventListener('wheel', onActivity);
+    };
   }, [decide]);
+
+  /* Fase 56 — Si el modal ya está abierto y el visitante intenta seguir
+     deslizando el catálogo, se cierra en vez de tragarse el gesto. No cuenta
+     como «Ahora no»: se recuerda solo en esta pestaña. */
+  useEffect(() => {
+    if (view !== 'invite') return;
+
+    const lastY = window.scrollY;
+    let touchStartY: number | null = null;
+
+    const closeByScroll = () => {
+      markInviteDismissedByScroll();
+      setView('hidden');
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > 12) closeByScroll();
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0]?.clientY ?? null;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchStartY === null) return;
+      const y = e.touches[0]?.clientY ?? touchStartY;
+      if (Math.abs(y - touchStartY) > 14) closeByScroll();
+    };
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - lastY) > 8) closeByScroll();
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [view]);
 
   const handleActivate = async () => {
     setBusy(true);

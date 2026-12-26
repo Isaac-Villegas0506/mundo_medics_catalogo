@@ -231,3 +231,27 @@ export function clearInviteSnooze(): void {
     /* nada */
   }
 }
+
+/**
+ * Fase 56 — El modal de invitación se cerró porque el visitante siguió
+ * deslizando (la invitación le interrumpía). Se recuerda solo para esta
+ * pestaña: no se le vuelve a interrumpir hasta que abra una nueva.
+ */
+const INVITE_SESSION_KEY = 'mm_push_invite_scroll_dismissed';
+
+export function markInviteDismissedByScroll(): void {
+  try {
+    window.sessionStorage.setItem(INVITE_SESSION_KEY, '1');
+  } catch {
+    /* sin almacenamiento: se respeta el estado en memoria */
+  }
+}
+
+export function wasInviteDismissedByScroll(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem(INVITE_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
